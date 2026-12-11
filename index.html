@@ -215,6 +215,14 @@
   .game-card.cat-other::before { background:var(--purple); }
   .manage-card::before { background:var(--accent); }
   .manage-card.is-playing::before { background:var(--green); }
+  .manage-card.is-finished::before { background:var(--yellow); }
+  .manage-card.is-dropped::before { background:var(--accent2); }
+  .manage-card.is-finished .manage-name { color:var(--yellow); }
+  .manage-card.is-dropped .manage-name { color:var(--dim); text-decoration:line-through; }
+  .btn-sm { padding:6px 10px; font-size:.72em; }
+  .btn-fin { background:color-mix(in srgb,var(--yellow) 18%,transparent); color:var(--yellow); border:1px solid var(--yellow); }
+  .btn-drop { background:color-mix(in srgb,var(--accent2) 14%,transparent); color:var(--accent2); border:1px solid var(--accent2); }
+  .hours-tag { color:var(--green); }
   .game-name, .manage-name { font-size:1.12em; font-weight:600; flex:1; min-width:110px; }
   .game-meta { font-size:.88em; color:var(--dim); display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
 
@@ -224,6 +232,8 @@
   .badge-out-no  { background:var(--accent2); color:#fff; }
   .badge-playing { background:var(--green); color:var(--on-accent); }
   .badge-standby { background:var(--panel2); color:var(--dim); border:1px solid var(--border); }
+  .badge-finished { background:var(--yellow); color:var(--on-accent); }
+  .badge-dropped { background:var(--accent2); color:#fff; }
   .badge-live { background:var(--green); color:var(--on-accent); animation:blink 1.6s ease-in-out infinite; }
   .badge-next { background:color-mix(in srgb,var(--accent) 18%,transparent); color:var(--accent); border:1px solid var(--accent); }
   .badge-done { background:var(--panel2); color:var(--dim); border:1px solid var(--border); }
@@ -285,6 +295,32 @@
   table.report tr:last-child td { border-bottom:none; }
   table.report tr:hover td { background:var(--panel2); }
   .filter-select { width:auto; padding:6px 10px; font-size:.85em; }
+
+  /* ============ STATISTICHE ============ */
+  .stats-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:14px; margin-bottom:14px; }
+  .stat-panel { background:var(--panel); border:1px solid var(--border); border-radius:var(--radius); padding:16px; box-shadow:var(--shadow); backdrop-filter:var(--blur); -webkit-backdrop-filter:var(--blur); }
+  .stat-panel.wide { grid-column:1 / -1; }
+  .stat-panel h3 { font-size:.82em; color:var(--accent); margin-bottom:12px; font-weight:600; }
+  .stack { display:flex; height:16px; border-radius:99px; overflow:hidden; background:var(--bg); margin-bottom:10px; }
+  .stack i { display:block; height:100%; }
+  .legend { display:flex; gap:12px; flex-wrap:wrap; font-size:.85em; color:var(--dim); }
+  .legend b { color:var(--text); }
+  .dot { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:5px; }
+  .hbar { display:grid; grid-template-columns:minmax(90px,150px) 1fr auto; gap:10px; align-items:center; margin:7px 0; font-size:.9em; }
+  .hbar .track { height:10px; background:var(--bg); border-radius:99px; overflow:hidden; }
+  .hbar .track i { display:block; height:100%; border-radius:99px; background:linear-gradient(90deg,var(--accent),var(--purple)); }
+  .hbar .nm { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .hbar .val { color:var(--dim); font-variant-numeric:tabular-nums; }
+  .vbars { display:flex; align-items:flex-end; gap:6px; height:130px; padding-top:6px; }
+  .vbars .col { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%; gap:4px; min-width:0; }
+  .vbars .col i { display:block; width:100%; max-width:34px; background:linear-gradient(180deg,var(--yellow),var(--orange)); border-radius:5px 5px 0 0; min-height:2px; }
+  .vbars .col span { font-size:.7em; color:var(--dim); }
+  .vbars .col em { font-style:normal; font-size:.75em; color:var(--text); height:1.1em; }
+  .stars { white-space:nowrap; }
+  .stars span { cursor:pointer; color:var(--border2); font-size:1.1em; padding:0 1px; }
+  .stars span.on { color:var(--yellow); }
+  input.hours-input { width:84px; padding:5px 8px; font-size:.9em; }
+  .empty-mini { color:var(--dim); font-size:.9em; padding:8px 0; }
 
   /* ============ BINGE ============ */
   .binge-grid { display:flex; flex-direction:column; gap:14px; }
@@ -363,6 +399,7 @@
     <div class="stat-chip">🕹️ Video: <span id="sc-video">0</span></div>
     <div class="stat-chip">📦 Altro: <span id="sc-other">0</span></div>
     <div class="stat-chip">▶ Giocati ora: <span id="sc-manage">0</span></div>
+    <div class="stat-chip">🏆 Finiti: <span id="sc-finished">0</span></div>
   </div>
   <div class="header-tools">
     <select id="theme-select" class="theme-select" onchange="setTheme(this.value)" title="Stile grafico">
@@ -387,6 +424,7 @@
   <button type="button" class="tab-btn" onclick="switchTab('other',this)"><span class="tab-icon">📦</span>Altro</button>
   <button type="button" class="tab-btn" onclick="switchTab('manage',this)"><span class="tab-icon">⚙️</span>Gestione Videogiochi</button>
   <button type="button" class="tab-btn" onclick="switchTab('binge',this)"><span class="tab-icon">🔥</span>Binge Gaming</button>
+  <button type="button" class="tab-btn" onclick="switchTab('stats',this)"><span class="tab-icon">📈</span>Statistiche</button>
   <button type="button" class="tab-btn" onclick="switchTab('notes',this)"><span class="tab-icon">📝</span>Note</button>
 </nav>
 
@@ -583,6 +621,8 @@
         <button type="button" class="filter-btn active" data-rf="all" onclick="setReportFilter('status','all')">Tutti</button>
         <button type="button" class="filter-btn" data-rf="playing" onclick="setReportFilter('status','playing')">▶ Giocati ora</button>
         <button type="button" class="filter-btn" data-rf="standby" onclick="setReportFilter('status','standby')">⏸ Stand by</button>
+        <button type="button" class="filter-btn" data-rf="finished" onclick="setReportFilter('status','finished')">🏆 Finiti</button>
+        <button type="button" class="filter-btn" data-rf="dropped" onclick="setReportFilter('status','dropped')">✖ Droppati</button>
         <select id="report-platform" class="filter-select" onchange="setReportFilter('platform',this.value)"></select>
       </div>
       <div class="filter-bar" id="report-tags"></div>
@@ -632,6 +672,26 @@
     <div class="binge-grid" id="list-binge"></div>
   </section>
 
+  <!-- STATISTICHE -->
+  <section class="section" id="sec-stats">
+    <div class="section-header">
+      <span class="section-title">📈 Statistiche</span>
+      <select id="stats-year" class="filter-select" style="margin-left:auto;" onchange="setStatsYear(this.value)"></select>
+    </div>
+    <div class="summary-cards" id="stats-kpi"></div>
+    <div class="stats-grid" id="stats-panels"></div>
+    <div class="section-header" style="margin-top:26px;">
+      <span class="section-title sub">🗂️ Tutti i giochi (ore e voto si modificano qui)</span>
+      <span class="section-count" id="count-stats">0</span>
+    </div>
+    <div class="table-wrap">
+      <table class="report" style="min-width:680px;">
+        <thead><tr><th>Gioco</th><th>Stato</th><th>Piattaforma</th><th>Ore</th><th>Voto</th><th>Fine</th></tr></thead>
+        <tbody id="stats-body"></tbody>
+      </table>
+    </div>
+  </section>
+
   <!-- NOTE -->
   <section class="section" id="sec-notes">
     <div class="section-header">
@@ -653,17 +713,26 @@
 <script>
 /* ============ VERSIONE ============ */
 // Incrementa BUILD ad ogni rilascio: il pulsante "Aggiornamenti" confronta questo numero con quello online.
-const BUILD = 1;
-const VERSION = '2.0';
+const BUILD = 2;
+const VERSION = '2.1';
 
 /* ============ DATI ============ */
 const PLATFORMS_VIDEO = ['PC','PS5','PS4','Xbox','Switch 2','Mobile','Altro'];
 const PLATFORMS_MANAGE = ['Nintendo Switch 2','PlayStation 5','PC','Emulatore','iPad'];
+const STATUS = {
+  playing:  { label:'In gioco',  badge:'badge-playing',  color:'var(--green)',   order:0 },
+  standby:  { label:'Stand by',  badge:'badge-standby',  color:'var(--dim)',     order:1 },
+  finished: { label:'Finito',    badge:'badge-finished', color:'var(--yellow)',  order:2 },
+  dropped:  { label:'Droppato',  badge:'badge-dropped',  color:'var(--accent2)', order:3 },
+};
+const STATUS_ICON = { playing:'▶', standby:'⏸', finished:'🏆', dropped:'✖' };
+function todayISO() { const d = new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 const KEYS = ['board','video','other','manage','binge','notes'];
 
 let data = { board:[], video:[], other:[], manage:[], binge:[], notes:[] };
 let filters = { board:'all', video:'all', other:'all' };
 let report = { status:'all', platform:'all', tag:'' };
+let statsYear = 'all';
 
 function save() { localStorage.setItem('nikyGameTracker', JSON.stringify(data)); }
 
@@ -674,8 +743,12 @@ function migrate() {
   data.manage.forEach(g => {
     if (g.platform && /^(nintendo\s+)?switch(\s*2)?$/i.test(g.platform.trim())) g.platform = 'Nintendo Switch 2';
     if (g.platform === undefined) g.platform = '';
-    g.playing = !!g.playing;
+    if (!STATUS[g.status]) g.status = g.playing ? 'playing' : 'standby';
+    g.playing = g.status === 'playing';
     g.when = g.when || '';
+    g.hours = parseFloat(g.hours) || 0;
+    g.rating = parseInt(g.rating,10) || 0;
+    g.endDate = g.endDate || '';
   });
   data.binge.forEach(b => { if (!Array.isArray(b.games)) b.games = []; });
 }
@@ -715,7 +788,7 @@ renderAll();
 
 function renderAll() {
   renderGames('board'); renderGames('video'); renderGames('other');
-  renderManage(); renderReport(); renderBinge(); renderNotes(); updateStats(); updateDatalist(); renderTagSuggest();
+  renderManage(); renderReport(); renderBinge(); renderStats(); renderNotes(); updateStats(); updateDatalist(); renderTagSuggest();
 }
 
 function switchTab(tab, btn) {
@@ -907,26 +980,50 @@ function addManage() {
   data.manage.push({
     id: Date.now(), name,
     platform: document.getElementById('manage-platform').value,
+    status: getBtnVal('manage-playing') ? 'playing' : 'standby',
     playing: getBtnVal('manage-playing'),
     when: parseTags(document.getElementById('manage-when').value).join(', '),
+    hours: 0, rating: 0, endDate: '',
   });
   save();
   nameEl.value=''; document.getElementById('manage-when').value='';
   resetBtn('manage-playing');
-  renderManage(); renderReport(); updateStats(); renderTagSuggest();
+  renderManage(); renderReport(); renderStats(); updateStats(); renderTagSuggest();
   showToast('✔ '+name+' aggiunto!');
 }
 
 function deleteManage(id) {
   data.manage = data.manage.filter(g=>g.id!==id);
-  save(); renderManage(); renderReport(); updateStats(); renderTagSuggest();
+  refreshManage();
   showToast('🗑 Eliminato!');
 }
 
+function refreshManage() { save(); renderManage(); renderReport(); renderStats(); updateStats(); renderTagSuggest(); }
+
+function applyStatus(g, status) {
+  g.status = status;
+  g.playing = status === 'playing';
+  if (status==='finished' || status==='dropped') { if (!g.endDate) g.endDate = todayISO(); }
+  else g.endDate = '';
+}
+
+function setStatus(id, status) {
+  const g = data.manage.find(g=>g.id===id);
+  if (!g) return;
+  applyStatus(g, status);
+  refreshManage();
+  if (status==='finished') showToast('🏆 '+g.name+': finito! Aggiungi le ore in Statistiche');
+  else if (status==='dropped') showToast('✖ '+g.name+' droppato');
+}
+
+// clic sul badge: in gioco <-> stand by; finito/droppato -> si riprende
 function toggleManagePlaying(id) {
   const g = data.manage.find(g=>g.id===id);
-  if (g) { g.playing=!g.playing; save(); renderManage(); renderReport(); updateStats(); }
+  if (g) setStatus(id, g.status==='playing' ? 'standby' : 'playing');
 }
+
+function byStatus(a,b) { return STATUS[a.status].order-STATUS[b.status].order || a.name.localeCompare(b.name); }
+function fmtH(h) { return (Math.round(h*10)/10).toString().replace('.',',')+' h'; }
 
 function platOptions(selected) {
   const list = !selected || PLATFORMS_MANAGE.includes(selected) ? PLATFORMS_MANAGE : PLATFORMS_MANAGE.concat(selected);
@@ -941,27 +1038,33 @@ function renderManage() {
     list.innerHTML = '<div class="empty-state"><span class="pix">⚙️</span><p>Nessun videogioco in gestione!</p></div>';
     return;
   }
-  const items = [...data.manage].sort((a,b)=>(b.playing?1:0)-(a.playing?1:0)||a.name.localeCompare(b.name));
+  const items = [...data.manage].sort(byStatus);
   list.innerHTML = items.map(function(g) {
-    const badge = g.playing
-      ? '<span class="badge badge-playing play-toggle" title="Clicca per mettere in stand by" onclick="toggleManagePlaying('+g.id+')">▶ Ci sto giocando</span>'
-      : '<span class="badge badge-standby play-toggle" title="Clicca: ci sto giocando" onclick="toggleManagePlaying('+g.id+')">⏸ Stand by</span>';
+    const S = STATUS[g.status];
+    const hint = g.status==='playing' ? 'Clicca per mettere in stand by' : g.status==='standby' ? 'Clicca: ci sto giocando' : 'Clicca per riprenderlo';
+    const badge = '<span class="badge '+S.badge+' play-toggle" title="'+hint+'" onclick="toggleManagePlaying('+g.id+')">'+STATUS_ICON[g.status]+' '+(g.status==='playing'?'Ci sto giocando':S.label)+'</span>';
+    const hrs = g.hours ? '<span class="chip hours-tag" style="color:var(--green);border-color:var(--green);background:transparent">⏱ '+fmtH(g.hours)+'</span>' : '';
+    const quick = (g.status==='finished' || g.status==='dropped') ? ''
+      : '<button type="button" class="pixel-btn btn-sm btn-fin" onclick="setStatus('+g.id+',\'finished\')">🏆 Finito</button>'
+      + '<button type="button" class="pixel-btn btn-sm btn-drop" onclick="setStatus('+g.id+',\'dropped\')">✖ Droppato</button>';
     const plat = g.platform ? '<span class="chip plat">🖥️ '+esc(g.platform)+'</span>' : '';
     const tags = parseTags(g.when).map(t=>'<span class="chip">⏰ '+esc(t)+'</span>').join('');
-    const playCls = g.playing ? 'yes' : 'no', playTxt = g.playing ? 'SÌ' : 'NO';
+    const stOpts = Object.keys(STATUS).map(k=>'<option value="'+k+'"'+(g.status===k?' selected':'')+'>'+STATUS[k].label+'</option>').join('');
     const editForm = '<div class="edit-form" id="edit-manage-'+g.id+'">'
       + '<div class="form-group" style="min-width:160px;flex:2;"><label>Nome</label><input type="text" id="em-name-'+g.id+'" value="'+esc(g.name)+'" list="manage-datalist"></div>'
       + '<div class="form-group" style="min-width:150px;flex:1;"><label>Piattaforma</label><select id="em-platform-'+g.id+'">'+platOptions(g.platform)+'</select></div>'
       + '<div class="form-group" style="min-width:160px;flex:2;"><label>Quando giocarci</label><input type="text" id="em-when-'+g.id+'" value="'+esc(g.when||'')+'" placeholder="es. weekend, sera"></div>'
-      + '<div class="form-group" style="min-width:100px;flex:0;"><label>Ci sto giocando</label><button type="button" class="toggle-btn '+playCls+'" id="em-playing-'+g.id+'" onclick="toggleBtn(this)">'+playTxt+'</button></div>'
+      + '<div class="form-group" style="min-width:120px;flex:0;"><label>Stato</label><select id="em-status-'+g.id+'">'+stOpts+'</select></div>'
+      + '<div class="form-group" style="min-width:90px;flex:0;"><label>Ore giocate</label><input type="number" min="0" step="0.5" id="em-hours-'+g.id+'" value="'+(g.hours||'')+'"></div>'
+      + '<div class="form-group" style="min-width:140px;flex:0;"><label>Data fine</label><input type="date" id="em-end-'+g.id+'" value="'+esc(g.endDate||'')+'"></div>'
       + '<div style="display:flex;gap:8px;">'
       + '<button type="button" class="pixel-btn btn-add" onclick="saveManageEdit('+g.id+')">💾 Salva</button>'
       + '<button type="button" class="pixel-btn btn-delete" onclick="cancelManageEdit('+g.id+')">✕</button>'
       + '</div></div>';
-    return '<div class="manage-card'+(g.playing?' is-playing':'')+'">'
+    return '<div class="manage-card is-'+g.status+'">'
       + '<div class="manage-name">'+esc(g.name)+'</div>'
-      + '<div class="tags-row">'+plat+tags+'</div>'
-      + badge
+      + '<div class="tags-row">'+plat+hrs+tags+'</div>'
+      + quick + badge
       + '<button type="button" class="pixel-btn btn-edit" onclick="toggleManageEditForm('+g.id+')">✏️ Edit</button>'
       + '<button type="button" class="pixel-btn btn-delete" onclick="deleteManage('+g.id+')">✕</button>'
       + editForm + '</div>';
@@ -979,9 +1082,12 @@ function saveManageEdit(id) {
   g.name     = name;
   g.platform = document.getElementById('em-platform-'+id)?.value || '';
   g.when     = parseTags(document.getElementById('em-when-'+id)?.value).join(', ');
-  const pb   = document.getElementById('em-playing-'+id);
-  g.playing  = pb ? pb.textContent.trim()==='SÌ' : g.playing;
-  save(); renderManage(); renderReport(); updateStats(); renderTagSuggest();
+  g.hours    = Math.max(0, parseFloat(document.getElementById('em-hours-'+id)?.value) || 0);
+  const newStatus = document.getElementById('em-status-'+id)?.value || g.status;
+  const endVal = document.getElementById('em-end-'+id)?.value || '';
+  applyStatus(g, newStatus);
+  if (newStatus==='finished' || newStatus==='dropped') g.endDate = endVal || g.endDate || todayISO();
+  refreshManage();
   showToast('✔ Modifiche salvate!');
 }
 
@@ -994,7 +1100,7 @@ function setReportFilter(kind, val) {
 
 function renderReport() {
   const all = data.manage;
-  const playing = all.filter(g=>g.playing).length;
+  const cnt = k => all.filter(g=>g.status===k).length;
   // piattaforme presenti
   const platCount = {};
   all.forEach(g => { const p = g.platform || 'Non indicata'; platCount[p] = (platCount[p]||0)+1; });
@@ -1005,8 +1111,10 @@ function renderReport() {
 
   document.getElementById('report-summary').innerHTML =
     '<div class="sum-card"><div class="num">'+all.length+'</div><div class="lbl">In lista</div></div>'
-    + '<div class="sum-card g"><div class="num">'+playing+'</div><div class="lbl">Giocati ora</div></div>'
-    + '<div class="sum-card y"><div class="num">'+(all.length-playing)+'</div><div class="lbl">Stand by</div></div>'
+    + '<div class="sum-card g"><div class="num">'+cnt('playing')+'</div><div class="lbl">Giocati ora</div></div>'
+    + '<div class="sum-card"><div class="num" style="color:var(--dim)">'+cnt('standby')+'</div><div class="lbl">Stand by</div></div>'
+    + '<div class="sum-card y"><div class="num">'+cnt('finished')+'</div><div class="lbl">Finiti</div></div>'
+    + '<div class="sum-card"><div class="num" style="color:var(--accent2)">'+cnt('dropped')+'</div><div class="lbl">Droppati</div></div>'
     + '<div class="sum-card"><div class="num">'+tags.length+'</div><div class="lbl">Tag</div></div>';
 
   const sel = document.getElementById('report-platform');
@@ -1021,18 +1129,17 @@ function renderReport() {
     : '';
 
   let items = all.slice();
-  if (report.status==='playing') items = items.filter(g=>g.playing);
-  if (report.status==='standby') items = items.filter(g=>!g.playing);
+  if (report.status!=='all')     items = items.filter(g=>g.status===report.status);
   if (report.platform!=='all')   items = items.filter(g=>(g.platform||'Non indicata')===report.platform);
   if (report.tag)                items = items.filter(g=>parseTags(g.when).some(t=>t.toLowerCase()===report.tag));
-  items.sort((a,b)=>(b.playing?1:0)-(a.playing?1:0)||a.name.localeCompare(b.name));
+  items.sort(byStatus);
 
   document.getElementById('count-report').textContent = items.length;
   document.getElementById('report-body').innerHTML = items.length
     ? items.map(g =>
         '<tr><td><b>'+esc(g.name)+'</b></td>'
         + '<td>'+(g.platform?'<span class="chip plat">'+esc(g.platform)+'</span>':'<span style="color:var(--dim)">—</span>')+'</td>'
-        + '<td>'+(g.playing?'<span class="badge badge-playing">▶ In gioco</span>':'<span class="badge badge-standby">⏸ Stand by</span>')+'</td>'
+        + '<td>'+'<span class="badge '+STATUS[g.status].badge+'">'+STATUS_ICON[g.status]+' '+STATUS[g.status].label+'</span>'+'</td>'
         + '<td><div class="tags-row">'+(parseTags(g.when).map(t=>'<span class="chip clickable" onclick="setReportFilter(\'tag\',\''+encodeURIComponent(t.toLowerCase()).replace(/'/g,'%27')+'\')">'+esc(t)+'</span>').join('')||'<span style="color:var(--dim)">—</span>')+'</div></td></tr>').join('')
     : '<tr><td colspan="4" style="text-align:center;color:var(--dim);padding:26px;">Nessun gioco con questi filtri</td></tr>';
 }
@@ -1042,6 +1149,115 @@ function updateDatalist() {
   if (!dl) return;
   const all = [...new Set([...data.video,...data.board,...data.other].map(g=>g.name))].sort();
   dl.innerHTML = all.map(n=>'<option value="'+esc(n)+'">').join('');
+}
+
+/* ============ STATISTICHE ============ */
+function setStatsYear(v) { statsYear = v; renderStats(); }
+function setHours(id, v) { const g = data.manage.find(g=>g.id===id); if (g) { g.hours = Math.max(0, parseFloat(v)||0); save(); renderManage(); renderStats(); } }
+function setRating(id, n) { const g = data.manage.find(g=>g.id===id); if (g) { g.rating = (g.rating===n ? 0 : n); save(); renderStats(); } }
+function setEndDate(id, v) { const g = data.manage.find(g=>g.id===id); if (g) { g.endDate = v; save(); renderStats(); renderManage(); } }
+
+function renderStats() {
+  const kpiEl = document.getElementById('stats-kpi');
+  if (!kpiEl) return;
+  const all = data.manage;
+  const years = [...new Set(all.filter(g=>g.endDate).map(g=>g.endDate.slice(0,4)))].sort().reverse();
+  if (statsYear!=='all' && !years.includes(statsYear)) statsYear = 'all';
+  const ysel = document.getElementById('stats-year');
+  ysel.innerHTML = '<option value="all">📅 Sempre</option>' + years.map(y=>'<option value="'+y+'"'+(y===statsYear?' selected':'')+'>'+y+'</option>').join('');
+  ysel.value = statsYear;
+
+  // con un anno scelto: finiti/droppati di quell'anno; giochi attivi solo in "Sempre"
+  const scope = all.filter(g => statsYear==='all' ? true : ((g.status==='finished'||g.status==='dropped') && g.endDate.slice(0,4)===statsYear));
+  const by = k => scope.filter(g=>g.status===k);
+  const fin = by('finished'), drop = by('dropped');
+  const hours = scope.reduce((s,g)=>s+g.hours,0);
+  const finH = fin.filter(g=>g.hours>0);
+  const avgFin = finH.length ? finH.reduce((s,g)=>s+g.hours,0)/finH.length : 0;
+  const rated = scope.filter(g=>g.rating>0);
+  const avgRate = rated.length ? rated.reduce((s,g)=>s+g.rating,0)/rated.length : 0;
+  const closed = fin.length + drop.length;
+  const rate = closed ? Math.round(fin.length/closed*100) : 0;
+  const bingeGames = data.binge.reduce((s,b)=>s+b.games.length,0);
+
+  const kpi = (n,l,c) => '<div class="sum-card'+(c||'')+'"><div class="num">'+n+'</div><div class="lbl">'+l+'</div></div>';
+  kpiEl.innerHTML = kpi(scope.length,'Giochi nel periodo')
+    + kpi(fin.length,'Finiti',' y') + kpi(drop.length,'Droppati')
+    + kpi(closed?rate+'%':'—','Tasso di completamento',' g')
+    + kpi(hours?fmtH(hours):'—','Ore totali')
+    + kpi(avgFin?fmtH(avgFin):'—','Ore medie per gioco finito')
+    + kpi(avgRate?avgRate.toFixed(1).replace('.',',')+' ★':'—','Voto medio',' y')
+    + kpi(data.binge.length+' / '+bingeGames,'Schede binge / giochi');
+
+  if (!scope.length) {
+    document.getElementById('stats-panels').innerHTML = '<div class="stat-panel wide"><div class="empty-state"><span class="pix">📈</span><p>Nessun dato ancora. Aggiungi giochi in Gestione Videogiochi e segnali come Finito o Droppato!</p></div></div>';
+    document.getElementById('stats-body').innerHTML = '';
+    document.getElementById('count-stats').textContent = 0;
+    return;
+  }
+
+  // 1) distribuzione per stato
+  const total = scope.length;
+  const stackHtml = '<div class="stack">'+Object.keys(STATUS).map(k=>{ const n=by(k).length; return n?'<i style="width:'+(n/total*100)+'%;background:'+STATUS[k].color+'" title="'+STATUS[k].label+': '+n+'"></i>':''; }).join('')+'</div>'
+    + '<div class="legend">'+Object.keys(STATUS).map(k=>'<span><span class="dot" style="background:'+STATUS[k].color+'"></span>'+STATUS[k].label+' <b>'+by(k).length+'</b></span>').join('')+'</div>';
+
+  // 2) finiti nel tempo (mesi dell'anno scelto, oppure anni)
+  const finDated = fin.filter(g=>g.endDate);
+  let cols;
+  if (statsYear==='all') {
+    const ys = [...new Set(finDated.map(g=>g.endDate.slice(0,4)))].sort();
+    cols = ys.map(y=>({ l:y, n:finDated.filter(g=>g.endDate.slice(0,4)===y).length }));
+  } else {
+    const mn = ['G','F','M','A','M','G','L','A','S','O','N','D'];
+    cols = mn.map((l,i)=>({ l, n:finDated.filter(g=>parseInt(g.endDate.slice(5,7),10)===i+1).length }));
+  }
+  const maxN = Math.max(1, ...cols.map(c=>c.n));
+  const timeHtml = cols.length && cols.some(c=>c.n)
+    ? '<div class="vbars">'+cols.map(c=>'<div class="col"><em>'+(c.n||'')+'</em><i style="height:'+(c.n/maxN*100)+'%"></i><span>'+c.l+'</span></div>').join('')+'</div>'
+    : '<div class="empty-mini">Nessun gioco finito con una data di fine.</div>';
+
+  // 3) per piattaforma
+  const pm = {};
+  scope.forEach(g => { const p = g.platform||'Non indicata'; (pm[p] = pm[p]||{n:0,f:0,h:0}); pm[p].n++; if (g.status==='finished') pm[p].f++; pm[p].h += g.hours; });
+  const pl = Object.entries(pm).sort((a,b)=>b[1].n-a[1].n);
+  const maxP = Math.max(...pl.map(x=>x[1].n));
+  const platHtml = pl.map(([p,v])=>'<div class="hbar"><span class="nm">'+esc(p)+'</span><span class="track"><i style="width:'+(v.n/maxP*100)+'%"></i></span><span class="val">'+v.n+' · 🏆'+v.f+(v.h?' · '+fmtH(v.h):'')+'</span></div>').join('');
+
+  // 4) top per ore
+  const top = scope.filter(g=>g.hours>0).sort((a,b)=>b.hours-a.hours).slice(0,8);
+  const maxH = top.length ? top[0].hours : 1;
+  const topHtml = top.length
+    ? top.map(g=>'<div class="hbar"><span class="nm" title="'+esc(g.name)+'">'+esc(g.name)+'</span><span class="track"><i style="width:'+(g.hours/maxH*100)+'%"></i></span><span class="val">'+fmtH(g.hours)+'</span></div>').join('')
+    : '<div class="empty-mini">Inserisci le ore nella tabella qui sotto per vedere la classifica.</div>';
+
+  // 5) tag più usati
+  const tg = allTags().slice(0,8), maxT = tg.length ? tg[0].count : 1;
+  const tagHtml = tg.length ? tg.map(t=>'<div class="hbar"><span class="nm">'+esc(t.label)+'</span><span class="track"><i style="width:'+(t.count/maxT*100)+'%"></i></span><span class="val">'+t.count+'</span></div>').join('') : '<div class="empty-mini">Nessun tag.</div>';
+
+  // 6) hall of fame
+  const hof = fin.filter(g=>g.rating>0).sort((a,b)=>b.rating-a.rating||b.hours-a.hours).slice(0,5);
+  const hofHtml = hof.length
+    ? hof.map(g=>'<div class="hbar"><span class="nm" title="'+esc(g.name)+'">'+esc(g.name)+'</span><span class="track"><i style="width:'+(g.rating/5*100)+'%;background:linear-gradient(90deg,var(--yellow),var(--orange))"></i></span><span class="val">'+'★'.repeat(g.rating)+'</span></div>').join('')
+    : '<div class="empty-mini">Dai un voto ai giochi finiti per la tua Hall of Fame.</div>';
+
+  document.getElementById('stats-panels').innerHTML =
+      '<div class="stat-panel"><h3>STATO DEI GIOCHI</h3>'+stackHtml+'</div>'
+    + '<div class="stat-panel"><h3>'+(statsYear==='all'?'FINITI PER ANNO':'FINITI PER MESE · '+statsYear)+'</h3>'+timeHtml+'</div>'
+    + '<div class="stat-panel"><h3>PER PIATTAFORMA <span style="color:var(--dim);font-weight:400">(giochi · finiti · ore)</span></h3>'+platHtml+'</div>'
+    + '<div class="stat-panel"><h3>⏱ PIÙ ORE GIOCATE</h3>'+topHtml+'</div>'
+    + '<div class="stat-panel"><h3>⭐ HALL OF FAME</h3>'+hofHtml+'</div>'
+    + '<div class="stat-panel"><h3>⏰ TAG PIÙ USATI</h3>'+tagHtml+'</div>';
+
+  // tabella modificabile
+  const rows = scope.slice().sort((a,b)=>STATUS[a.status].order-STATUS[b.status].order || (b.endDate||'').localeCompare(a.endDate||'') || a.name.localeCompare(b.name));
+  document.getElementById('count-stats').textContent = rows.length;
+  document.getElementById('stats-body').innerHTML = rows.map(g =>
+      '<tr><td><b>'+esc(g.name)+'</b></td>'
+    + '<td><span class="badge '+STATUS[g.status].badge+'">'+STATUS_ICON[g.status]+' '+STATUS[g.status].label+'</span></td>'
+    + '<td>'+(g.platform?'<span class="chip plat">'+esc(g.platform)+'</span>':'—')+'</td>'
+    + '<td><input type="number" class="hours-input" min="0" step="0.5" placeholder="ore" value="'+(g.hours||'')+'" onchange="setHours('+g.id+',this.value)"></td>'
+    + '<td><span class="stars">'+[1,2,3,4,5].map(n=>'<span class="'+(g.rating>=n?'on':'')+'" onclick="setRating('+g.id+','+n+')">★</span>').join('')+'</span></td>'
+    + '<td>'+((g.status==='finished'||g.status==='dropped')?'<input type="date" class="hours-input" style="width:150px" value="'+esc(g.endDate||'')+'" onchange="setEndDate('+g.id+',this.value)">':'<span style="color:var(--dim)">—</span>')+'</td></tr>').join('');
 }
 
 /* ============ BINGE GAMING ============ */
@@ -1095,7 +1311,7 @@ function saveBingeEdit(id) {
 }
 
 function bingeStatus(b) {
-  const today = new Date().toISOString().slice(0,10);
+  const today = todayISO();
   if (b.start && today < b.start) return 'next';
   if (b.start && (!b.end || today <= b.end) && today >= b.start) return 'live';
   if (b.end && today > b.end) return 'past';
@@ -1168,7 +1384,8 @@ function updateStats() {
   document.getElementById('sc-board').textContent  = data.board.length;
   document.getElementById('sc-video').textContent  = data.video.length;
   document.getElementById('sc-other').textContent  = data.other.length;
-  document.getElementById('sc-manage').textContent = data.manage.filter(g=>g.playing).length;
+  document.getElementById('sc-manage').textContent = data.manage.filter(g=>g.status==='playing').length;
+  document.getElementById('sc-finished').textContent = data.manage.filter(g=>g.status==='finished').length;
 }
 
 function formatDate(d) {
