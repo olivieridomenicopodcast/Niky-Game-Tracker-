@@ -606,7 +606,7 @@
       "platform": "Nintendo Switch 2",
       "status": "playing",
       "playing": true,
-      "when": "Sporadicamente",
+      "when": "Spesso",
       "hours": 0,
       "rating": 0,
       "endDate": "",
@@ -1465,6 +1465,6 @@
   "_meta": {
     "app": "niky-game-tracker",
     "build": 16,
-    "savedAt": "2026-12-11T11:58:21.025Z"
+    "savedAt": "2026-12-11T11:59:33.885Z"
   }
 }
