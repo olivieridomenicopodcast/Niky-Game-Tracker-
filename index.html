@@ -820,6 +820,16 @@
       </div>
       <div class="empty-mini">Con "dalle … alle …" si calcola da solo (anche oltre la mezzanotte). Se non ricordi gli orari, metti solo la durata.</div>
     </div>
+    <div class="extra-box" id="tp-old">
+      <div class="add-form-title">🕰️ Recupera le ore vecchie <span style="color:var(--dim);font-weight:400">(giocate prima di usare l'app: senza data)</span></div>
+      <div class="form-row">
+        <div class="form-group" style="flex:2;min-width:200px"><label>Gioco</label><input type="text" id="tp-o-game" list="tp-datalist" placeholder="Scrivi o scegli un gioco…" autocomplete="off"></div>
+        <div class="form-group"><label>Ore da aggiungere</label><input type="number" id="tp-o-h" min="0" step="1" placeholder="0"></div>
+        <div class="form-group"><label>minuti</label><input type="number" id="tp-o-m" min="0" max="59" placeholder="0"></div>
+        <button type="button" class="pixel-btn btn-add" onclick="tpAddOld()">➕ Aggiungi alle ore</button>
+      </div>
+      <div class="empty-mini">Si sommano alle ore del gioco in Gestione e nelle Statistiche, ma non finiscono nella heatmap né nelle fasce orarie, perché non hanno una data.</div>
+    </div>
     <div class="section-header" style="margin-top:22px"><span class="section-title sub">📊 Statistiche di gioco</span></div>
     <div class="filter-bar">
       <button type="button" class="filter-btn" data-tpm="all" onclick="tpSetMode('all')">Tutto</button>
@@ -950,8 +960,8 @@
 <script>
 /* ============ VERSIONE ============ */
 // Incrementa BUILD ad ogni rilascio: il pulsante "Aggiornamenti" confronta questo numero con quello online.
-const BUILD = 19;
-const VERSION = '4.1';
+const BUILD = 20;
+const VERSION = '4.2';
 
 /* ============ DATI ============ */
 const PLAT_TO_MANAGE = { 'PC':'PC', 'PS5':'PlayStation 5', 'Switch 2':'Nintendo Switch 2' };
@@ -1405,7 +1415,30 @@ function heatmapBlock() {
 function playMinFor(g) {
   return data.plays.filter(p => p.game.toLowerCase()===g.name.toLowerCase() && (!p.platform || !g.platform || p.platform===g.platform)).reduce((s,p)=>s+p.min,0);
 }
-function gameHours(g) { return g.hours>0 ? g.hours : playMinFor(g)/60; }
+/* Ore di un gioco = ore "pregresse" scritte a mano (g.hours) + tutte le sessioni di Time to Play */
+function playH(g) { return playMinFor(g)/60; }
+function hrs(g) { return r2((g.hours||0) + playH(g)); }
+function gameHours(g) { return hrs(g); }
+function matchManage(name, platform) {
+  const n = String(name).toLowerCase();
+  return data.manage.find(g => g.name.toLowerCase()===n && (g.platform===platform || !platform || !g.platform)) || null;
+}
+function tpAddOld() {
+  const g0 = tpResolve(document.getElementById('tp-o-game').value);
+  if (!g0) { showToast('⚠ Scegli o scrivi il gioco!', true); return; }
+  const h = (parseFloat(String(document.getElementById('tp-o-h').value).replace(',','.'))||0) + (parseInt(document.getElementById('tp-o-m').value,10)||0)/60;
+  if (!(h>0)) { showToast('⚠ Indica quante ore aggiungere', true); return; }
+  let g = matchManage(g0.name, g0.platform);
+  if (!g) {
+    if (!confirm('"'+g0.name+'" non è in Gestione Videogiochi.\nLo aggiungo (in Stand by) per tenere le sue ore?')) return;
+    g = { id:Date.now(), name:g0.name, platform:PLATFORMS_MANAGE.includes(g0.platform)?g0.platform:(PLAT_TO_MANAGE[g0.platform]||''), status:'standby', playing:false, when:'', hours:0, rating:0, endDate:'', withOthers:false, partners:'', statusAt:todayISO() };
+    data.manage.push(g);
+  }
+  g.hours = r2((g.hours||0) + h);
+  ['tp-o-game','tp-o-h','tp-o-m'].forEach(i => document.getElementById(i).value = '');
+  save(); refreshManage(); renderTime();
+  showToast('🕰️ +'+fmtDur(h*60)+' su '+g.name+' · totale '+fmtH(hrs(g)));
+}
 
 /* ---- Statistiche extra ---- */
 function ownedFor(g) {
@@ -1444,7 +1477,7 @@ function heatmapHtml(m) {
 }
 function badgeStats() {
   const fin = data.manage.filter(g=>g.status==='finished');
-  const hours = Math.max(data.manage.reduce((s,g)=>s+g.hours,0), data.plays.reduce((s,p)=>s+p.min,0)/60);
+  const hours = Math.max(data.manage.reduce((s,g)=>s+hrs(g),0), data.plays.reduce((s,p)=>s+p.min,0)/60);
   const st = streaks(activityMap());
   return {
     fin:fin.length, hours, owned:data.owned.length, wish:data.video.length, best:st.best,
@@ -1506,7 +1539,7 @@ function renderStatsExtra() {
       + '<div class="empty-mini" style="margin:8px 0 4px">Per piattaforma</div>' + pE.map(([k,v])=>bar(k, v/maxPp*100, fmtEur(v))).join('')
     : '<div class="empty-mini">Inserisci i prezzi in I miei giochi per vedere la spesa.</div>';
   // mai toccati
-  const untouched = vids.filter(o => { const m = data.manage.find(g => g.name.toLowerCase()===o.name.toLowerCase() && (!g.platform || !PLAT_TO_MANAGE[o.platform] || PLAT_TO_MANAGE[o.platform]===g.platform)); return !m || (m.status==='todo' && !(m.hours>0)); });
+  const untouched = vids.filter(o => { const m = data.manage.find(g => g.name.toLowerCase()===o.name.toLowerCase() && (!g.platform || !PLAT_TO_MANAGE[o.platform] || PLAT_TO_MANAGE[o.platform]===g.platform)); return !m || (m.status==='todo' && !(hrs(m)>0)); });
   const park = untouched.reduce((s,o)=>s+o.price,0);
   const untHtml = untouched.length
     ? '<div class="empty-mini" style="margin-bottom:8px"><b>'+untouched.length+'</b> '+(untouched.length===1?'gioco':'giochi')+' su '+vids.length+' ancora da iniziare'+(park?' · '+fmtEur(park)+' "parcheggiati"':'')+'</div>'
@@ -1555,8 +1588,8 @@ function wrappedData(year) {
   const ended = data.manage.filter(g => (g.status==='finished'||g.status==='dropped') && inY(g.endDate));
   const fin = ended.filter(g=>g.status==='finished');
   const sessH = data.plays.filter(p=>inY(p.date)).reduce((s,p)=>s+p.min,0)/60;
-  const hoursFin = fin.reduce((s,g)=>s+g.hours,0);
-  const top = fin.slice().sort((a,b)=>b.rating-a.rating||b.hours-a.hours)[0] || null;
+  const hoursFin = fin.reduce((s,g)=>s+hrs(g),0);
+  const top = fin.slice().sort((a,b)=>b.rating-a.rating||hrs(b)-hrs(a))[0] || null;
   const count = (arr, f) => { const m = {}; arr.forEach(g => f(g).forEach(k => { m[k]=(m[k]||0)+1; })); return Object.entries(m).sort((a,b)=>b[1]-a[1])[0]; };
   const plat = count(ended, g => g.platform ? [g.platform] : []);
   const buddy = count(ended, g => whoList(g));
@@ -2160,7 +2193,7 @@ function renderManage() {
     const S = STATUS[g.status];
     const hint = g.status==='playing' ? 'Clicca per mettere in stand by' : g.status==='standby' || g.status==='todo' || g.status==='run2wait' ? 'Clicca: ci sto giocando' : 'Clicca per riprenderlo';
     const badge = '<span class="badge '+S.badge+' play-toggle" title="'+hint+'" onclick="toggleManagePlaying('+g.id+')">'+STATUS_ICON[g.status]+' '+(g.status==='playing'?'Ci sto giocando':S.label)+'</span>';
-    const hrs = g.hours ? '<span class="chip hours-tag" style="color:var(--green);border-color:var(--green);background:transparent">⏱ '+fmtH(g.hours)+'</span>' : '';
+    const hrsTag = hrs(g) ? '<span class="chip hours-tag" style="color:var(--green);border-color:var(--green);background:transparent">⏱ '+fmtH(hrs(g))+'</span>' : '';
     const quick = '<select class="status-sel" title="Cambia stato" onchange="setStatus('+g.id+',this.value)">'
       + Object.keys(STATUS).map(k=>'<option value="'+k+'"'+(g.status===k?' selected':'')+'>'+STATUS_ICON[k]+' '+(k==='playing'?'Ci sto giocando':STATUS[k].label)+'</option>').join('') + '</select>';
     const plat = g.platform ? '<span class="chip plat">🖥️ '+esc(g.platform)+'</span>' : '';
@@ -2177,7 +2210,7 @@ function renderManage() {
       + '<div class="form-group" style="min-width:150px;flex:0;"><label>Come ci gioco</label><select id="em-mode-'+g.id+'" onchange="document.getElementById(\'em-whowrap-'+g.id+'\').style.display=this.value===\'group\'?\'\':\'none\'"><option value="solo"'+(g.withOthers?'':' selected')+'>🧍 Da solo</option><option value="group"'+(g.withOthers?' selected':'')+'>👥 Con qualcuno</option></select></div>'
       + '<div class="form-group" id="em-whowrap-'+g.id+'" style="min-width:160px;flex:2;'+(g.withOthers?'':'display:none;')+'"><label>Con chi</label><input type="text" id="em-who-'+g.id+'" value="'+esc(g.partners||'')+'" placeholder="es. Erika, Rodolfo"></div>'
       + '<div class="form-group" style="min-width:120px;flex:0;"><label>Stato</label><select id="em-status-'+g.id+'">'+stOpts+'</select></div>'
-      + '<div class="form-group" style="min-width:90px;flex:0;"><label>Ore giocate</label><input type="number" min="0" step="0.5" id="em-hours-'+g.id+'" value="'+(g.hours||'')+'"></div>'
+      + '<div class="form-group" style="min-width:90px;flex:0;"><label>Ore totali</label><input type="number" min="0" step="0.5" id="em-hours-'+g.id+'" value="'+(hrs(g)||'')+'" title="Comprende le sessioni di Time to Play"></div>'
       + '<div class="form-group" style="min-width:140px;flex:0;"><label>Data fine (facoltativa)</label><input type="date" id="em-end-'+g.id+'" value="'+esc(g.endDate||'')+'"></div>'
       + '<div style="display:flex;gap:8px;">'
       + '<button type="button" class="pixel-btn btn-add" onclick="saveManageEdit('+g.id+')">💾 Salva</button>'
@@ -2185,7 +2218,7 @@ function renderManage() {
       + '</div></div>';
     return '<div class="manage-card is-'+g.status+'">'
       + '<div class="manage-name">'+esc(g.name)+'</div>'
-      + '<div class="tags-row">'+plat+who+hrs+tags+'</div>'
+      + '<div class="tags-row">'+plat+who+hrsTag+tags+'</div>'
       + badge + quick
       + '<button type="button" class="pixel-btn btn-edit" onclick="toggleManageEditForm('+g.id+')">✏️ Edit</button>'
       + '<button type="button" class="pixel-btn btn-delete" onclick="deleteManage('+g.id+')">✕</button>'
@@ -2204,7 +2237,7 @@ function saveManageEdit(id) {
   g.name     = name;
   g.platform = document.getElementById('em-platform-'+id)?.value || '';
   g.when     = parseTags(document.getElementById('em-when-'+id)?.value).join(', ');
-  g.hours    = Math.max(0, parseFloat(document.getElementById('em-hours-'+id)?.value) || 0);
+  g.hours    = Math.max(0, r2((parseFloat(document.getElementById('em-hours-'+id)?.value) || 0) - playH(g)));
   g.withOthers = document.getElementById('em-mode-'+id)?.value === 'group';
   g.partners   = g.withOthers ? parseTags(document.getElementById('em-who-'+id)?.value).join(', ') : '';
   const newStatus = document.getElementById('em-status-'+id)?.value || g.status;
@@ -2296,7 +2329,7 @@ function updateDatalist() {
 
 /* ============ STATISTICHE ============ */
 function setStatsYear(v) { statsYear = v; renderStats(); }
-function setHours(id, v) { const g = data.manage.find(g=>g.id===id); if (g) { g.hours = Math.max(0, parseFloat(v)||0); save(); renderManage(); renderStats(); } }
+function setHours(id, v) { const g = data.manage.find(g=>g.id===id); if (g) { g.hours = Math.max(0, r2((parseFloat(v)||0) - playH(g))); save(); renderManage(); renderStats(); } }
 function setRating(id, n) { const g = data.manage.find(g=>g.id===id); if (g) { g.rating = (g.rating===n ? 0 : n); save(); renderStats(); } }
 function setEndDate(id, v) { const g = data.manage.find(g=>g.id===id); if (g) { g.endDate = v; save(); renderStats(); renderManage(); } }
 
@@ -2315,9 +2348,9 @@ function renderStats() {
   const scope = all.filter(g => statsYear==='all' ? true : ((g.status==='finished'||g.status==='dropped') && g.endDate.slice(0,4)===statsYear));
   const by = k => scope.filter(g=>g.status===k);
   const fin = by('finished'), drop = by('dropped');
-  const hours = scope.reduce((s,g)=>s+g.hours,0);
-  const finH = fin.filter(g=>g.hours>0);
-  const avgFin = finH.length ? finH.reduce((s,g)=>s+g.hours,0)/finH.length : 0;
+  const hours = scope.reduce((s,g)=>s+hrs(g),0);
+  const finH = fin.filter(g=>hrs(g)>0);
+  const avgFin = finH.length ? finH.reduce((s,g)=>s+hrs(g),0)/finH.length : 0;
   const rated = scope.filter(g=>g.rating>0);
   const avgRate = rated.length ? rated.reduce((s,g)=>s+g.rating,0)/rated.length : 0;
   const closed = fin.length + drop.length;
@@ -2364,16 +2397,16 @@ function renderStats() {
 
   // 3) per piattaforma
   const pm = {};
-  scope.forEach(g => { const p = g.platform||'Non indicata'; (pm[p] = pm[p]||{n:0,f:0,h:0}); pm[p].n++; if (g.status==='finished') pm[p].f++; pm[p].h += g.hours; });
+  scope.forEach(g => { const p = g.platform||'Non indicata'; (pm[p] = pm[p]||{n:0,f:0,h:0}); pm[p].n++; if (g.status==='finished') pm[p].f++; pm[p].h += hrs(g); });
   const pl = Object.entries(pm).sort((a,b)=>b[1].n-a[1].n);
   const maxP = Math.max(...pl.map(x=>x[1].n));
   const platHtml = pl.map(([p,v])=>'<div class="hbar"><span class="nm">'+esc(p)+'</span><span class="track"><i style="width:'+(v.n/maxP*100)+'%"></i></span><span class="val">'+v.n+' · 🏆'+v.f+(v.h?' · '+fmtH(v.h):'')+'</span></div>').join('');
 
   // 4) top per ore
-  const top = scope.filter(g=>g.hours>0).sort((a,b)=>b.hours-a.hours).slice(0,8);
-  const maxH = top.length ? top[0].hours : 1;
+  const top = scope.filter(g=>hrs(g)>0).sort((a,b)=>hrs(b)-hrs(a)).slice(0,8);
+  const maxH = top.length ? hrs(top[0]) : 1;
   const topHtml = top.length
-    ? top.map(g=>'<div class="hbar"><span class="nm" title="'+esc(g.name)+'">'+esc(g.name)+'</span><span class="track"><i style="width:'+(g.hours/maxH*100)+'%"></i></span><span class="val">'+fmtH(g.hours)+'</span></div>').join('')
+    ? top.map(g=>'<div class="hbar"><span class="nm" title="'+esc(g.name)+'">'+esc(g.name)+'</span><span class="track"><i style="width:'+(hrs(g)/maxH*100)+'%"></i></span><span class="val">'+fmtH(hrs(g))+'</span></div>').join('')
     : '<div class="empty-mini">Inserisci le ore nella tabella qui sotto per vedere la classifica.</div>';
 
   // 5) tag più usati
@@ -2381,7 +2414,7 @@ function renderStats() {
   const tagHtml = tg.length ? tg.map(t=>'<div class="hbar"><span class="nm">'+esc(t.label)+'</span><span class="track"><i style="width:'+(t.count/maxT*100)+'%"></i></span><span class="val">'+t.count+'</span></div>').join('') : '<div class="empty-mini">Nessun tag.</div>';
 
   // 6) hall of fame
-  const hof = fin.filter(g=>g.rating>0).sort((a,b)=>b.rating-a.rating||b.hours-a.hours).slice(0,5);
+  const hof = fin.filter(g=>g.rating>0).sort((a,b)=>b.rating-a.rating||hrs(b)-hrs(a)).slice(0,5);
   const hofHtml = hof.length
     ? hof.map(g=>'<div class="hbar"><span class="nm" title="'+esc(g.name)+'">'+esc(g.name)+'</span><span class="track"><i style="width:'+(g.rating/5*100)+'%;background:linear-gradient(90deg,var(--yellow),var(--orange))"></i></span><span class="val">'+'★'.repeat(g.rating)+'</span></div>').join('')
     : '<div class="empty-mini">Dai un voto ai giochi finiti per la tua Hall of Fame.</div>';
@@ -2389,7 +2422,7 @@ function renderStats() {
   // 7) solo o in compagnia
   const nSoloS = scope.filter(g=>!g.withOthers).length, nGroupS = scope.length-nSoloS;
   const pmap = new Map();
-  scope.forEach(g => whoList(g).forEach(n => { const k=n.toLowerCase(); if(!pmap.has(k)) pmap.set(k,{label:n,n:0,f:0,h:0}); const v=pmap.get(k); v.n++; if(g.status==='finished') v.f++; v.h+=g.hours; }));
+  scope.forEach(g => whoList(g).forEach(n => { const k=n.toLowerCase(); if(!pmap.has(k)) pmap.set(k,{label:n,n:0,f:0,h:0}); const v=pmap.get(k); v.n++; if(g.status==='finished') v.f++; v.h+=hrs(g); }));
   const pArr = [...pmap.values()].sort((a,b)=>b.n-a.n||b.h-a.h).slice(0,8), maxPn = pArr.length ? pArr[0].n : 1;
   const whoHtml = '<div class="stack"><i style="width:'+(nSoloS/scope.length*100)+'%;background:var(--accent)" title="Da solo"></i><i style="width:'+(nGroupS/scope.length*100)+'%;background:var(--purple)" title="In compagnia"></i></div>'
     + '<div class="legend" style="margin-bottom:10px"><span><span class="dot" style="background:var(--accent)"></span>Da solo <b>'+nSoloS+'</b></span><span><span class="dot" style="background:var(--purple)"></span>In compagnia <b>'+nGroupS+'</b></span></div>'
@@ -2411,7 +2444,7 @@ function renderStats() {
       '<tr><td><b>'+esc(g.name)+'</b></td>'
     + '<td><span class="badge '+STATUS[g.status].badge+'">'+STATUS_ICON[g.status]+' '+STATUS[g.status].label+'</span></td>'
     + '<td>'+(g.platform?'<span class="chip plat">'+esc(g.platform)+'</span>':'—')+'</td>'
-    + '<td><input type="number" class="hours-input" min="0" step="0.5" placeholder="ore" value="'+(g.hours||'')+'" onchange="setHours('+g.id+',this.value)"></td>'
+    + '<td><input type="number" class="hours-input" min="0" step="0.5" placeholder="ore" value="'+(hrs(g)||'')+'" onchange="setHours('+g.id+',this.value)"></td>'
     + '<td><span class="stars">'+[1,2,3,4,5].map(n=>'<span class="'+(g.rating>=n?'on':'')+'" onclick="setRating('+g.id+','+n+')">★</span>').join('')+'</span></td>'
     + '<td>'+((g.status==='finished'||g.status==='dropped')?'<input type="date" class="hours-input" style="width:150px" value="'+esc(g.endDate||'')+'" onchange="setEndDate('+g.id+',this.value)">':'<span style="color:var(--dim)">—</span>')+'</td></tr>').join('');
 }
