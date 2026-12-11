@@ -232,6 +232,8 @@
   .badge-out-yes { background:var(--green); color:var(--on-accent); }
   .badge-out-no  { background:var(--accent2); color:#fff; }
   .badge-playing { background:var(--green); color:var(--on-accent); }
+  .badge-todo { background:transparent; color:var(--purple); border:1px dashed var(--purple); }
+  .manage-card.is-todo::before { background:var(--purple); }
   .badge-standby { background:var(--panel2); color:var(--dim); border:1px solid var(--border); }
   .badge-finished { background:var(--yellow); color:var(--on-accent); }
   .badge-dropped { background:var(--accent2); color:#fff; }
@@ -644,7 +646,7 @@
         </div>
         <div class="form-group" style="min-width:140px;flex:0;">
           <label>Stato</label>
-          <select id="manage-status"><option value="standby">⏸ Stand by</option><option value="playing">▶ Ci sto giocando</option><option value="finished">🏆 Finito</option><option value="dropped">✖ Droppato</option></select>
+          <select id="manage-status"><option value="todo">📌 Devo iniziarlo</option><option value="standby">⏸ Stand by (iniziato, fermo)</option><option value="playing">▶ Ci sto giocando</option><option value="finished">🏆 Finito</option><option value="dropped">✖ Droppato</option></select>
         </div>
       </div>
       <div class="form-row">
@@ -672,6 +674,7 @@
         <label>Stato:</label>
         <button type="button" class="filter-btn active" data-rf="all" onclick="setReportFilter('status','all')">Tutti</button>
         <button type="button" class="filter-btn" data-rf="playing" onclick="setReportFilter('status','playing')">▶ Giocati ora</button>
+        <button type="button" class="filter-btn" data-rf="todo" onclick="setReportFilter('status','todo')">📌 Devo iniziarlo</button>
         <button type="button" class="filter-btn" data-rf="standby" onclick="setReportFilter('status','standby')">⏸ Stand by</button>
         <button type="button" class="filter-btn" data-rf="finished" onclick="setReportFilter('status','finished')">🏆 Finiti</button>
         <button type="button" class="filter-btn" data-rf="dropped" onclick="setReportFilter('status','dropped')">✖ Droppati</button>
@@ -786,19 +789,20 @@
 <script>
 /* ============ VERSIONE ============ */
 // Incrementa BUILD ad ogni rilascio: il pulsante "Aggiornamenti" confronta questo numero con quello online.
-const BUILD = 12;
-const VERSION = '3.3';
+const BUILD = 13;
+const VERSION = '3.4';
 
 /* ============ DATI ============ */
 const PLATFORMS_VIDEO = ['PC','PS5','PS4','Xbox','Switch 2','Mobile','Altro'];
 const PLATFORMS_MANAGE = ['Nintendo Switch 2','PlayStation 5','PC','Emulatore','iPad'];
 const STATUS = {
   playing:  { label:'In gioco',  badge:'badge-playing',  color:'var(--green)',   order:0 },
-  standby:  { label:'Stand by',  badge:'badge-standby',  color:'var(--dim)',     order:1 },
-  finished: { label:'Finito',    badge:'badge-finished', color:'var(--yellow)',  order:2 },
-  dropped:  { label:'Droppato',  badge:'badge-dropped',  color:'var(--accent2)', order:3 },
+  todo:     { label:'Devo iniziarlo', badge:'badge-todo', color:'var(--purple)', order:1 },
+  standby:  { label:'Stand by',  badge:'badge-standby',  color:'var(--dim)',     order:2 },
+  finished: { label:'Finito',    badge:'badge-finished', color:'var(--yellow)',  order:3 },
+  dropped:  { label:'Droppato',  badge:'badge-dropped',  color:'var(--accent2)', order:4 },
 };
-const STATUS_ICON = { playing:'▶', standby:'⏸', finished:'🏆', dropped:'✖' };
+const STATUS_ICON = { playing:'▶', todo:'📌', standby:'⏸', finished:'🏆', dropped:'✖' };
 function todayISO() { const d = new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 const GSTATUS = {
   announced: { label:'Annunciato', icon:'📢' },
@@ -1075,7 +1079,7 @@ function playOwned(id) {
   const o = data.owned.find(o=>o.id===id);
   if (!o) return;
   if (data.manage.some(g=>g.name.toLowerCase()===o.name.toLowerCase())) { showToast('ℹ️ '+o.name+' è già in Gestione Videogiochi'); return; }
-  data.manage.push({ id:Date.now(), name:o.name, platform:PLAT_TO_MANAGE[o.platform]||'', status:'standby', playing:false, when:'', hours:0, rating:0, endDate:'', withOthers:false, partners:'' });
+  data.manage.push({ id:Date.now(), name:o.name, platform:PLAT_TO_MANAGE[o.platform]||'', status:'todo', playing:false, when:'', hours:0, rating:0, endDate:'', withOthers:false, partners:'' });
   refreshManage();
   showToast('🎮 '+o.name+' aggiunto a Gestione Videogiochi (stand by)');
 }
@@ -1286,7 +1290,7 @@ function addManage() {
   const ng = {
     id: Date.now(), name,
     platform: document.getElementById('manage-platform').value,
-    status: 'standby', playing: false,
+    status: 'todo', playing: false,
     when: parseTags(document.getElementById('manage-when').value).join(', '),
     hours: 0, rating: 0, endDate: '',
     withOthers: getBtnVal('manage-group'),
@@ -1297,7 +1301,7 @@ function addManage() {
   save();
   nameEl.value=''; document.getElementById('manage-when').value='';
   document.getElementById('manage-who').value=''; resetBtn('manage-group'); toggleWho('manage-group','manage-who-wrap');
-  document.getElementById('manage-status').value='standby';
+  document.getElementById('manage-status').value='todo';
   renderManage(); renderReport(); renderStats(); updateStats(); renderTagSuggest();
   showToast('✔ '+name+' aggiunto!');
 }
@@ -1381,7 +1385,7 @@ function renderManage() {
   const items = [...data.manage].sort(byStatus);
   list.innerHTML = items.map(function(g) {
     const S = STATUS[g.status];
-    const hint = g.status==='playing' ? 'Clicca per mettere in stand by' : g.status==='standby' ? 'Clicca: ci sto giocando' : 'Clicca per riprenderlo';
+    const hint = g.status==='playing' ? 'Clicca per mettere in stand by' : g.status==='standby' || g.status==='todo' ? 'Clicca: ci sto giocando' : 'Clicca per riprenderlo';
     const badge = '<span class="badge '+S.badge+' play-toggle" title="'+hint+'" onclick="toggleManagePlaying('+g.id+')">'+STATUS_ICON[g.status]+' '+(g.status==='playing'?'Ci sto giocando':S.label)+'</span>';
     const hrs = g.hours ? '<span class="chip hours-tag" style="color:var(--green);border-color:var(--green);background:transparent">⏱ '+fmtH(g.hours)+'</span>' : '';
     const quick = '<select class="status-sel" title="Cambia stato" onchange="setStatus('+g.id+',this.value)">'
@@ -1469,6 +1473,7 @@ function renderReport() {
   document.getElementById('report-summary').innerHTML =
     '<div class="sum-card"><div class="num">'+all.length+'</div><div class="lbl">In lista</div></div>'
     + '<div class="sum-card g"><div class="num">'+cnt('playing')+'</div><div class="lbl">Giocati ora</div></div>'
+    + '<div class="sum-card"><div class="num" style="color:var(--purple)">'+cnt('todo')+'</div><div class="lbl">Da iniziare</div></div>'
     + '<div class="sum-card"><div class="num" style="color:var(--dim)">'+cnt('standby')+'</div><div class="lbl">Stand by</div></div>'
     + '<div class="sum-card y"><div class="num">'+cnt('finished')+'</div><div class="lbl">Finiti</div></div>'
     + '<div class="sum-card"><div class="num" style="color:var(--accent2)">'+cnt('dropped')+'</div><div class="lbl">Droppati</div></div>'
