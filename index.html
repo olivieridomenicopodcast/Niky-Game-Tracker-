@@ -589,7 +589,17 @@
       <button type="button" class="filter-btn active" data-of="all" onclick="setOwnedFilter('all')">Tutti</button>
       <button type="button" class="filter-btn" data-of="video" onclick="setOwnedFilter('video')">🕹️ Videogiochi</button>
       <button type="button" class="filter-btn" data-of="other" onclick="setOwnedFilter('other')">📦 Altro</button>
-      <input type="text" id="owned-search" placeholder="🔍 Cerca…" oninput="ownedQuery=this.value;renderOwned()" style="width:180px;margin-left:auto;">
+      <select id="owned-sort" class="filter-select" style="margin-left:auto;" title="Ordina per" onchange="setOwnedSort(this.value)">
+        <option value="date-desc">📅 Data: più recenti prima</option>
+        <option value="date-asc">📅 Data: più vecchi prima</option>
+        <option value="add-desc">➕ Inserimento: ultimi prima</option>
+        <option value="add-asc">➕ Inserimento: primi prima</option>
+        <option value="az">🔤 Alfabetico A → Z</option>
+        <option value="za">🔤 Alfabetico Z → A</option>
+        <option value="price-desc">💶 Prezzo: più alto prima</option>
+        <option value="price-asc">💶 Prezzo: più basso prima</option>
+      </select>
+      <input type="text" id="owned-search" placeholder="🔍 Cerca…" oninput="ownedQuery=this.value;renderOwned()" style="width:160px;">
     </div>
     <div class="game-list" id="list-owned"></div>
   </section>
@@ -763,8 +773,8 @@
 <script>
 /* ============ VERSIONE ============ */
 // Incrementa BUILD ad ogni rilascio: il pulsante "Aggiornamenti" confronta questo numero con quello online.
-const BUILD = 8;
-const VERSION = '3.0';
+const BUILD = 9;
+const VERSION = '3.1';
 
 /* ============ DATI ============ */
 const PLATFORMS_VIDEO = ['PC','PS5','PS4','Xbox','Switch 2','Mobile','Altro'];
@@ -790,6 +800,7 @@ let filters = { video:'all', other:'all' };
 let report = { status:'all', platform:'all', tag:'', who:'all' };
 let statsYear = 'all';
 let ownedFilter = 'all', ownedQuery = '';
+let ownedSort = localStorage.getItem('nikyOwnedSort') || 'date-desc';
 let legacyBoard = { wishlist:[], owned:[] };
 
 function save() {
@@ -1004,6 +1015,35 @@ function deleteOwned(id) {
   save(); renderOwned(); updateStats(); showToast('🗑 Rimosso!');
 }
 
+function setOwnedSort(v) {
+  ownedSort = v; localStorage.setItem('nikyOwnedSort', v); renderOwned();
+}
+
+function sortOwned(items) {
+  const byName = (a,b) => a.name.localeCompare(b.name, 'it', { sensitivity:'base' });
+  const byAdd  = (a,b) => (a.id||0) - (b.id||0);
+  // senza data / senza prezzo: sempre in fondo, poi in ordine alfabetico
+  const dated = dir => (a,b) => {
+    if (!a.date && !b.date) return byName(a,b);
+    if (!a.date) return 1;
+    if (!b.date) return -1;
+    return dir * a.date.localeCompare(b.date) || byName(a,b);
+  };
+  const priced = dir => (a,b) => {
+    if (!a.price && !b.price) return byName(a,b);
+    if (!a.price) return 1;
+    if (!b.price) return -1;
+    return dir * (a.price - b.price) || byName(a,b);
+  };
+  const fn = {
+    'date-desc': dated(-1), 'date-asc': dated(1),
+    'add-desc': (a,b) => byAdd(b,a), 'add-asc': byAdd,
+    'az': byName, 'za': (a,b) => byName(b,a),
+    'price-desc': priced(-1), 'price-asc': priced(1),
+  }[ownedSort] || dated(-1);
+  return items.sort(fn);
+}
+
 function setOwnedFilter(v) {
   ownedFilter = v;
   document.querySelectorAll('[data-of]').forEach(b => b.classList.toggle('active', b.dataset.of===v));
@@ -1049,7 +1089,8 @@ function renderOwned() {
 
   const q = ownedQuery.trim().toLowerCase();
   let items = data.owned.filter(o => (ownedFilter==='all'||o.cat===ownedFilter) && (!q || (o.name+' '+o.platform+' '+o.subcat+' '+o.note).toLowerCase().includes(q)));
-  items.sort((a,b)=>(b.date||'').localeCompare(a.date||'')||a.name.localeCompare(b.name));
+  sortOwned(items);
+  document.getElementById('owned-sort').value = ownedSort;
   if (!items.length) {
     list.innerHTML = '<div class="empty-state"><span class="pix">🧳</span><p>'+(data.owned.length?'Nessun gioco con questi filtri.':'Ancora vuoto. Segna "Ottenuto" un gioco della wishlist o aggiungine uno a mano!')+'</p></div>';
     return;
