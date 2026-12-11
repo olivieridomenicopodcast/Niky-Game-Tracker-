@@ -1,433 +1,393 @@
 <!DOCTYPE html>
-<html lang="it">
+<html lang="it" data-theme="nebula">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>🎮 NIKY'S GAME TRACKER</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Niky's Game Tracker</title>
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png">
-<meta name="theme-color" content="#00e5ff">
-<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323:wght@400&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#0b0f1e">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --bg:       #0d0d1a;
-    --bg2:      #13132b;
-    --panel:    #1a1a3e;
-    --panel2:   #21214f;
-    --border:   #4040a0;
-    --border2:  #6060d0;
-    --cyan:     #00e5ff;
-    --pink:     #ff2d78;
-    --yellow:   #ffe600;
-    --green:    #00ff88;
-    --purple:   #b44dff;
-    --orange:   #ff8800;
-    --text:     #e8e8ff;
-    --dim:      #8888cc;
-    --shadow:   #000033;
+  /* ============ TEMI ============ */
+  :root, [data-theme="nebula"] {
+    --bg:#0b0f1e; --bg2:#10162b; --panel:rgba(24,31,58,.72); --panel2:rgba(36,46,84,.8);
+    --border:rgba(130,150,255,.18); --border2:rgba(130,150,255,.42);
+    --accent:#4de3ff; --accent2:#ff4d9d; --yellow:#ffd84d; --green:#3dffa6; --purple:#a875ff; --orange:#ff9f4d;
+    --text:#e9edff; --dim:#8c98c8; --on-accent:#06101c;
+    --radius:14px; --radius-sm:9px; --blur:blur(10px);
+    --font-body:'Space Grotesk',system-ui,sans-serif; --font-head:'Space Grotesk',system-ui,sans-serif;
+    --fs:16px; --head-weight:700; --head-tracking:.02em; --head-case:none;
+    --shadow:0 8px 28px rgba(0,0,0,.35); --glow:0 0 0 3px rgba(77,227,255,.18);
+    --bg-image:radial-gradient(900px 500px at 8% -10%,rgba(168,117,255,.22),transparent 60%),radial-gradient(800px 500px at 100% 0%,rgba(77,227,255,.16),transparent 60%),radial-gradient(700px 500px at 50% 110%,rgba(255,77,157,.12),transparent 60%);
+  }
+  [data-theme="cyber"] {
+    --bg:#0a0a0f; --bg2:#12121a; --panel:rgba(22,22,32,.85); --panel2:rgba(34,34,48,.9);
+    --border:rgba(252,238,10,.22); --border2:rgba(252,238,10,.6);
+    --accent:#fcee0a; --accent2:#ff2a6d; --yellow:#fcee0a; --green:#05ffa1; --purple:#d35bff; --orange:#ff8a1f;
+    --text:#f2f2e6; --dim:#9a9a86; --on-accent:#0a0a0f;
+    --radius:3px; --radius-sm:2px; --blur:none;
+    --font-body:'Space Grotesk',system-ui,sans-serif; --font-head:'JetBrains Mono',monospace;
+    --fs:16px; --head-weight:600; --head-tracking:.08em; --head-case:uppercase;
+    --shadow:6px 6px 0 rgba(252,238,10,.12); --glow:0 0 0 2px rgba(252,238,10,.35);
+    --bg-image:linear-gradient(135deg,rgba(255,42,109,.10),transparent 35%),repeating-linear-gradient(90deg,rgba(252,238,10,.035) 0 1px,transparent 1px 48px);
+  }
+  [data-theme="terminal"] {
+    --bg:#020a04; --bg2:#04120a; --panel:rgba(5,24,12,.85); --panel2:rgba(9,40,20,.9);
+    --border:rgba(60,255,120,.22); --border2:rgba(60,255,120,.55);
+    --accent:#3cff78; --accent2:#ffb000; --yellow:#e6ff4d; --green:#3cff78; --purple:#6ee7b7; --orange:#ffb000;
+    --text:#c8ffd8; --dim:#5fa476; --on-accent:#021008;
+    --radius:2px; --radius-sm:2px; --blur:none;
+    --font-body:'JetBrains Mono',monospace; --font-head:'JetBrains Mono',monospace;
+    --fs:15px; --head-weight:600; --head-tracking:.06em; --head-case:uppercase;
+    --shadow:0 0 18px rgba(60,255,120,.10); --glow:0 0 0 2px rgba(60,255,120,.35);
+    --bg-image:repeating-linear-gradient(0deg,rgba(60,255,120,.035) 0 1px,transparent 1px 3px);
+  }
+  [data-theme="synth"] {
+    --bg:#1a0b2e; --bg2:#240f40; --panel:rgba(48,20,84,.7); --panel2:rgba(72,30,120,.75);
+    --border:rgba(255,120,220,.22); --border2:rgba(255,120,220,.55);
+    --accent:#ff6ad5; --accent2:#33e1ff; --yellow:#ffe14d; --green:#4dffc3; --purple:#c792ff; --orange:#ff9a4d;
+    --text:#fbe9ff; --dim:#b98ed6; --on-accent:#1a0b2e;
+    --radius:16px; --radius-sm:10px; --blur:blur(8px);
+    --font-body:'Space Grotesk',system-ui,sans-serif; --font-head:'Space Grotesk',system-ui,sans-serif;
+    --fs:16px; --head-weight:700; --head-tracking:.04em; --head-case:uppercase;
+    --shadow:0 10px 30px rgba(255,106,213,.12); --glow:0 0 0 3px rgba(255,106,213,.25);
+    --bg-image:linear-gradient(180deg,transparent 55%,rgba(255,106,213,.16) 100%),radial-gradient(700px 400px at 50% 100%,rgba(51,225,255,.18),transparent 70%),radial-gradient(600px 400px at 90% 0%,rgba(199,146,255,.2),transparent 60%);
+  }
+  [data-theme="light"] {
+    --bg:#f2f4fb; --bg2:#ffffff; --panel:rgba(255,255,255,.92); --panel2:#eef1fb;
+    --border:rgba(60,70,130,.16); --border2:rgba(60,70,130,.4);
+    --accent:#4f46e5; --accent2:#e11d78; --yellow:#b88700; --green:#0f9d63; --purple:#7c3aed; --orange:#d9650b;
+    --text:#1b1f3a; --dim:#667094; --on-accent:#ffffff;
+    --radius:14px; --radius-sm:9px; --blur:none;
+    --font-body:'Space Grotesk',system-ui,sans-serif; --font-head:'Space Grotesk',system-ui,sans-serif;
+    --fs:16px; --head-weight:700; --head-tracking:.01em; --head-case:none;
+    --shadow:0 6px 20px rgba(40,50,110,.10); --glow:0 0 0 3px rgba(79,70,229,.2);
+    --bg-image:radial-gradient(800px 400px at 0% -10%,rgba(79,70,229,.10),transparent 60%),radial-gradient(700px 400px at 100% 0%,rgba(225,29,120,.08),transparent 60%);
+  }
+  [data-theme="retro"] {
+    --bg:#0d0d1a; --bg2:#13132b; --panel:#1a1a3e; --panel2:#21214f;
+    --border:#4040a0; --border2:#6060d0;
+    --accent:#00e5ff; --accent2:#ff2d78; --yellow:#ffe600; --green:#00ff88; --purple:#b44dff; --orange:#ff8800;
+    --text:#e8e8ff; --dim:#8888cc; --on-accent:#0d0d1a;
+    --radius:0; --radius-sm:0; --blur:none;
+    --font-body:'VT323',monospace; --font-head:'Press Start 2P',monospace;
+    --fs:20px; --head-weight:400; --head-tracking:0; --head-case:uppercase;
+    --shadow:4px 4px 0 #000033; --glow:0 0 0 2px rgba(0,229,255,.2);
+    --bg-image:repeating-linear-gradient(0deg,transparent 0 2px,rgba(0,0,0,.12) 2px 4px);
   }
 
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  html { scroll-behavior: smooth; }
-
+  /* ============ BASE ============ */
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html { scroll-behavior:smooth; }
   body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: 'VT323', monospace;
-    font-size: 20px;
-    min-height: 100vh;
-    overflow-x: hidden;
+    background:var(--bg); background-image:var(--bg-image); background-attachment:fixed;
+    color:var(--text); font-family:var(--font-body); font-size:var(--fs);
+    min-height:100vh; overflow-x:hidden; padding-bottom:70px; line-height:1.4;
   }
-
-  body::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.08) 2px, rgba(0,0,0,0.08) 4px);
-    pointer-events: none;
-    z-index: 9999;
+  h1,h2,h3,.section-title,.add-form-title,.tab-btn,.badge,.pixel-btn,.filter-btn,.toggle-btn,.btn-import {
+    font-family:var(--font-head); letter-spacing:var(--head-tracking); text-transform:var(--head-case);
   }
+  [data-theme="retro"] .section-title, [data-theme="retro"] .add-form-title, [data-theme="retro"] .tab-btn,
+  [data-theme="retro"] .badge, [data-theme="retro"] .pixel-btn, [data-theme="retro"] .filter-btn,
+  [data-theme="retro"] .toggle-btn, [data-theme="retro"] .btn-import, [data-theme="retro"] .chip { font-size:8px !important; }
 
-  /* HEADER */
+  /* ============ HEADER ============ */
   header {
-    background: var(--bg2);
-    border-bottom: 4px solid var(--cyan);
-    padding: 12px 16px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    flex-wrap: wrap;
-    position: sticky;
-    top: 0;
-    z-index: 100;
-    box-shadow: 0 4px 0 var(--shadow);
+    background:var(--bg2); border-bottom:1px solid var(--border2);
+    padding:12px 18px; display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+    position:sticky; top:0; z-index:100; backdrop-filter:var(--blur); -webkit-backdrop-filter:var(--blur);
+    padding-top:calc(12px + env(safe-area-inset-top));
   }
-
-  .header-sprite {
-    font-size: 36px;
-    animation: bounce 1s steps(2) infinite;
-    flex-shrink: 0;
-  }
-
-  @keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
-
+  .header-sprite { font-size:30px; flex-shrink:0; }
   header h1 {
-    font-family: 'Press Start 2P', monospace;
-    font-size: clamp(9px, 2vw, 14px);
-    color: var(--cyan);
-    text-shadow: 3px 3px 0 var(--pink);
-    line-height: 1.6;
-    flex-shrink: 0;
+    font-size:clamp(13px,2.4vw,17px); font-weight:var(--head-weight); line-height:1.25; flex-shrink:0;
+    color:var(--accent);
   }
-
-  .header-stats {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-    flex: 1;
-  }
-
+  header h1 small { display:block; color:var(--accent2); font-size:.62em; font-weight:500; opacity:.95; }
+  [data-theme="retro"] header h1 { font-size:11px; text-shadow:3px 3px 0 var(--accent2); }
+  [data-theme="retro"] header h1 small { font-size:8px; text-shadow:none; }
+  .header-stats { display:flex; gap:8px; flex-wrap:wrap; flex:1; }
   .stat-chip {
-    background: var(--panel);
-    border: 2px solid var(--border);
-    padding: 4px 10px;
-    font-size: 15px;
-    color: var(--dim);
-    white-space: nowrap;
+    background:var(--panel); border:1px solid var(--border); border-radius:999px;
+    padding:4px 12px; font-size:.82em; color:var(--dim); white-space:nowrap;
   }
-  .stat-chip span { color: var(--yellow); }
+  [data-theme="retro"] .stat-chip, [data-theme="cyber"] .stat-chip, [data-theme="terminal"] .stat-chip { border-radius:var(--radius); }
+  .stat-chip span { color:var(--yellow); font-weight:600; }
+  .header-tools { display:flex; gap:8px; align-items:center; flex-shrink:0; flex-wrap:wrap; }
+  .theme-select { width:auto; padding:6px 10px; font-size:.85em; }
 
-  .header-backup {
-    display: flex;
-    gap: 8px;
-    flex-shrink: 0;
-  }
-
-  /* NAV */
+  /* ============ NAV ============ */
   nav {
-    display: flex;
-    background: var(--bg2);
-    border-bottom: 4px solid var(--border);
-    overflow-x: auto;
-    scrollbar-width: none;
+    display:flex; gap:4px; padding:8px 14px; background:var(--bg2);
+    border-bottom:1px solid var(--border); overflow-x:auto; scrollbar-width:none;
   }
-  nav::-webkit-scrollbar { display: none; }
-
+  nav::-webkit-scrollbar { display:none; }
   .tab-btn {
-    font-family: 'Press Start 2P', monospace;
-    font-size: 9px;
-    padding: 14px 16px;
-    background: transparent;
-    color: var(--dim);
-    border: none;
-    border-right: 2px solid var(--border);
-    cursor: pointer;
-    white-space: nowrap;
-    transition: color 0.1s, background 0.1s;
-    position: relative;
+    font-size:.78em; font-weight:600; padding:10px 14px; background:transparent; color:var(--dim);
+    border:1px solid transparent; border-radius:var(--radius-sm); cursor:pointer; white-space:nowrap;
+    transition:color .15s, background .15s, border-color .15s;
   }
-  .tab-btn:hover { color: var(--text); background: var(--panel); }
-  .tab-btn.active { color: var(--yellow); background: var(--panel); }
-  .tab-btn.active::after {
-    content: '';
-    position: absolute;
-    bottom: -4px; left: 0; right: 0;
-    height: 4px;
-    background: var(--yellow);
-  }
-  .tab-icon { margin-right: 5px; }
+  .tab-btn:hover { color:var(--text); background:var(--panel); }
+  .tab-btn.active { color:var(--accent); background:var(--panel); border-color:var(--border2); }
+  .tab-icon { margin-right:6px; }
 
-  /* MAIN */
-  main { padding: 24px 20px; max-width: 960px; margin: 0 auto; }
-  .section { display: none; }
-  .section.active { display: block; }
+  /* ============ LAYOUT ============ */
+  main { padding:24px 20px; max-width:1000px; margin:0 auto; }
+  .section { display:none; animation:fade .25s ease; }
+  .section.active { display:block; }
+  @keyframes fade { from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:none} }
+  .section-header { display:flex; align-items:center; gap:12px; margin-bottom:18px; padding-bottom:12px; border-bottom:1px solid var(--border); }
+  .section-title { font-size:1.15em; font-weight:var(--head-weight); color:var(--text); }
+  .section-title.sub { font-size:1em; color:var(--accent); }
+  .section-count { background:var(--accent2); color:#fff; font-size:.8em; font-weight:600; padding:2px 10px; margin-left:auto; border-radius:999px; }
+  [data-theme="retro"] .section-count, [data-theme="cyber"] .section-count, [data-theme="terminal"] .section-count { border-radius:var(--radius); }
+  .block-gap { margin-top:34px; }
 
-  .section-header {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 20px;
-    border-bottom: 3px solid var(--border);
-    padding-bottom: 12px;
-  }
-  .section-title {
-    font-family: 'Press Start 2P', monospace;
-    font-size: 11px;
-    color: var(--cyan);
-  }
-  .section-count {
-    background: var(--pink);
-    color: #fff;
-    font-size: 14px;
-    padding: 2px 8px;
-    margin-left: auto;
-  }
-
-  /* FORM */
+  /* ============ FORM ============ */
   .add-form {
-    background: var(--panel);
-    border: 3px solid var(--border);
-    padding: 16px;
-    margin-bottom: 20px;
-    display: grid;
-    gap: 12px;
+    background:var(--panel); border:1px solid var(--border); border-radius:var(--radius);
+    padding:18px; margin-bottom:20px; display:grid; gap:14px; box-shadow:var(--shadow);
+    backdrop-filter:var(--blur); -webkit-backdrop-filter:var(--blur);
   }
-  .add-form-title {
-    font-family: 'Press Start 2P', monospace;
-    font-size: 9px;
-    color: var(--green);
+  .add-form-title { font-size:.8em; font-weight:600; color:var(--green); }
+  .form-row { display:flex; gap:12px; flex-wrap:wrap; align-items:flex-end; }
+  .form-group { display:flex; flex-direction:column; gap:5px; flex:1; min-width:140px; }
+  .form-group label { font-size:.82em; color:var(--dim); }
+  input[type="text"], input[type="number"], input[type="date"], select, textarea {
+    background:var(--bg); border:1px solid var(--border); border-radius:var(--radius-sm);
+    color:var(--text); font-family:var(--font-body); font-size:1em; padding:9px 12px;
+    outline:none; width:100%; transition:border-color .15s, box-shadow .15s; color-scheme:dark;
   }
-  .form-row {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-    align-items: flex-end;
-  }
-  .form-group {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-    flex: 1;
-    min-width: 130px;
-  }
-  .form-group label { font-size: 14px; color: var(--dim); }
+  [data-theme="light"] input, [data-theme="light"] select, [data-theme="light"] textarea { color-scheme:light; }
+  input:focus, select:focus, textarea:focus { border-color:var(--accent); box-shadow:var(--glow); }
+  select option { background:var(--bg2); color:var(--text); }
 
-  input[type="text"],
-  input[type="number"],
-  select,
-  textarea {
-    background: var(--bg);
-    border: 2px solid var(--border);
-    color: var(--text);
-    font-family: 'VT323', monospace;
-    font-size: 18px;
-    padding: 6px 10px;
-    outline: none;
-    width: 100%;
-    transition: border-color 0.15s;
-  }
-  input:focus, select:focus, textarea:focus {
-    border-color: var(--cyan);
-    box-shadow: 0 0 0 2px rgba(0,229,255,0.15);
-  }
-  select option { background: var(--bg); }
-
-  /* TOGGLE */
-  .toggle-field { display: flex; align-items: center; gap: 8px; }
   .toggle-btn {
-    font-family: 'Press Start 2P', monospace;
-    font-size: 8px;
-    padding: 7px 12px;
-    border: 2px solid var(--border);
-    background: var(--bg);
-    color: var(--dim);
-    cursor: pointer;
-    min-width: 58px;
-    text-align: center;
-    transition: all 0.1s;
+    font-size:.78em; font-weight:700; padding:9px 14px; border:1px solid var(--border);
+    background:var(--bg); color:var(--dim); cursor:pointer; min-width:64px; text-align:center;
+    border-radius:999px; transition:all .15s; user-select:none;
   }
-  .toggle-btn.yes { background: rgba(0,255,136,0.12); border-color: var(--green); color: var(--green); }
-  .toggle-btn.no  { background: rgba(255,45,120,0.12); border-color: var(--pink);  color: var(--pink); }
+  [data-theme="retro"] .toggle-btn, [data-theme="cyber"] .toggle-btn, [data-theme="terminal"] .toggle-btn { border-radius:var(--radius); }
+  .toggle-btn.yes { background:color-mix(in srgb,var(--green) 16%,transparent); border-color:var(--green); color:var(--green); }
+  .toggle-btn.no  { background:color-mix(in srgb,var(--accent2) 12%,transparent); border-color:var(--accent2); color:var(--accent2); }
+  .toggle-field { display:flex; align-items:center; gap:8px; }
+  .toggle-field label { font-size:.85em; color:var(--dim); }
 
-  /* BUTTONS */
+  /* ============ BOTTONI ============ */
   .pixel-btn {
-    font-family: 'Press Start 2P', monospace;
-    font-size: 9px;
-    padding: 10px 14px;
-    border: none;
-    cursor: pointer;
-    transition: transform 0.05s, filter 0.05s;
-    white-space: nowrap;
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
+    font-size:.78em; font-weight:700; padding:10px 16px; border:none; border-radius:var(--radius-sm);
+    cursor:pointer; transition:transform .06s, filter .15s; white-space:nowrap;
+    display:inline-flex; align-items:center; gap:6px;
   }
-  .pixel-btn:active { transform: translate(2px,2px); filter: brightness(0.85); }
-
-  .btn-add    { background: var(--green);  color: var(--bg); box-shadow: 4px 4px 0 #008844; }
-  .btn-delete { background: var(--pink);   color: #fff;      box-shadow: 3px 3px 0 #880022; font-size: 8px; padding: 7px 10px; }
-  .btn-manage { background: var(--purple); color: #fff;      box-shadow: 4px 4px 0 #660099; }
-  .btn-export { background: var(--yellow); color: var(--bg); box-shadow: 3px 3px 0 #887700; font-size: 8px; padding: 8px 12px; }
+  .pixel-btn:hover { filter:brightness(1.12); }
+  .pixel-btn:active { transform:scale(.96); }
+  .pixel-btn:disabled { opacity:.55; cursor:wait; }
+  .btn-add    { background:var(--green);   color:var(--on-accent); }
+  .btn-delete { background:var(--accent2); color:#fff; padding:7px 11px; }
+  .btn-manage { background:var(--purple);  color:#fff; }
+  .btn-export { background:var(--yellow);  color:var(--on-accent); padding:8px 13px; }
+  .btn-edit   { background:var(--accent);  color:var(--on-accent); padding:7px 11px; }
+  .btn-ghost  { background:var(--panel2); color:var(--text); border:1px solid var(--border); padding:8px 13px; }
   .btn-import {
-    font-family: 'Press Start 2P', monospace;
-    font-size: 8px;
-    padding: 8px 12px;
-    background: var(--panel);
-    color: var(--dim);
-    border: 2px solid var(--border);
-    box-shadow: 3px 3px 0 var(--shadow);
-    cursor: pointer;
-    letter-spacing: 0.5px;
-    transition: transform 0.05s, filter 0.05s, color 0.1s;
+    font-size:.78em; font-weight:700; padding:8px 13px; background:var(--panel2); color:var(--text);
+    border:1px solid var(--border); border-radius:var(--radius-sm); cursor:pointer; transition:border-color .15s;
   }
-  .btn-import:hover  { color: var(--text); border-color: var(--border2); }
-  .btn-import:active { transform: translate(2px,2px); filter: brightness(0.85); }
+  .btn-import:hover { border-color:var(--border2); }
 
-  /* GAME CARD */
-  .game-list { display: flex; flex-direction: column; gap: 10px; }
-
-  .game-card {
-    background: var(--panel);
-    border: 2px solid var(--border);
-    padding: 12px 16px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    flex-wrap: wrap;
-    position: relative;
-    overflow: hidden;
-    transition: border-color 0.1s, background 0.1s;
+  /* ============ CARD ============ */
+  .game-list { display:flex; flex-direction:column; gap:10px; }
+  .game-card, .manage-card, .note-card, .binge-card {
+    background:var(--panel); border:1px solid var(--border); border-radius:var(--radius);
+    padding:13px 16px; position:relative; overflow:hidden; box-shadow:var(--shadow);
+    backdrop-filter:var(--blur); -webkit-backdrop-filter:var(--blur);
+    transition:border-color .15s, transform .15s;
   }
-  .game-card::before {
-    content: '';
-    position: absolute;
-    left: 0; top: 0; bottom: 0;
-    width: 4px;
-  }
-  .game-card.cat-board::before { background: var(--orange); }
-  .game-card.cat-video::before { background: var(--cyan); }
-  .game-card.cat-other::before { background: var(--purple); }
-  .game-card:hover { border-color: var(--border2); background: var(--panel2); }
+  .game-card, .manage-card { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+  .game-card:hover, .manage-card:hover, .binge-card:hover { border-color:var(--border2); }
+  .game-card::before, .manage-card::before { content:''; position:absolute; left:0; top:0; bottom:0; width:4px; }
+  .game-card.cat-board::before { background:var(--orange); }
+  .game-card.cat-video::before { background:var(--accent); }
+  .game-card.cat-other::before { background:var(--purple); }
+  .manage-card::before { background:var(--accent); }
+  .manage-card.is-playing::before { background:var(--green); }
+  .game-name, .manage-name { font-size:1.12em; font-weight:600; flex:1; min-width:110px; }
+  .game-meta { font-size:.88em; color:var(--dim); display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
 
-  .game-name { font-size: 20px; flex: 1; min-width: 100px; }
+  .badge { font-size:.68em; font-weight:700; padding:4px 10px; white-space:nowrap; border-radius:999px; }
+  [data-theme="retro"] .badge, [data-theme="cyber"] .badge, [data-theme="terminal"] .badge { border-radius:var(--radius); }
+  .badge-out-yes { background:var(--green); color:var(--on-accent); }
+  .badge-out-no  { background:var(--accent2); color:#fff; }
+  .badge-playing { background:var(--green); color:var(--on-accent); }
+  .badge-standby { background:var(--panel2); color:var(--dim); border:1px solid var(--border); }
+  .badge-live { background:var(--green); color:var(--on-accent); animation:blink 1.6s ease-in-out infinite; }
+  .badge-next { background:color-mix(in srgb,var(--accent) 18%,transparent); color:var(--accent); border:1px solid var(--accent); }
+  .badge-done { background:var(--panel2); color:var(--dim); border:1px solid var(--border); }
+  @keyframes blink { 50% { opacity:.55; } }
 
-  .game-meta {
-    font-size: 16px;
-    color: var(--dim);
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-    align-items: center;
-  }
+  .price-tag { color:var(--yellow); }
+  .date-tag  { color:var(--accent); }
+  .plat-tag  { color:var(--purple); }
+  .countdown-today, .countdown-future, .countdown-recent { font-size:.72em; font-weight:700; padding:3px 9px; border-radius:999px; font-family:var(--font-head); }
+  .countdown-today  { background:var(--yellow); color:var(--on-accent); animation:blink 1s ease-in-out infinite; }
+  .countdown-future { background:color-mix(in srgb,var(--accent) 15%,transparent); color:var(--accent); border:1px solid var(--accent); }
+  .countdown-recent { background:color-mix(in srgb,var(--green) 14%,transparent); color:var(--green); border:1px solid var(--green); }
 
-  .badge {
-    font-family: 'Press Start 2P', monospace;
-    font-size: 7px;
-    padding: 4px 8px;
-    white-space: nowrap;
-  }
-  .badge-out-yes { background: var(--green);  color: var(--bg); }
-  .badge-out-no  { background: var(--pink);   color: #fff; }
-  .badge-playing { background: var(--yellow); color: var(--bg); animation: blink 1.2s steps(1) infinite; }
+  .wishlist-star { cursor:pointer; font-size:19px; transition:transform .1s; filter:grayscale(1) opacity(.45); }
+  .wishlist-star.active { filter:none; }
+  .wishlist-star:hover { transform:scale(1.25); }
 
-  @keyframes blink { 50% { opacity: 0.4; } }
+  .edit-form { display:none; width:100%; border-top:1px solid var(--border); margin-top:6px; padding-top:14px; gap:12px; flex-wrap:wrap; align-items:flex-end; }
+  .edit-form.open { display:flex; }
+  .edit-form label { font-size:.8em; color:var(--dim); }
 
-  .price-tag { color: var(--yellow); }
-  .date-tag  { color: var(--cyan); }
-
-  .countdown-today  { font-family:'Press Start 2P',monospace; font-size:7px; padding:3px 7px; background:var(--yellow); color:var(--bg); animation:blink 1s steps(1) infinite; }
-  .countdown-future { font-family:'Press Start 2P',monospace; font-size:7px; padding:3px 7px; background:rgba(0,229,255,0.15); color:var(--cyan); border:1px solid var(--cyan); }
-  .countdown-recent { font-family:'Press Start 2P',monospace; font-size:7px; padding:3px 7px; background:rgba(0,255,136,0.12); color:var(--green); border:1px solid var(--green); }
-
-  .wishlist-star { cursor:pointer; font-size:18px; transition:transform 0.1s; color:var(--dim); }
-  .wishlist-star.active { color:var(--yellow); }
-  .wishlist-star:hover { transform:scale(1.3); }
-
-  .btn-edit { background:var(--cyan); color:var(--bg); box-shadow:3px 3px 0 #007799; font-size:8px; padding:7px 10px; }
-
-  .edit-form {
-    display: none;
-    width: 100%;
-    background: var(--bg);
-    border-top: 2px solid var(--border2);
-    margin-top: 10px;
-    padding-top: 12px;
-    gap: 10px;
-    flex-wrap: wrap;
-  }
-  .edit-form.open { display: flex; }
-  .edit-form input, .edit-form select { font-size:16px; padding:5px 8px; }
-  .edit-form label { font-size:13px; color:var(--dim); }
-
-  /* FILTER */
+  /* ============ FILTRI ============ */
   .filter-bar { display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap; align-items:center; }
-  .filter-bar label { font-size:14px; color:var(--dim); }
+  .filter-bar > label { font-size:.82em; color:var(--dim); }
   .filter-btn {
-    font-family:'Press Start 2P',monospace; font-size:8px; padding:6px 10px;
-    background:var(--bg); border:2px solid var(--border); color:var(--dim); cursor:pointer; transition:all 0.1s;
+    font-size:.74em; font-weight:600; padding:7px 13px; background:var(--bg); border:1px solid var(--border);
+    color:var(--dim); cursor:pointer; border-radius:999px; transition:all .15s;
   }
-  .filter-btn.active { background:var(--panel2); border-color:var(--cyan); color:var(--cyan); }
+  [data-theme="retro"] .filter-btn, [data-theme="cyber"] .filter-btn, [data-theme="terminal"] .filter-btn { border-radius:var(--radius); }
+  .filter-btn:hover { color:var(--text); border-color:var(--border2); }
+  .filter-btn.active { background:color-mix(in srgb,var(--accent) 16%,transparent); border-color:var(--accent); color:var(--accent); }
 
-  /* EMPTY */
-  .empty-state { text-align:center; padding:40px 20px; color:var(--dim); border:2px dashed var(--border); }
-  .empty-state .pix { font-size:48px; margin-bottom:12px; display:block; }
-  .empty-state p { font-size:16px; }
-
-  /* MANAGE */
-  .manage-card {
-    background:var(--panel); border:2px solid var(--border);
-    padding:14px 16px; display:flex; align-items:center;
-    gap:12px; flex-wrap:wrap; margin-bottom:10px;
+  /* ============ TAG / CHIP ============ */
+  .chip {
+    display:inline-flex; align-items:center; gap:4px; font-size:.78em; padding:3px 10px; border-radius:999px;
+    background:color-mix(in srgb,var(--orange) 14%,transparent); color:var(--orange); border:1px solid color-mix(in srgb,var(--orange) 60%,transparent);
+    white-space:nowrap; font-family:var(--font-body);
   }
-  .manage-name { font-size:20px; flex:1; min-width:120px; }
-  .when-tag { font-size:16px; color:var(--orange); background:rgba(255,136,0,0.12); border:1px solid var(--orange); padding:2px 8px; }
+  [data-theme="retro"] .chip, [data-theme="cyber"] .chip, [data-theme="terminal"] .chip { border-radius:var(--radius); }
+  .chip.clickable { cursor:pointer; }
+  .chip.clickable:hover { filter:brightness(1.2); }
+  .chip.active { background:var(--orange); color:var(--on-accent); }
+  .chip.plat { background:color-mix(in srgb,var(--purple) 15%,transparent); color:var(--purple); border-color:color-mix(in srgb,var(--purple) 60%,transparent); }
+  .tag-suggest { display:flex; gap:6px; flex-wrap:wrap; margin-top:2px; }
+  .tags-row { display:flex; gap:6px; flex-wrap:wrap; }
 
-  /* NOTES */
-  .note-card { background:var(--panel); border:2px solid var(--border); padding:14px; margin-bottom:12px; display:flex; gap:12px; align-items:flex-start; }
-  .note-num  { font-family:'Press Start 2P',monospace; font-size:10px; color:var(--purple); min-width:28px; padding-top:6px; }
-  textarea.note-text {
-    background:var(--bg); border:2px solid var(--border); color:var(--text);
-    font-family:'VT323',monospace; font-size:19px; padding:8px;
-    resize:vertical; min-height:70px; flex:1; outline:none; transition:border-color 0.15s;
+  .play-toggle { cursor:pointer; user-select:none; }
+
+  /* ============ RESOCONTO ============ */
+  .summary-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:10px; margin-bottom:16px; }
+  .sum-card { background:var(--panel); border:1px solid var(--border); border-radius:var(--radius); padding:12px 14px; }
+  .sum-card .num { font-family:var(--font-head); font-size:1.7em; font-weight:700; color:var(--accent); line-height:1.1; }
+  .sum-card .lbl { font-size:.8em; color:var(--dim); }
+  .sum-card.g .num { color:var(--green); } .sum-card.y .num { color:var(--yellow); }
+  .table-wrap { overflow-x:auto; border:1px solid var(--border); border-radius:var(--radius); background:var(--panel); box-shadow:var(--shadow); }
+  table.report { width:100%; border-collapse:collapse; min-width:560px; }
+  table.report th { text-align:left; font-family:var(--font-head); font-size:.72em; letter-spacing:var(--head-tracking); text-transform:uppercase; color:var(--dim); padding:11px 14px; border-bottom:1px solid var(--border2); background:var(--bg2); }
+  table.report td { padding:10px 14px; border-bottom:1px solid var(--border); vertical-align:middle; }
+  table.report tr:last-child td { border-bottom:none; }
+  table.report tr:hover td { background:var(--panel2); }
+  .filter-select { width:auto; padding:6px 10px; font-size:.85em; }
+
+  /* ============ BINGE ============ */
+  .binge-grid { display:flex; flex-direction:column; gap:14px; }
+  .year-sep { font-family:var(--font-head); color:var(--dim); font-size:.85em; letter-spacing:.15em; margin:10px 0 -2px; display:flex; align-items:center; gap:12px; }
+  .year-sep::after { content:''; flex:1; height:1px; background:var(--border); }
+  .binge-card { padding:16px 18px; border-left:4px solid var(--purple); }
+  .binge-card.live { border-left-color:var(--green); }
+  .binge-card.next { border-left-color:var(--accent); }
+  .binge-head { display:flex; align-items:flex-start; gap:10px; flex-wrap:wrap; }
+  .binge-title { font-size:1.25em; font-weight:700; flex:1; min-width:160px; }
+  .binge-dates { color:var(--accent); font-size:.88em; margin-top:2px; }
+  .binge-note { color:var(--dim); font-size:.92em; margin:8px 0 2px; white-space:pre-wrap; }
+  .binge-games { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0 10px; }
+  .game-pill {
+    display:inline-flex; align-items:center; gap:8px; background:var(--bg); border:1px solid var(--border);
+    border-radius:999px; padding:5px 6px 5px 12px; font-weight:500;
   }
-  textarea.note-text:focus { border-color:var(--purple); }
+  [data-theme="retro"] .game-pill, [data-theme="cyber"] .game-pill, [data-theme="terminal"] .game-pill { border-radius:var(--radius); }
+  .game-pill.done { border-color:var(--green); }
+  .game-pill.done .gp-name { text-decoration:line-through; color:var(--dim); }
+  .gp-check { cursor:pointer; width:20px; height:20px; border-radius:50%; border:1px solid var(--border2); display:inline-flex; align-items:center; justify-content:center; font-size:12px; color:transparent; }
+  .game-pill.done .gp-check { background:var(--green); color:var(--on-accent); border-color:var(--green); }
+  .gp-x { cursor:pointer; color:var(--dim); font-size:.9em; padding:0 4px; }
+  .gp-x:hover { color:var(--accent2); }
+  .binge-add { display:flex; gap:8px; margin-top:6px; }
+  .binge-add input { flex:1; }
+  .binge-actions { display:flex; gap:8px; margin-left:auto; }
+  .progress { height:5px; background:var(--bg); border-radius:99px; overflow:hidden; margin-top:6px; }
+  .progress > i { display:block; height:100%; background:linear-gradient(90deg,var(--accent),var(--green)); }
 
-  /* TOAST */
+  /* ============ VARIE ============ */
+  .empty-state { text-align:center; padding:38px 20px; color:var(--dim); border:1px dashed var(--border2); border-radius:var(--radius); }
+  .empty-state .pix { font-size:42px; margin-bottom:10px; display:block; }
+  .note-card { display:flex; gap:12px; align-items:flex-start; margin-bottom:12px; }
+  .note-num { font-family:var(--font-head); font-size:.8em; color:var(--purple); min-width:30px; padding-top:10px; }
+  textarea.note-text { resize:vertical; min-height:74px; flex:1; font-size:1em; }
+
   #toast {
-    position:fixed; bottom:24px; right:24px;
-    background:var(--green); color:var(--bg);
-    font-family:'Press Start 2P',monospace; font-size:9px;
-    padding:12px 18px; box-shadow:6px 6px 0 rgba(0,0,0,0.5);
-    z-index:9000; transform:translateY(100px); opacity:0;
-    transition:transform 0.2s, opacity 0.2s; max-width:280px;
+    position:fixed; bottom:62px; right:20px; background:var(--green); color:var(--on-accent);
+    font-weight:600; font-size:.9em; padding:11px 18px; border-radius:var(--radius-sm); box-shadow:var(--shadow);
+    z-index:9000; transform:translateY(120px); opacity:0; transition:transform .25s, opacity .25s; max-width:300px;
   }
-  #toast.show  { transform:translateY(0); opacity:1; }
-  #toast.error { background:var(--pink); color:#fff; }
+  #toast.show { transform:translateY(0); opacity:1; }
+  #toast.error { background:var(--accent2); color:#fff; }
 
-  /* RESPONSIVE */
-  @media (max-width:600px) {
+  /* ============ BUILD BAR ============ */
+  .build-bar {
+    position:fixed; left:12px; bottom:calc(10px + env(safe-area-inset-bottom)); z-index:500;
+    display:flex; align-items:center; gap:8px; background:var(--bg2); border:1px solid var(--border2);
+    border-radius:999px; padding:5px 6px 5px 12px; font-size:.78em; color:var(--dim); box-shadow:var(--shadow);
+  }
+  [data-theme="retro"] .build-bar, [data-theme="cyber"] .build-bar, [data-theme="terminal"] .build-bar { border-radius:var(--radius); }
+  .build-bar b { color:var(--accent); font-weight:600; }
+  .build-bar .pixel-btn { padding:5px 11px; font-size:.9em; }
+
+  @media (max-width:640px) {
     .header-stats { order:3; width:100%; }
-    .header-backup { order:2; }
     main { padding:16px 12px; }
-    .form-row { flex-direction:column; }
+    .form-row { flex-direction:column; align-items:stretch; }
     .form-group { min-width:unset; }
+    .edit-form { flex-direction:column; align-items:stretch; }
+    #toast { right:12px; left:12px; max-width:none; }
   }
-
-  /* SCROLLBAR */
-  ::-webkit-scrollbar { width:8px; height:8px; }
+  ::-webkit-scrollbar { width:9px; height:9px; }
   ::-webkit-scrollbar-track { background:var(--bg); }
-  ::-webkit-scrollbar-thumb { background:var(--border); }
-  ::-webkit-scrollbar-thumb:hover { background:var(--border2); }
+  ::-webkit-scrollbar-thumb { background:var(--border2); border-radius:9px; }
 </style>
 </head>
 <body>
 
 <header>
   <span class="header-sprite">👾</span>
-  <h1>NIKY'S<br>GAME TRACKER</h1>
+  <h1>NIKY'S GAME TRACKER<small>dadi, pad e mattoncini</small></h1>
   <div class="header-stats">
     <div class="stat-chip">🎲 Tavolo: <span id="sc-board">0</span></div>
     <div class="stat-chip">🕹️ Video: <span id="sc-video">0</span></div>
     <div class="stat-chip">📦 Altro: <span id="sc-other">0</span></div>
-    <div class="stat-chip">⚡ Gestione: <span id="sc-manage">0</span></div>
+    <div class="stat-chip">▶ Giocati ora: <span id="sc-manage">0</span></div>
   </div>
-  <div class="header-backup">
-    <button type="button" class="pixel-btn btn-export" onclick="exportData()">💾 BACKUP</button>
+  <div class="header-tools">
+    <select id="theme-select" class="theme-select" onchange="setTheme(this.value)" title="Stile grafico">
+      <option value="nebula">🌌 Nebula</option>
+      <option value="cyber">⚡ Cyber</option>
+      <option value="terminal">💻 Terminal</option>
+      <option value="synth">🌆 Synthwave</option>
+      <option value="light">☀️ Light Lab</option>
+      <option value="retro">👾 Retro 8-bit</option>
+    </select>
+    <button type="button" class="pixel-btn btn-export" onclick="exportData()">💾 Backup</button>
     <label class="btn-import">
-      📂 IMPORTA
+      📂 Importa
       <input type="file" accept=".json" onchange="importData(event)" style="display:none;">
     </label>
   </div>
 </header>
 
 <nav>
-  <button type="button" class="tab-btn active" onclick="switchTab('board',this)"><span class="tab-icon">🎲</span>TAVOLO</button>
-  <button type="button" class="tab-btn" onclick="switchTab('video',this)"><span class="tab-icon">🕹️</span>VIDEOGIOCHI</button>
-  <button type="button" class="tab-btn" onclick="switchTab('other',this)"><span class="tab-icon">📦</span>ALTRO</button>
-  <button type="button" class="tab-btn" onclick="switchTab('manage',this)"><span class="tab-icon">⚙️</span>GESTIONE</button>
-  <button type="button" class="tab-btn" onclick="switchTab('notes',this)"><span class="tab-icon">📝</span>NOTE</button>
+  <button type="button" class="tab-btn active" onclick="switchTab('board',this)"><span class="tab-icon">🎲</span>Tavolo</button>
+  <button type="button" class="tab-btn" onclick="switchTab('video',this)"><span class="tab-icon">🕹️</span>Videogiochi</button>
+  <button type="button" class="tab-btn" onclick="switchTab('other',this)"><span class="tab-icon">📦</span>Altro</button>
+  <button type="button" class="tab-btn" onclick="switchTab('manage',this)"><span class="tab-icon">⚙️</span>Gestione Videogiochi</button>
+  <button type="button" class="tab-btn" onclick="switchTab('binge',this)"><span class="tab-icon">🔥</span>Binge Gaming</button>
+  <button type="button" class="tab-btn" onclick="switchTab('notes',this)"><span class="tab-icon">📝</span>Note</button>
 </nav>
 
 <main>
@@ -435,14 +395,14 @@
   <!-- BOARD -->
   <section class="section active" id="sec-board">
     <div class="section-header">
-      <span class="section-title">🎲 GIOCHI DA TAVOLO</span>
+      <span class="section-title">🎲 Giochi da tavolo</span>
       <span class="section-count" id="count-board">0</span>
     </div>
     <div class="add-form">
-      <div class="add-form-title">▶ AGGIUNGI GIOCO</div>
+      <div class="add-form-title">▶ Aggiungi gioco</div>
       <div class="form-row">
         <div class="form-group" style="flex:2;min-width:200px;">
-          <label>Nome Gioco</label>
+          <label>Nome gioco</label>
           <input type="text" id="board-name" placeholder="es. Gloomhaven..." onkeydown="if(event.key==='Enter')addGame('board')">
         </div>
         <div class="form-group">
@@ -459,31 +419,21 @@
         </div>
       </div>
       <div class="form-row" style="align-items:center;gap:16px;">
-        <div class="toggle-field">
-          <label style="font-size:14px;color:var(--dim)">Già uscito:</label>
-          <button type="button" class="toggle-btn no" id="board-out" onclick="toggleBtn(this)">NO</button>
-        </div>
-        <div class="toggle-field">
-          <label style="font-size:14px;color:var(--dim)">Wishlist ⭐:</label>
-          <button type="button" class="toggle-btn no" id="board-wish" onclick="toggleBtn(this)">NO</button>
-        </div>
+        <div class="toggle-field"><label>Già uscito:</label><button type="button" class="toggle-btn no" id="board-out" onclick="toggleBtn(this)">NO</button></div>
+        <div class="toggle-field"><label>Wishlist ⭐:</label><button type="button" class="toggle-btn no" id="board-wish" onclick="toggleBtn(this)">NO</button></div>
         <div class="form-group" style="min-width:130px;flex:0;">
           <label>Priorità</label>
-          <select id="board-priority">
-            <option value="alta">🔴 Alta</option>
-            <option value="media" selected>🟡 Media</option>
-            <option value="bassa">🟢 Bassa</option>
-          </select>
+          <select id="board-priority"><option value="alta">🔴 Alta</option><option value="media" selected>🟡 Media</option><option value="bassa">🟢 Bassa</option></select>
         </div>
-        <button type="button" class="pixel-btn btn-add" onclick="addGame('board')" style="margin-top:18px;">+ AGGIUNGI</button>
+        <button type="button" class="pixel-btn btn-add" onclick="addGame('board')">+ Aggiungi</button>
       </div>
     </div>
     <div class="filter-bar">
-      <label>FILTRO:</label>
-      <button type="button" class="filter-btn active" onclick="setFilter('board','all',this)">TUTTI</button>
-      <button type="button" class="filter-btn" onclick="setFilter('board','out',this)">USCITI</button>
-      <button type="button" class="filter-btn" onclick="setFilter('board','incoming',this)">IN ARRIVO</button>
-      <button type="button" class="filter-btn" onclick="setFilter('board','wish',this)">⭐ WISH</button>
+      <label>Filtro:</label>
+      <button type="button" class="filter-btn active" onclick="setFilter('board','all',this)">Tutti</button>
+      <button type="button" class="filter-btn" onclick="setFilter('board','out',this)">Usciti</button>
+      <button type="button" class="filter-btn" onclick="setFilter('board','incoming',this)">In arrivo</button>
+      <button type="button" class="filter-btn" onclick="setFilter('board','wish',this)">⭐ Wish</button>
     </div>
     <div class="game-list" id="list-board"></div>
   </section>
@@ -491,22 +441,19 @@
   <!-- VIDEO -->
   <section class="section" id="sec-video">
     <div class="section-header">
-      <span class="section-title">🕹️ VIDEOGIOCHI</span>
+      <span class="section-title">🕹️ Videogiochi</span>
       <span class="section-count" id="count-video">0</span>
     </div>
     <div class="add-form">
-      <div class="add-form-title">▶ AGGIUNGI GIOCO</div>
+      <div class="add-form-title">▶ Aggiungi gioco</div>
       <div class="form-row">
         <div class="form-group" style="flex:2;min-width:200px;">
-          <label>Nome Gioco</label>
+          <label>Nome gioco</label>
           <input type="text" id="video-name" placeholder="es. Elden Ring 2..." onkeydown="if(event.key==='Enter')addGame('video')">
         </div>
         <div class="form-group">
           <label>Piattaforma</label>
-          <select id="video-platform">
-            <option>PC</option><option>PS5</option><option>PS4</option>
-            <option>Xbox</option><option>Switch</option><option>Mobile</option><option>Altro</option>
-          </select>
+          <select id="video-platform"></select>
         </div>
         <div class="form-group">
           <label>📅 Data esatta (per countdown)</label>
@@ -522,31 +469,21 @@
         </div>
       </div>
       <div class="form-row" style="align-items:center;gap:16px;">
-        <div class="toggle-field">
-          <label style="font-size:14px;color:var(--dim)">Già uscito:</label>
-          <button type="button" class="toggle-btn no" id="video-out" onclick="toggleBtn(this)">NO</button>
-        </div>
-        <div class="toggle-field">
-          <label style="font-size:14px;color:var(--dim)">Wishlist ⭐:</label>
-          <button type="button" class="toggle-btn no" id="video-wish" onclick="toggleBtn(this)">NO</button>
-        </div>
+        <div class="toggle-field"><label>Già uscito:</label><button type="button" class="toggle-btn no" id="video-out" onclick="toggleBtn(this)">NO</button></div>
+        <div class="toggle-field"><label>Wishlist ⭐:</label><button type="button" class="toggle-btn no" id="video-wish" onclick="toggleBtn(this)">NO</button></div>
         <div class="form-group" style="min-width:130px;flex:0;">
           <label>Priorità</label>
-          <select id="video-priority">
-            <option value="alta">🔴 Alta</option>
-            <option value="media" selected>🟡 Media</option>
-            <option value="bassa">🟢 Bassa</option>
-          </select>
+          <select id="video-priority"><option value="alta">🔴 Alta</option><option value="media" selected>🟡 Media</option><option value="bassa">🟢 Bassa</option></select>
         </div>
-        <button type="button" class="pixel-btn btn-add" onclick="addGame('video')" style="margin-top:18px;">+ AGGIUNGI</button>
+        <button type="button" class="pixel-btn btn-add" onclick="addGame('video')">+ Aggiungi</button>
       </div>
     </div>
     <div class="filter-bar">
-      <label>FILTRO:</label>
-      <button type="button" class="filter-btn active" onclick="setFilter('video','all',this)">TUTTI</button>
-      <button type="button" class="filter-btn" onclick="setFilter('video','out',this)">USCITI</button>
-      <button type="button" class="filter-btn" onclick="setFilter('video','incoming',this)">IN ARRIVO</button>
-      <button type="button" class="filter-btn" onclick="setFilter('video','wish',this)">⭐ WISH</button>
+      <label>Filtro:</label>
+      <button type="button" class="filter-btn active" onclick="setFilter('video','all',this)">Tutti</button>
+      <button type="button" class="filter-btn" onclick="setFilter('video','out',this)">Usciti</button>
+      <button type="button" class="filter-btn" onclick="setFilter('video','incoming',this)">In arrivo</button>
+      <button type="button" class="filter-btn" onclick="setFilter('video','wish',this)">⭐ Wish</button>
     </div>
     <div class="game-list" id="list-video"></div>
   </section>
@@ -554,11 +491,11 @@
   <!-- ALTRO -->
   <section class="section" id="sec-other">
     <div class="section-header">
-      <span class="section-title">📦 ALTRO</span>
+      <span class="section-title">📦 Altro</span>
       <span class="section-count" id="count-other">0</span>
     </div>
     <div class="add-form">
-      <div class="add-form-title">▶ AGGIUNGI VOCE</div>
+      <div class="add-form-title">▶ Aggiungi voce</div>
       <div class="form-row">
         <div class="form-group" style="flex:2;min-width:200px;">
           <label>Nome</label>
@@ -582,94 +519,203 @@
         </div>
       </div>
       <div class="form-row" style="align-items:center;gap:16px;">
-        <div class="toggle-field">
-          <label style="font-size:14px;color:var(--dim)">Già uscito:</label>
-          <button type="button" class="toggle-btn no" id="other-out" onclick="toggleBtn(this)">NO</button>
-        </div>
-        <div class="toggle-field">
-          <label style="font-size:14px;color:var(--dim)">Wishlist ⭐:</label>
-          <button type="button" class="toggle-btn no" id="other-wish" onclick="toggleBtn(this)">NO</button>
-        </div>
+        <div class="toggle-field"><label>Già uscito:</label><button type="button" class="toggle-btn no" id="other-out" onclick="toggleBtn(this)">NO</button></div>
+        <div class="toggle-field"><label>Wishlist ⭐:</label><button type="button" class="toggle-btn no" id="other-wish" onclick="toggleBtn(this)">NO</button></div>
         <div class="form-group" style="min-width:130px;flex:0;">
           <label>Priorità</label>
-          <select id="other-priority">
-            <option value="alta">🔴 Alta</option>
-            <option value="media" selected>🟡 Media</option>
-            <option value="bassa">🟢 Bassa</option>
-          </select>
+          <select id="other-priority"><option value="alta">🔴 Alta</option><option value="media" selected>🟡 Media</option><option value="bassa">🟢 Bassa</option></select>
         </div>
-        <button type="button" class="pixel-btn btn-add" onclick="addGame('other')" style="margin-top:18px;">+ AGGIUNGI</button>
+        <button type="button" class="pixel-btn btn-add" onclick="addGame('other')">+ Aggiungi</button>
       </div>
     </div>
     <div class="filter-bar">
-      <label>FILTRO:</label>
-      <button type="button" class="filter-btn active" onclick="setFilter('other','all',this)">TUTTI</button>
-      <button type="button" class="filter-btn" onclick="setFilter('other','out',this)">USCITI</button>
-      <button type="button" class="filter-btn" onclick="setFilter('other','incoming',this)">IN ARRIVO</button>
-      <button type="button" class="filter-btn" onclick="setFilter('other','wish',this)">⭐ WISH</button>
+      <label>Filtro:</label>
+      <button type="button" class="filter-btn active" onclick="setFilter('other','all',this)">Tutti</button>
+      <button type="button" class="filter-btn" onclick="setFilter('other','out',this)">Usciti</button>
+      <button type="button" class="filter-btn" onclick="setFilter('other','incoming',this)">In arrivo</button>
+      <button type="button" class="filter-btn" onclick="setFilter('other','wish',this)">⭐ Wish</button>
     </div>
     <div class="game-list" id="list-other"></div>
   </section>
 
-  <!-- GESTIONE -->
+  <!-- GESTIONE VIDEOGIOCHI -->
   <section class="section" id="sec-manage">
     <div class="section-header">
-      <span class="section-title">⚙️ GESTIONE</span>
+      <span class="section-title">⚙️ Gestione Videogiochi</span>
       <span class="section-count" id="count-manage">0</span>
     </div>
     <div class="add-form">
-      <div class="add-form-title">▶ AGGIUNGI ALLA GESTIONE</div>
+      <div class="add-form-title">▶ Aggiungi videogioco</div>
       <div class="form-row">
         <div class="form-group" style="flex:2;min-width:200px;">
-          <label>Nome Gioco (scrivi o scegli)</label>
-          <input type="text" id="manage-name" list="manage-datalist" placeholder="Scrivi o scegli dalla lista...">
+          <label>Nome gioco (scrivi o scegli)</label>
+          <input type="text" id="manage-name" list="manage-datalist" placeholder="Scrivi o scegli dalla lista..." onkeydown="if(event.key==='Enter')addManage()">
           <datalist id="manage-datalist"></datalist>
         </div>
-        <div class="form-group" style="min-width:150px;flex:0;">
+        <div class="form-group">
+          <label>In quale piattaforma ci sto giocando</label>
+          <select id="manage-platform"></select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group" style="flex:2;min-width:220px;">
+          <label>Quando giocarci <span style="opacity:.7">(separa con virgole: ogni voce diventa un tag)</span></label>
+          <input type="text" id="manage-when" placeholder="es. weekend, sera, ferie di Natale" onkeydown="if(event.key==='Enter')addManage()">
+          <div class="tag-suggest" id="manage-tag-suggest"></div>
+        </div>
+        <div class="form-group" style="min-width:140px;flex:0;">
           <label>Ci sto giocando</label>
           <button type="button" class="toggle-btn no" id="manage-playing" onclick="toggleBtn(this)">NO</button>
         </div>
-        <div class="form-group" style="flex:1;min-width:160px;">
-          <label>Quando giocare</label>
-          <input type="text" id="manage-when" placeholder="es. weekend, sera...">
-        </div>
-        <button type="button" class="pixel-btn btn-manage" onclick="addManage()" style="margin-top:18px;">+ AGGIUNGI</button>
+        <button type="button" class="pixel-btn btn-manage" onclick="addManage()">+ Aggiungi</button>
       </div>
     </div>
     <div class="game-list" id="list-manage"></div>
+
+    <div class="block-gap">
+      <div class="section-header">
+        <span class="section-title sub">📊 Resoconto</span>
+        <span class="section-count" id="count-report">0</span>
+      </div>
+      <div class="summary-cards" id="report-summary"></div>
+      <div class="filter-bar">
+        <label>Stato:</label>
+        <button type="button" class="filter-btn active" data-rf="all" onclick="setReportFilter('status','all')">Tutti</button>
+        <button type="button" class="filter-btn" data-rf="playing" onclick="setReportFilter('status','playing')">▶ Giocati ora</button>
+        <button type="button" class="filter-btn" data-rf="standby" onclick="setReportFilter('status','standby')">⏸ Stand by</button>
+        <select id="report-platform" class="filter-select" onchange="setReportFilter('platform',this.value)"></select>
+      </div>
+      <div class="filter-bar" id="report-tags"></div>
+      <div class="table-wrap">
+        <table class="report">
+          <thead><tr><th>Gioco</th><th>Piattaforma</th><th>Stato</th><th>Quando giocarci</th></tr></thead>
+          <tbody id="report-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- BINGE GAMING -->
+  <section class="section" id="sec-binge">
+    <div class="section-header">
+      <span class="section-title">🔥 Binge Gaming</span>
+      <span class="section-count" id="count-binge">0</span>
+    </div>
+    <div class="add-form">
+      <div class="add-form-title">▶ Nuova scheda binge</div>
+      <div class="form-row">
+        <div class="form-group" style="flex:2;min-width:220px;">
+          <label>Quando?</label>
+          <input type="text" id="binge-when" placeholder="es. Ferie di Natale 2026" onkeydown="if(event.key==='Enter')addBinge()">
+        </div>
+        <div class="form-group">
+          <label>Dal</label>
+          <input type="date" id="binge-start">
+        </div>
+        <div class="form-group">
+          <label>Al</label>
+          <input type="date" id="binge-end">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group" style="flex:2;min-width:220px;">
+          <label>Giochi (separati da virgola)</label>
+          <input type="text" id="binge-games" placeholder="es. Ace Combat 8, Petit Planet, GTA VI, Spirit Crossing, Final Fantasy Resonance" onkeydown="if(event.key==='Enter')addBinge()">
+        </div>
+        <div class="form-group">
+          <label>Nota (opzionale)</label>
+          <input type="text" id="binge-note" placeholder="es. zapping totale, niente regole" onkeydown="if(event.key==='Enter')addBinge()">
+        </div>
+        <button type="button" class="pixel-btn btn-manage" onclick="addBinge()">+ Crea scheda</button>
+      </div>
+    </div>
+    <div class="binge-grid" id="list-binge"></div>
   </section>
 
   <!-- NOTE -->
   <section class="section" id="sec-notes">
     <div class="section-header">
-      <span class="section-title">📝 NOTE</span>
-      <button type="button" class="pixel-btn btn-add" onclick="addNote()" style="margin-left:auto;">+ NUOVA NOTA</button>
+      <span class="section-title">📝 Note</span>
+      <button type="button" class="pixel-btn btn-add" onclick="addNote()" style="margin-left:auto;">+ Nuova nota</button>
     </div>
     <div id="list-notes"></div>
   </section>
 
 </main>
 
+<div class="build-bar">
+  <span>v<b id="ver-label"></b> · build <b id="build-label"></b></span>
+  <button type="button" class="pixel-btn btn-ghost" id="upd-btn" onclick="checkUpdates()">🔄 Aggiornamenti</button>
+</div>
+
 <div id="toast"></div>
 
 <script>
-let data = { board:[], video:[], other:[], manage:[], notes:[] };
+/* ============ VERSIONE ============ */
+// Incrementa BUILD ad ogni rilascio: il pulsante "Aggiornamenti" confronta questo numero con quello online.
+const BUILD = 1;
+const VERSION = '2.0';
+
+/* ============ DATI ============ */
+const PLATFORMS_VIDEO = ['PC','PS5','PS4','Xbox','Switch 2','Mobile','Altro'];
+const PLATFORMS_MANAGE = ['Nintendo Switch 2','PlayStation 5','PC','Emulatore','iPad'];
+const KEYS = ['board','video','other','manage','binge','notes'];
+
+let data = { board:[], video:[], other:[], manage:[], binge:[], notes:[] };
 let filters = { board:'all', video:'all', other:'all' };
+let report = { status:'all', platform:'all', tag:'' };
 
 function save() { localStorage.setItem('nikyGameTracker', JSON.stringify(data)); }
 
+function migrate() {
+  KEYS.forEach(k => { if (!Array.isArray(data[k])) data[k] = []; });
+  // Ogni riferimento a "Switch" diventa "Switch 2"
+  data.video.forEach(g => { if (g.platform && /^(nintendo\s+)?switch$/i.test(g.platform.trim())) g.platform = 'Switch 2'; });
+  data.manage.forEach(g => {
+    if (g.platform && /^(nintendo\s+)?switch(\s*2)?$/i.test(g.platform.trim())) g.platform = 'Nintendo Switch 2';
+    if (g.platform === undefined) g.platform = '';
+    g.playing = !!g.playing;
+    g.when = g.when || '';
+  });
+  data.binge.forEach(b => { if (!Array.isArray(b.games)) b.games = []; });
+}
+
 function load() {
   const raw = localStorage.getItem('nikyGameTracker');
-  if (raw) { try { data = JSON.parse(raw); } catch(e){} }
-  ['board','video','other','manage','notes'].forEach(k => { if (!data[k]) data[k] = []; });
+  if (raw) { try { data = JSON.parse(raw) || data; } catch(e){} }
+  migrate();
+}
+
+/* ============ TEMI ============ */
+function setTheme(t) {
+  document.documentElement.setAttribute('data-theme', t);
+  localStorage.setItem('nikyTheme', t);
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.content = getComputedStyle(document.documentElement).getPropertyValue('--bg2').trim() || '#0b0f1e';
+}
+function initTheme() {
+  const t = localStorage.getItem('nikyTheme') || 'nebula';
+  document.getElementById('theme-select').value = t;
+  setTheme(document.getElementById('theme-select').value || 'nebula');
+}
+
+/* ============ INIT ============ */
+function fillSelect(id, list, first) {
+  const el = document.getElementById(id);
+  el.innerHTML = (first ? '<option value="all">'+first+'</option>' : '') + list.map(p => '<option>'+esc(p)+'</option>').join('');
 }
 
 load();
+fillSelect('video-platform', PLATFORMS_VIDEO);
+fillSelect('manage-platform', PLATFORMS_MANAGE);
+document.getElementById('ver-label').textContent = VERSION;
+document.getElementById('build-label').textContent = BUILD;
+initTheme();
 renderAll();
 
 function renderAll() {
   renderGames('board'); renderGames('video'); renderGames('other');
-  renderManage(); renderNotes(); updateStats(); updateDatalist();
+  renderManage(); renderReport(); renderBinge(); renderNotes(); updateStats(); updateDatalist(); renderTagSuggest();
 }
 
 function switchTab(tab, btn) {
@@ -685,17 +731,10 @@ function toggleBtn(btn) {
   btn.classList.toggle('yes', isNo);
   btn.classList.toggle('no', !isNo);
 }
+function getBtnVal(id) { const b = document.getElementById(id); return !!b && b.textContent.trim() === 'SÌ'; }
+function resetBtn(id) { const b = document.getElementById(id); if (b) { b.textContent='NO'; b.classList.remove('yes'); b.classList.add('no'); } }
 
-function getBtnVal(id) {
-  const b = document.getElementById(id);
-  return b && b.textContent.trim() === 'SÌ';
-}
-
-function resetBtn(id) {
-  const b = document.getElementById(id);
-  if (b) { b.textContent='NO'; b.classList.remove('yes'); b.classList.add('no'); }
-}
-
+/* ============ LISTE GENERICHE (tavolo / video / altro) ============ */
 function addGame(cat) {
   const nameEl = document.getElementById(cat+'-name');
   const name = nameEl.value.trim();
@@ -713,9 +752,7 @@ function addGame(cat) {
   });
   save();
   nameEl.value='';
-  if (document.getElementById(cat+'-date'))     document.getElementById(cat+'-date').value='';
-  if (document.getElementById(cat+'-datetext')) document.getElementById(cat+'-datetext').value='';
-  if (document.getElementById(cat+'-price'))    document.getElementById(cat+'-price').value='';
+  ['date','datetext','price'].forEach(f => { const e = document.getElementById(cat+'-'+f); if (e) e.value=''; });
   if (cat==='other') document.getElementById('other-cat').value='';
   if (cat==='video') document.getElementById('video-platform').value='PC';
   resetBtn(cat+'-out'); resetBtn(cat+'-wish');
@@ -737,43 +774,27 @@ function toggleWish(cat, id) {
 
 function buildEditForm(cat, g) {
   const id = g.id;
-  const platOpts = ['PC','PS5','PS4','Xbox','Switch','Mobile','Altro']
-    .map(function(p){ return '<option'+(g.platform===p?' selected':'')+'>'+p+'</option>'; }).join('');
+  const plats = PLATFORMS_VIDEO.includes(g.platform) || !g.platform ? PLATFORMS_VIDEO : PLATFORMS_VIDEO.concat(g.platform);
+  const platOpts = plats.map(p => '<option'+(g.platform===p?' selected':'')+'>'+esc(p)+'</option>').join('');
   const platField = cat==='video'
-    ? '<div class="form-group" style="min-width:110px;flex:0;"><label>Piattaforma</label><select id="ef-platform-'+id+'">'+platOpts+'</select></div>'
-    : '';
+    ? '<div class="form-group" style="min-width:120px;flex:0;"><label>Piattaforma</label><select id="ef-platform-'+id+'">'+platOpts+'</select></div>' : '';
   const subcatField = cat==='other'
-    ? '<div class="form-group" style="min-width:110px;flex:1;"><label>Categoria</label><input type="text" id="ef-subcat-'+id+'" value="'+esc(g.subcat||'')+'"></div>'
-    : '';
-  const outCls  = g.out  ? 'yes' : 'no';
-  const outTxt  = g.out  ? 'SÌ'  : 'NO';
-  const wishCls = g.wish ? 'yes' : 'no';
-  const wishTxt = g.wish ? 'SÌ'  : 'NO';
-  const priA = g.priority==='alta'  ? ' selected' : '';
-  const priM = g.priority==='media' ? ' selected' : '';
-  const priB = g.priority==='bassa' ? ' selected' : '';
+    ? '<div class="form-group" style="min-width:110px;flex:1;"><label>Categoria</label><input type="text" id="ef-subcat-'+id+'" value="'+esc(g.subcat||'')+'"></div>' : '';
+  const outCls  = g.out  ? 'yes' : 'no', outTxt  = g.out  ? 'SÌ' : 'NO';
+  const wishCls = g.wish ? 'yes' : 'no', wishTxt = g.wish ? 'SÌ' : 'NO';
+  const sel = v => g.priority===v ? ' selected' : '';
   return '<div class="edit-form" id="edit-'+cat+'-'+id+'">'
-    + '<div class="form-group" style="min-width:160px;flex:2;"><label>Nome</label>'
-    + '<input type="text" id="ef-name-'+id+'" value="'+esc(g.name)+'"></div>'
+    + '<div class="form-group" style="min-width:160px;flex:2;"><label>Nome</label><input type="text" id="ef-name-'+id+'" value="'+esc(g.name)+'"></div>'
     + platField + subcatField
-    + '<div class="form-group" style="min-width:140px;flex:1;"><label>📅 Data esatta</label>'
-    + '<input type="date" id="ef-date-'+id+'" value="'+esc(g.date||'')+'"></div>'
-    + '<div class="form-group" style="min-width:130px;flex:1;"><label>📝 Uscita generica</label>'
-    + '<input type="text" id="ef-datetext-'+id+'" value="'+esc(g.datetext||'')+'" placeholder="es. 2026, TBA..."></div>'
-    + '<div class="form-group" style="min-width:90px;flex:0;"><label>Prezzo €</label>'
-    + '<input type="number" id="ef-price-'+id+'" value="'+(g.price||'')+'" min="0" step="0.01"></div>'
-    + '<div class="form-group" style="min-width:110px;flex:0;"><label>Priorità</label>'
-    + '<select id="ef-priority-'+id+'">'
-    + '<option value="alta"'+priA+'>🔴 Alta</option>'
-    + '<option value="media"'+priM+'>🟡 Media</option>'
-    + '<option value="bassa"'+priB+'>🟢 Bassa</option>'
-    + '</select></div>'
-    + '<div class="form-group" style="min-width:90px;flex:0;"><label>Già uscito</label>'
-    + '<button type="button" class="toggle-btn '+outCls+'" id="ef-out-'+id+'" onclick="toggleBtn(this)">'+outTxt+'</button></div>'
-    + '<div class="form-group" style="min-width:80px;flex:0;"><label>Wishlist</label>'
-    + '<button type="button" class="toggle-btn '+wishCls+'" id="ef-wish-'+id+'" onclick="toggleBtn(this)">'+wishTxt+'</button></div>'
-    + '<div style="display:flex;gap:8px;align-items:flex-end;padding-bottom:2px;">'
-    + '<button type="button" class="pixel-btn btn-add" style="font-size:8px;padding:8px 12px;" onclick="saveEdit(\''+cat+'\','+id+')">💾 SALVA</button>'
+    + '<div class="form-group" style="min-width:140px;flex:1;"><label>📅 Data esatta</label><input type="date" id="ef-date-'+id+'" value="'+esc(g.date||'')+'"></div>'
+    + '<div class="form-group" style="min-width:130px;flex:1;"><label>📝 Uscita generica</label><input type="text" id="ef-datetext-'+id+'" value="'+esc(g.datetext||'')+'" placeholder="es. 2026, TBA..."></div>'
+    + '<div class="form-group" style="min-width:90px;flex:0;"><label>Prezzo €</label><input type="number" id="ef-price-'+id+'" value="'+(g.price||'')+'" min="0" step="0.01"></div>'
+    + '<div class="form-group" style="min-width:110px;flex:0;"><label>Priorità</label><select id="ef-priority-'+id+'">'
+    + '<option value="alta"'+sel('alta')+'>🔴 Alta</option><option value="media"'+sel('media')+'>🟡 Media</option><option value="bassa"'+sel('bassa')+'>🟢 Bassa</option></select></div>'
+    + '<div class="form-group" style="min-width:90px;flex:0;"><label>Già uscito</label><button type="button" class="toggle-btn '+outCls+'" id="ef-out-'+id+'" onclick="toggleBtn(this)">'+outTxt+'</button></div>'
+    + '<div class="form-group" style="min-width:80px;flex:0;"><label>Wishlist</label><button type="button" class="toggle-btn '+wishCls+'" id="ef-wish-'+id+'" onclick="toggleBtn(this)">'+wishTxt+'</button></div>'
+    + '<div style="display:flex;gap:8px;">'
+    + '<button type="button" class="pixel-btn btn-add" onclick="saveEdit(\''+cat+'\','+id+')">💾 Salva</button>'
     + '<button type="button" class="pixel-btn btn-delete" onclick="cancelEdit(\''+cat+'\','+id+')">✕</button>'
     + '</div></div>';
 }
@@ -786,7 +807,7 @@ function renderGames(cat) {
   if (f==='incoming') items = items.filter(g=>!g.out);
   if (f==='wish')     items = items.filter(g=>g.wish);
   const po = {alta:0,media:1,bassa:2};
-  items.sort((a,b)=>(po[a.priority]||1)-(po[b.priority]||1)||a.name.localeCompare(b.name));
+  items.sort((a,b)=>((po[a.priority]??1)-(po[b.priority]??1))||a.name.localeCompare(b.name));
   document.getElementById('count-'+cat).textContent = data[cat].length;
   if (!items.length) {
     const ico = cat==='board'?'🎲':cat==='video'?'🕹️':'📦';
@@ -798,56 +819,44 @@ function renderGames(cat) {
     const dateStr = g.date
       ? '<span class="date-tag">📅 '+formatDate(g.date)+'</span>'+getCountdown(g.date)
       : g.datetext ? '<span class="date-tag">📅 '+esc(g.datetext)+'</span>' : '';
-    const priceStr  = g.price    ? '<span class="price-tag">💶 '+g.price.toFixed(2)+'€</span>' : '';
-    const platStr   = g.platform ? '<span style="color:var(--purple);font-size:15px;">🖥️ '+esc(g.platform)+'</span>' : '';
-    const subcatStr = g.subcat   ? '<span style="color:var(--orange);font-size:15px;">['+esc(g.subcat)+']</span>' : '';
-    const outBadge  = g.out
-      ? '<span class="badge badge-out-yes">USCITO</span>'
-      : '<span class="badge badge-out-no">IN ARRIVO</span>';
-    const starCls = g.wish ? 'active' : '';
-    const star = '<span class="wishlist-star '+starCls+'" onclick="toggleWish(\''+cat+'\','+g.id+')">⭐</span>';
+    const priceStr  = g.price    ? '<span class="price-tag">💶 '+Number(g.price).toFixed(2)+'€</span>' : '';
+    const platStr   = g.platform ? '<span class="plat-tag">🖥️ '+esc(g.platform)+'</span>' : '';
+    const subcatStr = g.subcat   ? '<span style="color:var(--orange)">['+esc(g.subcat)+']</span>' : '';
+    const outBadge  = g.out ? '<span class="badge badge-out-yes">Uscito</span>' : '<span class="badge badge-out-no">In arrivo</span>';
+    const star = '<span class="wishlist-star '+(g.wish?'active':'')+'" onclick="toggleWish(\''+cat+'\','+g.id+')">⭐</span>';
     return '<div class="game-card cat-'+cat+'">'
-      + '<span style="font-size:20px;">'+(pri[g.priority]||'')+'</span>'
+      + '<span style="font-size:18px;">'+(pri[g.priority]||'')+'</span>'
       + '<div class="game-name">'+esc(g.name)+'</div>'
       + '<div class="game-meta">'+platStr+subcatStr+dateStr+priceStr+'</div>'
       + outBadge + star
-      + '<button type="button" class="pixel-btn btn-edit" onclick="toggleEditForm(\''+cat+'\','+g.id+')">✏️ EDIT</button>'
-      + '<button type="button" class="pixel-btn btn-delete" onclick="deleteGame(\''+cat+'\','+g.id+')">✕ DEL</button>'
+      + '<button type="button" class="pixel-btn btn-edit" onclick="toggleEditForm(\''+cat+'\','+g.id+')">✏️ Edit</button>'
+      + '<button type="button" class="pixel-btn btn-delete" onclick="deleteGame(\''+cat+'\','+g.id+')">✕</button>'
       + buildEditForm(cat, g)
       + '</div>';
   }).join('');
 }
 
-function toggleEditForm(cat, id) {
-  const el = document.getElementById(`edit-${cat}-${id}`);
-  if (el) el.classList.toggle('open');
-}
-
-function cancelEdit(cat, id) {
-  const el = document.getElementById(`edit-${cat}-${id}`);
-  if (el) el.classList.remove('open');
-}
+function toggleEditForm(cat, id) { const el = document.getElementById('edit-'+cat+'-'+id); if (el) el.classList.toggle('open'); }
+function cancelEdit(cat, id) { const el = document.getElementById('edit-'+cat+'-'+id); if (el) el.classList.remove('open'); }
 
 function saveEdit(cat, id) {
   const g = data[cat].find(g=>g.id===id);
   if (!g) return;
-  const name = document.getElementById(`ef-name-${id}`)?.value.trim();
+  const name = document.getElementById('ef-name-'+id)?.value.trim();
   if (!name) { showToast('⚠ Il nome non può essere vuoto!', true); return; }
   g.name     = name;
-  g.date     = document.getElementById(`ef-date-${id}`)?.value.trim() || '';
-  g.datetext = document.getElementById(`ef-datetext-${id}`)?.value.trim() || '';
-  g.price    = parseFloat(document.getElementById(`ef-price-${id}`)?.value) || 0;
-  g.priority = document.getElementById(`ef-priority-${id}`)?.value || 'media';
-  const outBtn  = document.getElementById(`ef-out-${id}`);
-  const wishBtn = document.getElementById(`ef-wish-${id}`);
+  g.date     = document.getElementById('ef-date-'+id)?.value.trim() || '';
+  g.datetext = document.getElementById('ef-datetext-'+id)?.value.trim() || '';
+  g.price    = parseFloat(document.getElementById('ef-price-'+id)?.value) || 0;
+  g.priority = document.getElementById('ef-priority-'+id)?.value || 'media';
+  const outBtn = document.getElementById('ef-out-'+id), wishBtn = document.getElementById('ef-wish-'+id);
   g.out  = outBtn  ? outBtn.textContent.trim()==='SÌ'  : g.out;
   g.wish = wishBtn ? wishBtn.textContent.trim()==='SÌ' : g.wish;
-  if (cat==='video') g.platform = document.getElementById(`ef-platform-${id}`)?.value || g.platform;
-  if (cat==='other') g.subcat   = document.getElementById(`ef-subcat-${id}`)?.value.trim() || '';
+  if (cat==='video') g.platform = document.getElementById('ef-platform-'+id)?.value || g.platform;
+  if (cat==='other') g.subcat   = document.getElementById('ef-subcat-'+id)?.value.trim() || '';
   save(); renderGames(cat); updateDatalist();
   showToast('✔ Modifiche salvate!');
 }
-
 
 function setFilter(cat, val, btn) {
   filters[cat]=val;
@@ -856,160 +865,337 @@ function setFilter(cat, val, btn) {
   renderGames(cat);
 }
 
+/* ============ GESTIONE VIDEOGIOCHI ============ */
+function parseTags(str) {
+  const seen = new Set(), out = [];
+  String(str||'').split(/[,;\n]+/).map(s=>s.trim()).filter(Boolean).forEach(t => {
+    const k = t.toLowerCase();
+    if (!seen.has(k)) { seen.add(k); out.push(t); }
+  });
+  return out;
+}
+
+function allTags() {
+  const map = new Map();
+  data.manage.forEach(g => parseTags(g.when).forEach(t => {
+    const k = t.toLowerCase();
+    if (!map.has(k)) map.set(k, { label:t, count:0 });
+    map.get(k).count++;
+  }));
+  return [...map.entries()].map(([key,v]) => ({ key, label:v.label, count:v.count })).sort((a,b)=>b.count-a.count||a.label.localeCompare(b.label));
+}
+
+function renderTagSuggest() {
+  const el = document.getElementById('manage-tag-suggest');
+  if (!el) return;
+  el.innerHTML = allTags().map(t => '<span class="chip clickable" onclick="appendTag(\''+encodeURIComponent(t.label)+'\')">+ '+esc(t.label)+'</span>').join('');
+}
+
+function appendTag(enc) {
+  const input = document.getElementById('manage-when');
+  const cur = parseTags(input.value);
+  const t = decodeURIComponent(enc);
+  if (!cur.some(c=>c.toLowerCase()===t.toLowerCase())) cur.push(t);
+  input.value = cur.join(', ');
+  input.focus();
+}
+
 function addManage() {
   const nameEl = document.getElementById('manage-name');
   const name = nameEl.value.trim();
   if (!name) { showToast('⚠ Inserisci il nome!', true); return; }
   data.manage.push({
     id: Date.now(), name,
+    platform: document.getElementById('manage-platform').value,
     playing: getBtnVal('manage-playing'),
-    when: document.getElementById('manage-when').value.trim(),
+    when: parseTags(document.getElementById('manage-when').value).join(', '),
   });
   save();
   nameEl.value=''; document.getElementById('manage-when').value='';
   resetBtn('manage-playing');
-  renderManage(); updateStats();
-  showToast('✔ '+name+' in gestione!');
+  renderManage(); renderReport(); updateStats(); renderTagSuggest();
+  showToast('✔ '+name+' aggiunto!');
 }
 
 function deleteManage(id) {
   data.manage = data.manage.filter(g=>g.id!==id);
-  save(); renderManage(); updateStats();
+  save(); renderManage(); renderReport(); updateStats(); renderTagSuggest();
   showToast('🗑 Eliminato!');
 }
 
 function toggleManagePlaying(id) {
   const g = data.manage.find(g=>g.id===id);
-  if (g) { g.playing=!g.playing; save(); renderManage(); }
+  if (g) { g.playing=!g.playing; save(); renderManage(); renderReport(); updateStats(); }
+}
+
+function platOptions(selected) {
+  const list = !selected || PLATFORMS_MANAGE.includes(selected) ? PLATFORMS_MANAGE : PLATFORMS_MANAGE.concat(selected);
+  return (selected ? '' : '<option value="" selected>—</option>')
+    + list.map(p => '<option'+(p===selected?' selected':'')+'>'+esc(p)+'</option>').join('');
 }
 
 function renderManage() {
   const list = document.getElementById('list-manage');
   document.getElementById('count-manage').textContent = data.manage.length;
   if (!data.manage.length) {
-    list.innerHTML = '<div class="empty-state"><span class="pix">⚙️</span><p>Nessun gioco in gestione!</p></div>';
+    list.innerHTML = '<div class="empty-state"><span class="pix">⚙️</span><p>Nessun videogioco in gestione!</p></div>';
     return;
   }
-  const items = [...data.manage].sort((a,b)=>(b.playing?1:0)-(a.playing?1:0));
+  const items = [...data.manage].sort((a,b)=>(b.playing?1:0)-(a.playing?1:0)||a.name.localeCompare(b.name));
   list.innerHTML = items.map(function(g) {
     const badge = g.playing
-      ? '<span class="badge badge-playing">▶ CI STO GIOCANDO</span>'
-      : '<span class="badge" style="background:var(--panel2);color:var(--dim);font-family:\'Press Start 2P\';font-size:7px;padding:4px 8px;">⏸ IN PAUSA</span>';
-    const when = g.when ? '<span class="when-tag">⏰ '+esc(g.when)+'</span>' : '';
-    const playCls = g.playing ? 'yes' : 'no';
-    const playTxt = g.playing ? 'SÌ' : 'NO';
+      ? '<span class="badge badge-playing play-toggle" title="Clicca per mettere in stand by" onclick="toggleManagePlaying('+g.id+')">▶ Ci sto giocando</span>'
+      : '<span class="badge badge-standby play-toggle" title="Clicca: ci sto giocando" onclick="toggleManagePlaying('+g.id+')">⏸ Stand by</span>';
+    const plat = g.platform ? '<span class="chip plat">🖥️ '+esc(g.platform)+'</span>' : '';
+    const tags = parseTags(g.when).map(t=>'<span class="chip">⏰ '+esc(t)+'</span>').join('');
+    const playCls = g.playing ? 'yes' : 'no', playTxt = g.playing ? 'SÌ' : 'NO';
     const editForm = '<div class="edit-form" id="edit-manage-'+g.id+'">'
-      + '<div class="form-group" style="min-width:160px;flex:2;"><label>Nome</label>'
-      + '<input type="text" id="em-name-'+g.id+'" value="'+esc(g.name)+'" list="manage-datalist"></div>'
-      + '<div class="form-group" style="min-width:160px;flex:1;"><label>Quando giocare</label>'
-      + '<input type="text" id="em-when-'+g.id+'" value="'+esc(g.when||'')+'" placeholder="es. weekend, sera..."></div>'
-      + '<div class="form-group" style="min-width:100px;flex:0;"><label>Ci sto giocando</label>'
-      + '<button type="button" class="toggle-btn '+playCls+'" id="em-playing-'+g.id+'" onclick="toggleBtn(this)">'+playTxt+'</button></div>'
-      + '<div style="display:flex;gap:8px;align-items:flex-end;padding-bottom:2px;">'
-      + '<button type="button" class="pixel-btn btn-add" style="font-size:8px;padding:8px 12px;" onclick="saveManageEdit('+g.id+')">💾 SALVA</button>'
+      + '<div class="form-group" style="min-width:160px;flex:2;"><label>Nome</label><input type="text" id="em-name-'+g.id+'" value="'+esc(g.name)+'" list="manage-datalist"></div>'
+      + '<div class="form-group" style="min-width:150px;flex:1;"><label>Piattaforma</label><select id="em-platform-'+g.id+'">'+platOptions(g.platform)+'</select></div>'
+      + '<div class="form-group" style="min-width:160px;flex:2;"><label>Quando giocarci</label><input type="text" id="em-when-'+g.id+'" value="'+esc(g.when||'')+'" placeholder="es. weekend, sera"></div>'
+      + '<div class="form-group" style="min-width:100px;flex:0;"><label>Ci sto giocando</label><button type="button" class="toggle-btn '+playCls+'" id="em-playing-'+g.id+'" onclick="toggleBtn(this)">'+playTxt+'</button></div>'
+      + '<div style="display:flex;gap:8px;">'
+      + '<button type="button" class="pixel-btn btn-add" onclick="saveManageEdit('+g.id+')">💾 Salva</button>'
       + '<button type="button" class="pixel-btn btn-delete" onclick="cancelManageEdit('+g.id+')">✕</button>'
       + '</div></div>';
-    return '<div class="manage-card">'
+    return '<div class="manage-card'+(g.playing?' is-playing':'')+'">'
       + '<div class="manage-name">'+esc(g.name)+'</div>'
-      + when
-      + '<span onclick="toggleManagePlaying('+g.id+')" style="cursor:pointer;">'+badge+'</span>'
-      + '<button type="button" class="pixel-btn btn-edit" onclick="toggleManageEditForm('+g.id+')">✏️ EDIT</button>'
-      + '<button type="button" class="pixel-btn btn-delete" onclick="deleteManage('+g.id+')">✕ DEL</button>'
+      + '<div class="tags-row">'+plat+tags+'</div>'
+      + badge
+      + '<button type="button" class="pixel-btn btn-edit" onclick="toggleManageEditForm('+g.id+')">✏️ Edit</button>'
+      + '<button type="button" class="pixel-btn btn-delete" onclick="deleteManage('+g.id+')">✕</button>'
       + editForm + '</div>';
   }).join('');
 }
 
-function toggleManageEditForm(id) {
-  const el = document.getElementById('edit-manage-'+id);
-  if (el) el.classList.toggle('open');
-}
-
-function cancelManageEdit(id) {
-  const el = document.getElementById('edit-manage-'+id);
-  if (el) el.classList.remove('open');
-}
+function toggleManageEditForm(id) { const el = document.getElementById('edit-manage-'+id); if (el) el.classList.toggle('open'); }
+function cancelManageEdit(id) { const el = document.getElementById('edit-manage-'+id); if (el) el.classList.remove('open'); }
 
 function saveManageEdit(id) {
   const g = data.manage.find(g=>g.id===id);
   if (!g) return;
   const name = document.getElementById('em-name-'+id)?.value.trim();
   if (!name) { showToast('⚠ Il nome non può essere vuoto!', true); return; }
-  g.name    = name;
-  g.when    = document.getElementById('em-when-'+id)?.value.trim() || '';
-  const pb  = document.getElementById('em-playing-'+id);
-  g.playing = pb ? pb.textContent.trim()==='SÌ' : g.playing;
-  save(); renderManage();
+  g.name     = name;
+  g.platform = document.getElementById('em-platform-'+id)?.value || '';
+  g.when     = parseTags(document.getElementById('em-when-'+id)?.value).join(', ');
+  const pb   = document.getElementById('em-playing-'+id);
+  g.playing  = pb ? pb.textContent.trim()==='SÌ' : g.playing;
+  save(); renderManage(); renderReport(); updateStats(); renderTagSuggest();
   showToast('✔ Modifiche salvate!');
+}
+
+/* ---- Resoconto ---- */
+function setReportFilter(kind, val) {
+  if (kind==='tag') { val = decodeURIComponent(val); report.tag = (report.tag===val ? '' : val); }
+  else report[kind] = val;
+  renderReport();
+}
+
+function renderReport() {
+  const all = data.manage;
+  const playing = all.filter(g=>g.playing).length;
+  // piattaforme presenti
+  const platCount = {};
+  all.forEach(g => { const p = g.platform || 'Non indicata'; platCount[p] = (platCount[p]||0)+1; });
+  const plats = Object.keys(platCount).sort();
+  if (report.platform!=='all' && !plats.includes(report.platform)) report.platform = 'all';
+  const tags = allTags();
+  if (report.tag && !tags.some(t=>t.key===report.tag)) report.tag = '';
+
+  document.getElementById('report-summary').innerHTML =
+    '<div class="sum-card"><div class="num">'+all.length+'</div><div class="lbl">In lista</div></div>'
+    + '<div class="sum-card g"><div class="num">'+playing+'</div><div class="lbl">Giocati ora</div></div>'
+    + '<div class="sum-card y"><div class="num">'+(all.length-playing)+'</div><div class="lbl">Stand by</div></div>'
+    + '<div class="sum-card"><div class="num">'+tags.length+'</div><div class="lbl">Tag</div></div>';
+
+  const sel = document.getElementById('report-platform');
+  sel.innerHTML = '<option value="all">🖥️ Tutte le piattaforme</option>'
+    + plats.map(p => '<option value="'+esc(p)+'"'+(p===report.platform?' selected':'')+'>'+esc(p)+' ('+platCount[p]+')</option>').join('');
+  sel.value = report.platform;
+
+  document.querySelectorAll('[data-rf]').forEach(b => b.classList.toggle('active', b.dataset.rf===report.status));
+
+  document.getElementById('report-tags').innerHTML = tags.length
+    ? '<label>Tag:</label>' + tags.map(t => '<span class="chip clickable'+(report.tag===t.key?' active':'')+'" onclick="setReportFilter(\'tag\',\''+encodeURIComponent(t.key).replace(/'/g,'%27')+'\')">'+esc(t.label)+' · '+t.count+'</span>').join('')
+    : '';
+
+  let items = all.slice();
+  if (report.status==='playing') items = items.filter(g=>g.playing);
+  if (report.status==='standby') items = items.filter(g=>!g.playing);
+  if (report.platform!=='all')   items = items.filter(g=>(g.platform||'Non indicata')===report.platform);
+  if (report.tag)                items = items.filter(g=>parseTags(g.when).some(t=>t.toLowerCase()===report.tag));
+  items.sort((a,b)=>(b.playing?1:0)-(a.playing?1:0)||a.name.localeCompare(b.name));
+
+  document.getElementById('count-report').textContent = items.length;
+  document.getElementById('report-body').innerHTML = items.length
+    ? items.map(g =>
+        '<tr><td><b>'+esc(g.name)+'</b></td>'
+        + '<td>'+(g.platform?'<span class="chip plat">'+esc(g.platform)+'</span>':'<span style="color:var(--dim)">—</span>')+'</td>'
+        + '<td>'+(g.playing?'<span class="badge badge-playing">▶ In gioco</span>':'<span class="badge badge-standby">⏸ Stand by</span>')+'</td>'
+        + '<td><div class="tags-row">'+(parseTags(g.when).map(t=>'<span class="chip clickable" onclick="setReportFilter(\'tag\',\''+encodeURIComponent(t.toLowerCase()).replace(/'/g,'%27')+'\')">'+esc(t)+'</span>').join('')||'<span style="color:var(--dim)">—</span>')+'</div></td></tr>').join('')
+    : '<tr><td colspan="4" style="text-align:center;color:var(--dim);padding:26px;">Nessun gioco con questi filtri</td></tr>';
 }
 
 function updateDatalist() {
   const dl = document.getElementById('manage-datalist');
   if (!dl) return;
-  const all = [...new Set([...data.board,...data.video,...data.other].map(g=>g.name))].sort();
+  const all = [...new Set([...data.video,...data.board,...data.other].map(g=>g.name))].sort();
   dl.innerHTML = all.map(n=>'<option value="'+esc(n)+'">').join('');
 }
 
+/* ============ BINGE GAMING ============ */
+function addBinge() {
+  const when = document.getElementById('binge-when').value.trim();
+  if (!when) { showToast('⚠ Scrivi il "quando?"', true); return; }
+  const start = document.getElementById('binge-start').value;
+  const end   = document.getElementById('binge-end').value;
+  if (start && end && end < start) { showToast('⚠ La data di fine precede l\'inizio!', true); return; }
+  data.binge.push({
+    id: Date.now(), when, start, end,
+    note: document.getElementById('binge-note').value.trim(),
+    games: parseTags(document.getElementById('binge-games').value).map(n=>({ name:n, done:false })),
+  });
+  save();
+  ['when','start','end','games','note'].forEach(f => document.getElementById('binge-'+f).value='');
+  renderBinge();
+  showToast('🔥 Scheda creata!');
+}
+
+function deleteBinge(id) {
+  const b = data.binge.find(b=>b.id===id);
+  if (!b || !confirm('Eliminare la scheda "'+b.when+'"?\nResta tra i ricordi finché non la cancelli.')) return;
+  data.binge = data.binge.filter(b=>b.id!==id);
+  save(); renderBinge(); showToast('🗑 Scheda eliminata!');
+}
+
+function addBingeGame(id) {
+  const input = document.getElementById('bg-add-'+id);
+  const names = parseTags(input.value);
+  if (!names.length) return;
+  const b = data.binge.find(b=>b.id===id);
+  names.forEach(n => { if (!b.games.some(g=>g.name.toLowerCase()===n.toLowerCase())) b.games.push({ name:n, done:false }); });
+  save(); renderBinge();
+  const again = document.getElementById('bg-add-'+id); if (again) again.focus();
+}
+function toggleBingeGame(id, i) { const b = data.binge.find(b=>b.id===id); if (b && b.games[i]) { b.games[i].done = !b.games[i].done; save(); renderBinge(); } }
+function removeBingeGame(id, i) { const b = data.binge.find(b=>b.id===id); if (b) { b.games.splice(i,1); save(); renderBinge(); } }
+function toggleBingeEdit(id) { const el = document.getElementById('edit-binge-'+id); if (el) el.classList.toggle('open'); }
+
+function saveBingeEdit(id) {
+  const b = data.binge.find(b=>b.id===id);
+  if (!b) return;
+  const when = document.getElementById('eb-when-'+id).value.trim();
+  if (!when) { showToast('⚠ Il "quando?" non può essere vuoto!', true); return; }
+  const start = document.getElementById('eb-start-'+id).value, end = document.getElementById('eb-end-'+id).value;
+  if (start && end && end < start) { showToast('⚠ La data di fine precede l\'inizio!', true); return; }
+  b.when = when; b.start = start; b.end = end;
+  b.note = document.getElementById('eb-note-'+id).value.trim();
+  save(); renderBinge(); showToast('✔ Scheda aggiornata!');
+}
+
+function bingeStatus(b) {
+  const today = new Date().toISOString().slice(0,10);
+  if (b.start && today < b.start) return 'next';
+  if (b.start && (!b.end || today <= b.end) && today >= b.start) return 'live';
+  if (b.end && today > b.end) return 'past';
+  if (!b.start && b.end && today <= b.end) return 'live';
+  return 'none';
+}
+
+function renderBinge() {
+  const list = document.getElementById('list-binge');
+  document.getElementById('count-binge').textContent = data.binge.length;
+  if (!data.binge.length) {
+    list.innerHTML = '<div class="empty-state"><span class="pix">🔥</span><p>Nessuna scheda binge. Crea la prima: ferie, weekend lungo, notte brava...</p></div>';
+    return;
+  }
+  const key = b => b.start || b.end || new Date(b.id).toISOString().slice(0,10);
+  const items = [...data.binge].sort((a,b)=>key(b).localeCompare(key(a)));
+  let lastYear = '', html = '';
+  items.forEach(b => {
+    const year = key(b).slice(0,4);
+    if (year !== lastYear) { html += '<div class="year-sep">'+year+'</div>'; lastYear = year; }
+    const st = bingeStatus(b);
+    const badge = st==='live' ? '<span class="badge badge-live">● In corso</span>'
+                : st==='next' ? '<span class="badge badge-next">Prossimo</span>'
+                : st==='past' ? '<span class="badge badge-done">Ricordo</span>' : '';
+    const dates = b.start || b.end
+      ? '<div class="binge-dates">📅 '+(b.start?formatDate(b.start):'…')+(b.end&&b.end!==b.start?' → '+formatDate(b.end):'')+'</div>' : '';
+    const done = b.games.filter(g=>g.done).length;
+    const pills = b.games.map((g,i) =>
+      '<span class="game-pill'+(g.done?' done':'')+'"><span class="gp-check" title="Segna come finito" onclick="toggleBingeGame('+b.id+','+i+')">✓</span>'
+      + '<span class="gp-name">'+esc(g.name)+'</span><span class="gp-x" title="Rimuovi" onclick="removeBingeGame('+b.id+','+i+')">✕</span></span>').join('');
+    const progress = b.games.length ? '<div class="progress" title="'+done+'/'+b.games.length+' finiti"><i style="width:'+Math.round(done/b.games.length*100)+'%"></i></div>' : '';
+    html += '<div class="binge-card '+st+'">'
+      + '<div class="binge-head"><div class="binge-title">'+esc(b.when)+dates+'</div>'+badge
+      + '<div class="binge-actions"><button type="button" class="pixel-btn btn-edit" onclick="toggleBingeEdit('+b.id+')">✏️ Edit</button>'
+      + '<button type="button" class="pixel-btn btn-delete" onclick="deleteBinge('+b.id+')">✕</button></div></div>'
+      + (b.note ? '<div class="binge-note">'+esc(b.note)+'</div>' : '')
+      + '<div class="binge-games">'+(pills || '<span style="color:var(--dim)">Nessun gioco ancora…</span>')+'</div>'
+      + (b.games.length ? '<div style="font-size:.8em;color:var(--dim)">'+b.games.length+' giochi · '+done+' finiti</div>'+progress : '')
+      + '<div class="binge-add"><input type="text" id="bg-add-'+b.id+'" list="manage-datalist" placeholder="Aggiungi gioco (Invio)…" onkeydown="if(event.key===\'Enter\')addBingeGame('+b.id+')">'
+      + '<button type="button" class="pixel-btn btn-ghost" onclick="addBingeGame('+b.id+')">+</button></div>'
+      + '<div class="edit-form" id="edit-binge-'+b.id+'">'
+      + '<div class="form-group" style="min-width:180px;flex:2;"><label>Quando?</label><input type="text" id="eb-when-'+b.id+'" value="'+esc(b.when)+'"></div>'
+      + '<div class="form-group"><label>Dal</label><input type="date" id="eb-start-'+b.id+'" value="'+esc(b.start||'')+'"></div>'
+      + '<div class="form-group"><label>Al</label><input type="date" id="eb-end-'+b.id+'" value="'+esc(b.end||'')+'"></div>'
+      + '<div class="form-group" style="min-width:180px;flex:2;"><label>Nota</label><input type="text" id="eb-note-'+b.id+'" value="'+esc(b.note||'')+'"></div>'
+      + '<button type="button" class="pixel-btn btn-add" onclick="saveBingeEdit('+b.id+')">💾 Salva</button></div>'
+      + '</div>';
+  });
+  list.innerHTML = html;
+}
+
+/* ============ NOTE ============ */
 function addNote() { data.notes.push({id:Date.now(),text:''}); save(); renderNotes(); }
-
-function deleteNote(id) {
-  data.notes = data.notes.filter(n=>n.id!==id);
-  save(); renderNotes(); showToast('🗑 Nota eliminata!');
-}
-
-function updateNote(id, val) {
-  const n = data.notes.find(n=>n.id===id);
-  if (n) { n.text=val; save(); }
-}
-
+function deleteNote(id) { data.notes = data.notes.filter(n=>n.id!==id); save(); renderNotes(); showToast('🗑 Nota eliminata!'); }
+function updateNote(id, val) { const n = data.notes.find(n=>n.id===id); if (n) { n.text=val; save(); } }
 function renderNotes() {
   const list = document.getElementById('list-notes');
   if (!data.notes.length) {
-    list.innerHTML=`<div class="empty-state"><span class="pix">📝</span><p>Nessuna nota. Clicca + NUOVA NOTA!</p></div>`;
+    list.innerHTML='<div class="empty-state"><span class="pix">📝</span><p>Nessuna nota. Clicca + Nuova nota!</p></div>';
     return;
   }
-  list.innerHTML = data.notes.map((n,i)=>`
-    <div class="note-card">
-      <div class="note-num">#${String(i+1).padStart(2,'0')}</div>
-      <textarea class="note-text" rows="3" oninput="updateNote(${n.id},this.value)" placeholder="Scrivi qui...">${esc(n.text)}</textarea>
-      <button type="button" class="pixel-btn btn-delete" onclick="deleteNote(${n.id})">✕</button>
-    </div>`).join('');
+  list.innerHTML = data.notes.map((n,i)=>
+    '<div class="note-card"><div class="note-num">#'+String(i+1).padStart(2,'0')+'</div>'
+    + '<textarea class="note-text" rows="3" oninput="updateNote('+n.id+',this.value)" placeholder="Scrivi qui...">'+esc(n.text)+'</textarea>'
+    + '<button type="button" class="pixel-btn btn-delete" onclick="deleteNote('+n.id+')">✕</button></div>').join('');
 }
 
+/* ============ UTILITY ============ */
 function updateStats() {
   document.getElementById('sc-board').textContent  = data.board.length;
   document.getElementById('sc-video').textContent  = data.video.length;
   document.getElementById('sc-other').textContent  = data.other.length;
-  document.getElementById('sc-manage').textContent = data.manage.length;
+  document.getElementById('sc-manage').textContent = data.manage.filter(g=>g.playing).length;
 }
 
 function formatDate(d) {
-  if (!d) return '';
-  const iso = d.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-  if (iso) return `${iso[3]}/${iso[2]}/${iso[1]}`;
-  return d;
+  const iso = String(d||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  return iso ? iso[3]+'/'+iso[2]+'/'+iso[1] : (d||'');
 }
 
 function getCountdown(d) {
-  if (!d) return '';
-  if (!d.match(/^(\d{4})-(\d{2})-(\d{2})$/)) return '';
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(d||'')) return '';
   const target = new Date(d); target.setHours(0,0,0,0);
-  const today  = new Date(); today.setHours(0,0,0,0);
-  const diff = Math.round((target-today)/(86400000));
-  if (diff===0)   return `<span class="countdown-today">★ OGGI!</span>`;
-  if (diff>0)     return `<span class="countdown-future">⏳ ${diff} gg</span>`;
-  if (diff>=-30)  return `<span class="countdown-recent">✔ ${Math.abs(diff)} gg fa</span>`;
+  const today  = new Date();  today.setHours(0,0,0,0);
+  const diff = Math.round((target-today)/86400000);
+  if (diff===0)  return '<span class="countdown-today">★ OGGI!</span>';
+  if (diff>0)    return '<span class="countdown-future">⏳ '+diff+' gg</span>';
+  if (diff>=-30) return '<span class="countdown-recent">✔ '+Math.abs(diff)+' gg fa</span>';
   return '';
 }
 
 function esc(s) {
-  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
 
 function exportData() {
   const blob = new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = `niky-game-tracker-${new Date().toISOString().slice(0,10)}.json`;
+  a.download = 'niky-game-tracker-'+new Date().toISOString().slice(0,10)+'.json';
   a.click();
   showToast('💾 Backup salvato!');
 }
@@ -1021,11 +1207,12 @@ function importData(e) {
   reader.onload = ev => {
     try {
       const parsed = JSON.parse(ev.target.result);
+      // i backup vecchi non hanno "binge": è opzionale
       if (!['board','video','other','manage','notes'].every(k=>Array.isArray(parsed[k]))) {
         showToast('⚠ File non valido!', true); return;
       }
-      if (!confirm(`Importare il backup?\nSovrascrive i dati attuali.\n🎲 ${parsed.board.length}  🕹️ ${parsed.video.length}  📦 ${parsed.other.length}`)) return;
-      data = parsed; save(); renderAll();
+      if (!confirm('Importare il backup?\nSovrascrive i dati attuali.\n🎲 '+parsed.board.length+'  🕹️ '+parsed.video.length+'  📦 '+parsed.other.length)) return;
+      data = parsed; migrate(); save(); renderAll();
       showToast('✔ Dati importati!');
     } catch { showToast('⚠ Errore lettura file!', true); }
     e.target.value='';
@@ -1038,16 +1225,40 @@ function showToast(msg, isError=false) {
   t.textContent = msg;
   t.className = 'show' + (isError?' error':'');
   clearTimeout(t._t);
-  t._t = setTimeout(()=>{ t.className=''; }, 2200);
+  t._t = setTimeout(()=>{ t.className=''; }, 2600);
 }
-</script>
-<script>
-if ('serviceWorker' in navigator) {
-  const sw = `const C='niky-v1',A=['./index.html','./manifest.json','./icon-192.png','./icon-512.png'];
-self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(A))));
-self.addEventListener('fetch',e=>e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request))));`;
-  const url = URL.createObjectURL(new Blob([sw],{type:'application/javascript'}));
-  navigator.serviceWorker.register(url).catch(()=>{});
+
+/* ============ AGGIORNAMENTI ============ */
+async function hardReload() {
+  try {
+    if ('serviceWorker' in navigator) (await navigator.serviceWorker.getRegistrations()).forEach(r => r.unregister());
+    if (window.caches) (await caches.keys()).forEach(k => caches.delete(k));
+  } catch(e) {}
+  location.reload();
+}
+
+async function checkUpdates() {
+  const btn = document.getElementById('upd-btn');
+  btn.disabled = true; btn.textContent = '⏳ Controllo…';
+  try {
+    const res = await fetch('./index.html?_=' + Date.now(), { cache:'no-store' });
+    if (!res.ok) throw new Error('HTTP '+res.status);
+    const m = (await res.text()).match(/const BUILD\s*=\s*(\d+)/);
+    const remote = m ? parseInt(m[1],10) : 0;
+    if (remote > BUILD) {
+      if (confirm('È disponibile la build '+remote+' (tu hai la '+BUILD+').\nAggiornare ora? I tuoi dati restano al sicuro.')) { await hardReload(); return; }
+      showToast('Aggiornamento disponibile: build '+remote);
+    } else {
+      showToast('✔ Sei aggiornato (build '+BUILD+')');
+    }
+  } catch(e) {
+    showToast('⚠ Impossibile controllare (sei offline?)', true);
+  }
+  btn.disabled = false; btn.textContent = '🔄 Aggiornamenti';
+}
+
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  navigator.serviceWorker.register('./sw.js').catch(()=>{});
 }
 </script>
 </body>
