@@ -497,6 +497,26 @@
   .ttp-ic { font-size:1.25em; }
   @keyframes ttpPulse { 0%,100% { box-shadow:0 0 0 0 var(--green); } 50% { box-shadow:0 0 0 8px transparent; } }
   body.share-mode .ttp-btn { display:none !important; }
+  .goty-q { font-size:1.25em; font-weight:700; margin:10px 0 4px; color:var(--accent); }
+  .goty-big { font-size:1.6em; font-weight:800; text-align:center; margin:6px 0 10px; }
+  .goty-prog { display:flex; align-items:center; gap:10px; font-size:.8em; color:var(--dim); } .goty-prog i { flex:1; height:6px; background:var(--panel2); border-radius:9px; overflow:hidden; } .goty-prog b { display:block; height:100%; background:var(--green); }
+  .goty-nav { display:flex; justify-content:space-between; gap:8px; margin-top:16px; }
+  .goty-how { margin:0 0 12px 18px; display:grid; gap:6px; }
+  .goty-drum { text-align:center; }
+  .goty-win { text-align:center; border-color:var(--yellow); box-shadow:0 0 40px rgba(255,216,77,.25); }
+  .goty-conf { font-size:2em; animation:ttpPulse 1.6s ease-in-out infinite; border-radius:12px; }
+  .goty-name { font-size:2.2em; font-weight:900; color:var(--yellow); margin:6px 0 10px; word-break:break-word; }
+  .goty-facts { display:flex; gap:8px 16px; flex-wrap:wrap; justify-content:center; margin-top:12px; color:var(--dim); }
+  .gq-list { display:grid; gap:8px; margin-top:12px; }
+  .gq-chip { display:flex; align-items:center; gap:10px; text-align:left; background:var(--panel2); color:var(--text); border:1px solid var(--border); border-radius:var(--radius-sm); padding:12px; font:inherit; cursor:pointer; }
+  .gq-chip small { color:var(--purple); } .gq-chip em { margin-left:auto; font-style:normal; color:var(--dim); font-size:.82em; }
+  .gq-chip .mk { width:22px; height:22px; border-radius:6px; border:2px solid var(--border2); display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; color:var(--on-accent); font-weight:900; }
+  .gq-chip.on { border-color:var(--green); } .gq-chip.on .mk { background:var(--green); border-color:var(--green); }
+  .gq-chip.nom { cursor:default; border-color:var(--yellow); font-weight:700; }
+  .gf-row { display:grid; gap:8px; margin-top:12px; padding:10px; background:var(--panel2); border-radius:var(--radius-sm); }
+  .gf-name small { color:var(--purple); } .gf-name { font-weight:700; }
+  .gf-btns { display:grid; grid-template-columns:repeat(5,1fr); gap:6px; }
+  .gf-b { padding:12px 0; border-radius:10px; border:1px solid var(--border2); background:var(--panel); color:var(--text); font:inherit; font-weight:800; cursor:pointer; } .gf-b.on { background:var(--yellow); color:var(--on-accent); border-color:var(--yellow); }
   .tp-running { text-align:center; padding:6px 0; }
   .tp-clock { font-size:3em; font-weight:800; color:var(--green); letter-spacing:.04em; font-variant-numeric:tabular-nums; margin:4px 0; }
   .hours24 { height:90px; gap:2px; }
@@ -585,6 +605,7 @@
   <button type="button" class="tab-btn" onclick="switchTab('manage',this)"><span class="tab-icon">⚙️</span>Gestione Videogiochi</button>
   <button type="button" class="tab-btn" onclick="switchTab('binge',this)"><span class="tab-icon">🔥</span>Binge Gaming</button>
   <button type="button" class="tab-btn" onclick="switchTab('stats',this)"><span class="tab-icon">📈</span>Statistiche</button>
+  <button type="button" class="tab-btn" onclick="switchTab('goty',this);renderGoty()"><span class="tab-icon">🏆</span>GOTY</button>
   <button type="button" class="tab-btn" onclick="switchTab('notes',this)"><span class="tab-icon">📝</span>Note</button>
 </nav>
 
@@ -912,6 +933,15 @@
     </div>
   </section>
 
+  <!-- GOTY -->
+  <section class="section" id="sec-goty">
+    <div class="section-header">
+      <span class="section-title">🏆 GOTY</span>
+      <select id="goty-year" class="filter-select" style="margin-left:auto" onchange="gotySetYear(this.value)"></select>
+    </div>
+    <div id="goty-body"></div>
+  </section>
+
   <!-- NOTE -->
   <section class="section" id="sec-notes">
     <div class="section-header">
@@ -968,8 +998,8 @@
 <script>
 /* ============ VERSIONE ============ */
 // Incrementa BUILD ad ogni rilascio: il pulsante "Aggiornamenti" confronta questo numero con quello online.
-const BUILD = 23;
-const VERSION = '4.2.3';
+const BUILD = 24;
+const VERSION = '4.3';
 
 /* ============ DATI ============ */
 const PLAT_TO_MANAGE = { 'PC':'PC', 'PS5':'PlayStation 5', 'Switch 2':'Nintendo Switch 2' };
@@ -995,7 +1025,7 @@ const GSTATUS = {
 const OWN_CAT = { video:'🕹️' };
 const KEYS = ['video','manage','binge','notes','owned','views','plays'];
 
-let data = { video:[], manage:[], binge:[], notes:[], owned:[], views:[], plays:[] };
+let data = { video:[], manage:[], binge:[], notes:[], owned:[], views:[], plays:[], goty:{} };
 let filters = { video:'all' };
 let report = { status:'all', platform:'all', tag:'', who:'all' };
 let statsYear = 'all';
@@ -1058,6 +1088,7 @@ function migrate() {
     if (g.timerStart>0 && !localStorage.getItem(TP_KEY)) localStorage.setItem(TP_KEY, JSON.stringify({ game:g.name, platform:g.platform||'', start:g.timerStart }));
     delete g.timerStart;
   });
+  if (!data.goty || typeof data.goty!=='object' || Array.isArray(data.goty)) data.goty = {};
   data.binge.forEach(b => { if (!Array.isArray(b.games)) b.games = []; });
   data.plays = data.plays.filter(p => p && p.game && /^\d{4}-\d{2}-\d{2}$/.test(p.date||'') && (parseInt(p.min,10)>0));
   data.plays.forEach(p => { p.min = parseInt(p.min,10); p.platform = p.platform||''; p.start = p.start||''; p.end = p.end||''; p.src = p.src||'manual'; });
@@ -1462,6 +1493,161 @@ function tpAddOld() {
   showToast('🕰️ +'+fmtDur(h*60)+' su '+g.name+' · totale '+fmtH(hrs(g)));
 }
 
+/* ---- 🏆 GOTY: cerimonia a tappe ---- */
+const GOTY_TOP = 10, GOTY_NOM = 5, GOTY_PICKS = 3;
+const NOM_Q = [
+  { id:'fun',  t:'Quali giochi ti hanno divertito di più?' },
+  { id:'more', t:'Quali ti hanno fatto dire "ancora cinque minuti"?' },
+  { id:'mem',  t:'Di quali ti ricorderai tra un anno?' },
+  { id:'reco', t:'Quali consiglieresti a un amico?' },
+  { id:'worth',t:'Quali hanno meritato davvero il tempo che gli hai dedicato?' },
+  { id:'wow',  t:'Quali ti hanno sorpreso di più (in positivo)?' },
+];
+const FIN_Q = [
+  { id:'joy',  t:'Quanto ti sei divertito?' },
+  { id:'emo',  t:'Quanto ti ha emozionato o coinvolto?' },
+  { id:'back', t:'Quanta voglia hai di tornarci?' },
+  { id:'wow',  t:'Quanto ti ha sorpreso?' },
+  { id:'mem',  t:'Quanto è stato memorabile?' },
+];
+const FIN_LABELS = ['Per niente','Poco','Così così','Molto','Moltissimo'];
+let gotyYear = String(new Date().getFullYear());
+
+/* 1) i candidati: i 10 giochi a cui hai giocato di più nell'anno */
+function gotyCands(year) {
+  const inY = d => (d||'').slice(0,4)===year;
+  const same = (p, g) => p.game.toLowerCase()===g.name.toLowerCase() && (!p.platform || !g.platform || p.platform===g.platform);
+  const m = new Map();
+  const get = (name, platform) => { const k = (name+'|'+(platform||'')).toLowerCase(); if (!m.has(k)) m.set(k, { name, platform:platform||'', yMin:0, days:new Set(), sessions:0, fin:false, social:false, rating:0, h:0 }); return m.get(k); };
+  data.plays.filter(p => inY(p.date)).forEach(p => {
+    const g = data.manage.find(g => same(p, g));
+    const c = get(g ? g.name : p.game, g ? g.platform : p.platform);
+    c.yMin += p.min; c.days.add(p.date); c.sessions++;
+  });
+  data.manage.forEach(g => {
+    const finY = g.status==='finished' && inY(g.endDate);
+    const c = m.get((g.name+'|'+(g.platform||'')).toLowerCase()) || (finY ? get(g.name, g.platform) : null);
+    if (!c) return;
+    c.fin = finY; c.social = !!g.withOthers; c.rating = g.rating||0; c.h = hrs(g);
+  });
+  const arr = [...m.values()].map(c => Object.assign(c, { days:c.days.size, weight: c.yMin>0 ? c.yMin : (c.fin ? c.h*30 : 0) })).filter(c => c.weight>0);
+  arr.sort((a,b) => b.weight-a.weight || b.days-a.days || a.name.localeCompare(b.name,'it'));
+  const top = arr.slice(0, GOTY_TOP);
+  const mxW = Math.max(1,...top.map(c=>c.weight)), mxD = Math.max(1,...top.map(c=>c.days));
+  top.forEach(c => { c.obj = 0.40*(c.weight/mxW) + 0.25*(c.days/mxD) + 0.15*(c.fin?1:0) + 0.05*(c.social?1:0) + 0.15*(c.rating/5); });
+  return top;
+}
+function gotyState(year) { return data.goty[year] || null; }
+function gotyStart() {
+  const cands = gotyCands(gotyYear);
+  if (cands.length < 2) { showToast('⚠ Servono almeno 2 giochi giocati nell\'anno', true); return; }
+  const direct = cands.length <= GOTY_NOM;
+  data.goty[gotyYear] = { stage: direct ? 'final' : 'nom', step:0, cands, picks:{}, nominees: direct ? cands.map((_,i)=>i) : [], fin:{}, winner:null, ranking:[], startedAt:Date.now() };
+  save(); renderGoty();
+}
+function gotyReset() { if (!confirm('Rifai la cerimonia da capo? Le risposte e il vincitore attuali vengono cancellati.')) return; delete data.goty[gotyYear]; save(); renderGoty(); }
+function gotySetYear(y) { gotyYear = y; renderGoty(); }
+function gotyMaxPicks(st) { return Math.max(1, Math.min(GOTY_PICKS, st.cands.length-1)); }
+function gotyToggle(i) {
+  const st = gotyState(gotyYear); if (!st || st.stage!=='nom') return;
+  const q = NOM_Q[st.step].id; const a = st.picks[q] = st.picks[q] || [];
+  const at = a.indexOf(i);
+  if (at>=0) a.splice(at,1);
+  else if (a.length >= gotyMaxPicks(st)) { showToast('Massimo '+gotyMaxPicks(st)+' giochi per domanda', true); return; }
+  else a.push(i);
+  save(); renderGoty();
+}
+function gotyNext() {
+  const st = gotyState(gotyYear); if (!st) return;
+  if (st.stage==='nom') {
+    if (!(st.picks[NOM_Q[st.step].id]||[]).length) { showToast('Scegli almeno un gioco', true); return; }
+    if (st.step < NOM_Q.length-1) st.step++;
+    else {
+      const score = st.cands.map((c,i) => { const ans = NOM_Q.reduce((s,q)=>s+((st.picks[q.id]||[]).includes(i)?1:0),0)/NOM_Q.length; return { i, s:0.6*ans + 0.4*c.obj, w:c.weight }; });
+      score.sort((a,b)=>b.s-a.s || b.w-a.w);
+      st.nominees = score.slice(0, GOTY_NOM).map(x=>x.i).sort((a,b)=>st.cands[a].name.localeCompare(st.cands[b].name,'it'));
+      st.fin = {}; st.stage = 'nominees'; st.step = 0;
+    }
+  } else if (st.stage==='nominees') { st.stage = 'final'; st.step = 0; }
+  else if (st.stage==='final') {
+    const q = FIN_Q[st.step].id;
+    if (!st.nominees.every(i => (st.fin[i]||{})[q])) { showToast('Dai un voto a tutti i nominati', true); return; }
+    if (st.step < FIN_Q.length-1) st.step++; else { st.stage = 'drum'; st.step = 0; }
+  }
+  save(); renderGoty(); window.scrollTo({ top:0 });
+}
+function gotyBack() {
+  const st = gotyState(gotyYear); if (!st) return;
+  if (st.step>0) st.step--;
+  else if (st.stage==='final' && st.cands.length>GOTY_NOM) { st.stage='nominees'; }
+  else if (st.stage==='nominees') { st.stage='nom'; st.step = NOM_Q.length-1; }
+  save(); renderGoty();
+}
+function gotyRate(i, v) {
+  const st = gotyState(gotyYear); if (!st || st.stage!=='final') return;
+  (st.fin[i] = st.fin[i] || {})[FIN_Q[st.step].id] = v; save(); renderGoty();
+}
+function gotyReveal() {
+  const st = gotyState(gotyYear); if (!st) return;
+  const box = document.getElementById('goty-body');
+  box.innerHTML = '<div class="goty-drum"><div class="goty-big" id="drum-t">🥁</div></div>';
+  const steps = ['🥁','🥁 🥁','🥁 🥁 🥁','Il vincitore è…'];
+  steps.forEach((t,n) => setTimeout(() => { const e = document.getElementById('drum-t'); if (e) e.textContent = t; }, n*900));
+  setTimeout(() => {
+    const r = st.nominees.map(i => { const c = st.cands[i]; const a = FIN_Q.reduce((s,q)=>s+(((st.fin[i]||{})[q.id])||0),0)/(FIN_Q.length*5); return { i, s:0.75*a + 0.25*c.obj, w:c.weight }; }).sort((a,b)=>b.s-a.s || b.w-a.w);
+    st.ranking = r.map(x=>x.i); st.winner = r[0].i; st.stage = 'done'; save(); renderGoty(); updateStats();
+  }, steps.length*900 + 300);
+}
+function gotyWinner(year) { const st = data.goty[year]; return st && st.stage==='done' ? st.cands[st.winner] : null; }
+
+function renderGoty() {
+  const box = document.getElementById('goty-body'); if (!box) return;
+  const ys = new Set([String(new Date().getFullYear())]);
+  data.plays.forEach(p => ys.add(p.date.slice(0,4))); Object.keys(data.goty).forEach(y => ys.add(y));
+  const ysel = document.getElementById('goty-year');
+  ysel.innerHTML = [...ys].sort().reverse().map(y=>'<option'+(y===gotyYear?' selected':'')+'>'+y+'</option>').join(''); ysel.value = gotyYear;
+  const st = gotyState(gotyYear);
+  const gname = c => esc(c.name)+(c.platform?' <small>'+esc(c.platform)+'</small>':'');
+  const nav = (back, nextLabel, nextOff) => '<div class="goty-nav">'+(back?'<button type="button" class="pixel-btn btn-ghost" onclick="gotyBack()">◀ Indietro</button>':'<span></span>')+'<button type="button" class="pixel-btn btn-add" onclick="gotyNext()">'+nextLabel+'</button></div>';
+  const bar = (n, tot, label) => '<div class="goty-prog"><span>'+label+' '+(n+1)+' / '+tot+'</span><i><b style="width:'+((n+1)/tot*100)+'%"></b></i></div>';
+  if (!st) {
+    const c = gotyCands(gotyYear);
+    box.innerHTML = '<div class="extra-box"><div class="add-form-title">🏆 Game of the Year '+gotyYear+'</div>'
+      + '<p style="margin-bottom:10px">Il vincitore lo decidiamo insieme, ma non lo scegli tu: ti faccio delle domande e il resto lo calcola l\'app. <b>Sarà una sorpresa.</b></p>'
+      + '<ol class="goty-how"><li><b>I 10 più giocati.</b> Entrano in gara i '+GOTY_TOP+' giochi a cui hai giocato di più nell\'anno (dalle sessioni di Time to Play).</li>'
+      + '<li><b>Nomination.</b> Rispondi a '+NOM_Q.length+' domande scegliendo i giochi: unendo le risposte con il tempo, i giorni di gioco, i finiti e il gioco in compagnia, l\'app sceglie i '+GOTY_NOM+' nominati.</li>'
+      + '<li><b>Finale.</b> Dai un voto da 1 a 5 ai nominati su '+FIN_Q.length+' domande (divertimento, emozione, voglia di tornarci, sorpresa, memorabilità).</li>'
+      + '<li><b>Verdetto.</b> Il punteggio finale mescola le tue risposte con i dati di gioco. Poi il "rullo di tamburi" e il vincitore!</li></ol>'
+      + (c.length>=2 ? '<div class="empty-mini" style="margin-bottom:6px">In gara per ora ('+c.length+'): '+c.map(x=>esc(x.name)+' <small style="opacity:.6">'+fmtDur(x.yMin)+'</small>').join(' · ')+'</div><button type="button" class="pixel-btn btn-add" onclick="gotyStart()">🎬 Inizia la cerimonia</button>'
+          : '<div class="empty-mini">Per iniziare servono almeno 2 giochi con sessioni nel '+gotyYear+'. Registra le tue partite in Time to Play (pulsante verde in alto a destra)!</div>')
+      + '</div>';
+    return;
+  }
+  const chips = (sel) => st.cands.map((c,i)=>'<button type="button" class="gq-chip'+(sel.includes(i)?' on':'')+'" onclick="gotyToggle('+i+')"><span class="mk">'+(sel.includes(i)?'✔':'')+'</span>'+gname(c)+'<em>'+fmtDur(c.yMin)+'</em></button>').join('');
+  if (st.stage==='nom') {
+    const q = NOM_Q[st.step], sel = st.picks[q.id]||[];
+    box.innerHTML = '<div class="extra-box">'+bar(st.step, NOM_Q.length, 'Domanda')+'<div class="goty-q">'+q.t+'</div><div class="empty-mini">Scegli da 1 a '+gotyMaxPicks(st)+' giochi.</div><div class="gq-list">'+chips(sel)+'</div>'+nav(st.step>0, st.step<NOM_Q.length-1?'Avanti ▶':'🎬 Rivela i nominati')+'</div>';
+  } else if (st.stage==='nominees') {
+    box.innerHTML = '<div class="extra-box"><div class="goty-big">🎬 I nominati al GOTY '+gotyYear+'</div><div class="empty-mini" style="text-align:center">in ordine alfabetico: nessuna classifica, per ora</div><div class="gq-list">'
+      + st.nominees.map(i=>'<div class="gq-chip nom">⭐ '+gname(st.cands[i])+'</div>').join('')+'</div>'+nav(true,'Alla finale ▶')+'</div>';
+  } else if (st.stage==='final') {
+    const q = FIN_Q[st.step];
+    box.innerHTML = '<div class="extra-box">'+bar(st.step, FIN_Q.length, 'Finale')+'<div class="goty-q">'+q.t+'</div><div class="empty-mini">1 = '+FIN_LABELS[0].toLowerCase()+' · 5 = '+FIN_LABELS[4].toLowerCase()+'</div>'
+      + st.nominees.map(i => { const cur = (st.fin[i]||{})[q.id]||0;
+          return '<div class="gf-row"><div class="gf-name">'+gname(st.cands[i])+'</div><div class="gf-btns">'+[1,2,3,4,5].map(v=>'<button type="button" class="gf-b'+(cur===v?' on':'')+'" onclick="gotyRate('+i+','+v+')" title="'+FIN_LABELS[v-1]+'">'+v+'</button>').join('')+'</div></div>'; }).join('')
+      + nav(st.step>0 || st.cands.length>GOTY_NOM, st.step<FIN_Q.length-1?'Avanti ▶':'🏁 Vai al verdetto')+'</div>';
+  } else if (st.stage==='drum') {
+    box.innerHTML = '<div class="extra-box goty-drum"><div class="goty-big">🏆 Tutto pronto!</div><p>Le risposte sono state date. Il verdetto è calcolato: nemmeno io posso cambiarlo adesso.</p><button type="button" class="pixel-btn btn-add" onclick="gotyReveal()">🥁 Rivela il GOTY '+gotyYear+'</button></div>';
+  } else {
+    const w = st.cands[st.winner];
+    box.innerHTML = '<div class="extra-box goty-win"><div class="goty-conf">🎉 ✨ 🏆 ✨ 🎉</div><div class="rl-label">Game of the Year '+gotyYear+'</div><div class="goty-name">'+esc(w.name)+'</div>'
+      + (w.platform?'<div class="chip plat" style="display:inline-block">🖥️ '+esc(w.platform)+'</div>':'')
+      + '<div class="goty-facts"><span>⏱ '+fmtDur(w.yMin)+' nel '+gotyYear+'</span><span>📅 '+w.days+' giorni di gioco</span><span>🎮 '+w.sessions+' sessioni</span>'+(w.fin?'<span>🏆 finito nell\'anno</span>':'')+'</div></div>'
+      + '<div class="extra-box"><div class="add-form-title">🥈 Gli altri nominati</div>'+st.ranking.slice(1).map((i,n)=>'<div class="hbar"><span class="nm">'+(n+2)+'° '+gname(st.cands[i])+'</span></div>').join('')
+      + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="pixel-btn btn-add" onclick="openWrapped(gotyYear)">🎁 Crea il Wrapped</button><button type="button" class="pixel-btn btn-ghost" onclick="gotyReset()">🔄 Rifai la cerimonia</button></div></div>';
+  }
+}
+
 /* ---- Statistiche extra ---- */
 function ownedFor(g) {
   const same = data.owned.filter(o => o.cat==='video' && o.name.toLowerCase()===g.name.toLowerCase());
@@ -1611,20 +1797,9 @@ function wrappedData(year) {
   const fin = ended.filter(g=>g.status==='finished');
   const sessH = data.plays.filter(p=>inY(p.date)).reduce((s,p)=>s+p.min,0)/60;
   const hoursFin = fin.reduce((s,g)=>s+hrs(g),0);
-  // gioco dell'anno: qualsiasi gioco giocato nell'anno (sessioni) o finito nell'anno, non solo i finiti.
-  // Vince il voto più alto, poi il tempo giocato nell'anno, poi le ore totali.
-  const cand = new Map();
-  const same = (p, g) => p.game.toLowerCase()===g.name.toLowerCase() && (!p.platform || !g.platform || p.platform===g.platform);
-  data.manage.forEach(g => {
-    const yMin = data.plays.filter(p => inY(p.date) && same(p, g)).reduce((s,p)=>s+p.min,0);
-    const finY = g.status==='finished' && inY(g.endDate);
-    if (yMin>0 || finY) cand.set(g.name.toLowerCase()+'|'+g.platform, { name:g.name, rating:g.rating||0, yMin, h:hrs(g) });
-  });
-  data.plays.filter(p => inY(p.date) && !data.manage.some(g => same(p, g))).forEach(p => {
-    const k = p.game.toLowerCase()+'|'+p.platform; const c = cand.get(k) || { name:p.game, rating:0, yMin:0, h:0 };
-    c.yMin += p.min; c.h = c.yMin/60; cand.set(k, c);
-  });
-  const top = [...cand.values()].filter(c => c.rating>0 || c.yMin>0 || c.h>0).sort((a,b)=>b.rating-a.rating||b.yMin-a.yMin||b.h-a.h)[0] || null;
+  // il gioco dell'anno lo decide la cerimonia GOTY (scheda 🏆 GOTY): qui lo leggo soltanto
+  const gw = gotyWinner(year);
+  const top = gw ? { name:gw.name, rating:0, yMin:gw.yMin } : null;
   const count = (arr, f) => { const m = {}; arr.forEach(g => f(g).forEach(k => { m[k]=(m[k]||0)+1; })); return Object.entries(m).sort((a,b)=>b[1]-a[1])[0]; };
   const plat = count(ended, g => g.platform ? [g.platform] : []);
   const buddy = count(ended, g => whoList(g));
@@ -1654,7 +1829,7 @@ function drawWrapped(year) {
   const fit = (t, max) => { let s = String(t); c.font = '800 84px '+font; while (c.measureText(s).width > max && s.length>3) s = s.slice(0,-2); return s===String(t)?s:s.trim()+'…'; };
   block(400, String(w.fin), 'giochi finiti'+(w.drop?' · '+w.drop+' droppati':''), v('--yellow'));
   block(590, String(r2(w.hours)).replace('.',',')+' h', w.hoursLabel, v('--green'));
-  block(780, w.top ? fit(w.top.name, W-240) : '—', w.top ? 'gioco dell\'anno'+(w.top.rating?' · '+'★'.repeat(w.top.rating):'')+(w.top.yMin?' · '+fmtDur(w.top.yMin):'') : 'gioco dell\'anno · ancora nessun dato', v('--accent'));
+  block(780, w.top ? fit(w.top.name, W-240) : '—', w.top ? '🏆 gioco dell\'anno'+(w.top.yMin?' · '+fmtDur(w.top.yMin):'') : 'gioco dell\'anno · sorpresa! Fai la cerimonia nella scheda GOTY', v('--accent'));
   block(970, w.plat ? fit(w.plat[0], W-240) : '—', 'piattaforma più giocata'+(w.plat?' · '+w.plat[1]+(w.plat[1]===1?' gioco':' giochi'):''), v('--purple'));
   block(1160, w.buddy ? 'con '+fit(w.buddy[0], W-420) : (w.got+' nuovi'), w.buddy ? 'compagno di giochi · '+w.buddy[1]+(w.buddy[1]===1?' gioco':' giochi') : 'giochi ottenuti'+(w.spent?' · '+fmtEur(w.spent):''), v('--accent2'));
   return cv;
@@ -1750,7 +1925,7 @@ setTimeout(() => offerBoardBackup(legacyBoard), 400);
 
 function renderAll() {
   renderGames('video');
-  renderManage(); renderReport(); renderBinge(); renderStats(); renderOwned(); renderNotes(); updateStats(); updateDatalist(); renderTagSuggest(); renderExtras(); renderTime();
+  renderManage(); renderReport(); renderBinge(); renderStats(); renderOwned(); renderNotes(); updateStats(); updateDatalist(); renderTagSuggest(); renderExtras(); renderTime(); renderGoty();
 }
 
 function switchTab(tab, btn) {
