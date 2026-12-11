@@ -554,11 +554,66 @@
       "price": 12,
       "date": "",
       "note": ""
+    },
+    {
+      "id": 1796982627727,
+      "cat": "video",
+      "srcId": null,
+      "name": "Kingdom Come Deliverance",
+      "platform": "PS5",
+      "subcat": "",
+      "price": 5,
+      "date": "",
+      "note": ""
+    },
+    {
+      "id": 1796982653218,
+      "cat": "video",
+      "srcId": null,
+      "name": "Kingdom Come Deliverance 2",
+      "platform": "PS5",
+      "subcat": "",
+      "price": 35,
+      "date": "",
+      "note": ""
+    },
+    {
+      "id": 1796983183385,
+      "cat": "video",
+      "srcId": null,
+      "name": "Go Go Town",
+      "platform": "Switch 2",
+      "subcat": "",
+      "price": 30,
+      "date": "2026-07-15",
+      "note": ""
+    },
+    {
+      "id": 1796984320753,
+      "cat": "video",
+      "srcId": null,
+      "name": "Outbound",
+      "platform": "Switch 2",
+      "subcat": "",
+      "price": 25,
+      "date": "2026-05-14",
+      "note": ""
+    },
+    {
+      "id": 1796984475900,
+      "cat": "video",
+      "srcId": null,
+      "name": "Pokémon Smeraldo",
+      "platform": "Altro",
+      "subcat": "",
+      "price": 0,
+      "date": "2026-09-01",
+      "note": ""
     }
   ],
   "_meta": {
     "app": "niky-game-tracker",
     "build": 7,
-    "savedAt": "2026-12-11T09:29:53.803Z"
+    "savedAt": "2026-12-11T10:21:19.707Z"
   }
 }
