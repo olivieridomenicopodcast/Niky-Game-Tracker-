@@ -490,6 +490,9 @@
   .rl-result { margin-top:12px; text-align:center; }
   .rl-spin { font-size:1.4em; font-weight:700; color:var(--accent); padding:14px 0; }
   .rl-win { background:var(--panel2); border:1px solid var(--border2); border-radius:var(--radius); padding:16px; }
+  .tp-running { text-align:center; padding:6px 0; }
+  .tp-clock { font-size:3em; font-weight:800; color:var(--green); letter-spacing:.04em; font-variant-numeric:tabular-nums; margin:4px 0; }
+  .hours24 { height:90px; gap:2px; }
   .rl-label { color:var(--dim); font-size:.85em; }
   .rl-name { font-size:1.7em; font-weight:800; color:var(--accent); margin:4px 0 10px; word-break:break-word; }
   .standby-alert { background:var(--panel); border:1px solid var(--orange); border-radius:var(--radius); padding:14px; margin-bottom:14px; display:grid; gap:8px; }
@@ -572,6 +575,7 @@
   <button type="button" class="tab-btn" onclick="switchTab('calendar',this);renderCalendar()"><span class="tab-icon">📅</span>Calendario</button>
   <button type="button" class="tab-btn" onclick="switchTab('owned',this)"><span class="tab-icon">🧳</span>I miei giochi</button>
   <button type="button" class="tab-btn" onclick="switchTab('manage',this)"><span class="tab-icon">⚙️</span>Gestione Videogiochi</button>
+  <button type="button" class="tab-btn" onclick="switchTab('time',this);renderTime()"><span class="tab-icon">⏱</span>Time to Play</button>
   <button type="button" class="tab-btn" onclick="switchTab('binge',this)"><span class="tab-icon">🔥</span>Binge Gaming</button>
   <button type="button" class="tab-btn" onclick="switchTab('stats',this)"><span class="tab-icon">📈</span>Statistiche</button>
   <button type="button" class="tab-btn" onclick="switchTab('notes',this)"><span class="tab-icon">📝</span>Note</button>
@@ -787,6 +791,51 @@
     </div>
   </section>
 
+  <!-- TIME TO PLAY -->
+  <section class="section" id="sec-time">
+    <div class="section-header">
+      <span class="section-title">⏱ Time to Play</span>
+      <span class="section-count" id="count-time">0</span>
+    </div>
+    <datalist id="tp-datalist"></datalist>
+    <div class="extra-box">
+      <div class="add-form-title">▶ Cronometro</div>
+      <div id="tp-live"></div>
+    </div>
+    <div class="extra-box" id="tp-manual">
+      <div class="add-form-title">✍️ Dimenticato di cronometrare? Inserisci a mano</div>
+      <div class="form-row">
+        <div class="form-group" style="flex:2;min-width:200px"><label>Gioco</label><input type="text" id="tp-m-game" list="tp-datalist" placeholder="Scrivi o scegli un gioco…" autocomplete="off"></div>
+        <div class="form-group"><label>Giorno</label><input type="date" id="tp-m-date"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Dalle</label><input type="time" id="tp-m-from"></div>
+        <div class="form-group"><label>Alle</label><input type="time" id="tp-m-to"></div>
+        <div class="form-group"><label>Oppure durata: ore</label><input type="number" id="tp-m-h" min="0" max="24" placeholder="0"></div>
+        <div class="form-group"><label>minuti</label><input type="number" id="tp-m-m" min="0" max="59" placeholder="0"></div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" class="pixel-btn btn-add" id="tp-m-btn" onclick="tpSaveManual()">💾 Salva sessione</button>
+        <button type="button" class="pixel-btn btn-ghost" id="tp-m-cancel" style="display:none" onclick="tpCancelEdit()">✕ Annulla modifica</button>
+      </div>
+      <div class="empty-mini">Con "dalle … alle …" si calcola da solo (anche oltre la mezzanotte). Se non ricordi gli orari, metti solo la durata.</div>
+    </div>
+    <div class="section-header" style="margin-top:22px"><span class="section-title sub">📊 Statistiche di gioco</span></div>
+    <div class="filter-bar">
+      <button type="button" class="filter-btn" data-tpm="all" onclick="tpSetMode('all')">Tutto</button>
+      <button type="button" class="filter-btn" data-tpm="year" onclick="tpSetMode('year')">Anno</button>
+      <button type="button" class="filter-btn" data-tpm="month" onclick="tpSetMode('month')">Mese</button>
+      <button type="button" class="filter-btn" data-tpm="week" onclick="tpSetMode('week')">Settimana</button>
+    </div>
+    <div class="cal-head">
+      <button type="button" class="pixel-btn btn-ghost tp-nav" onclick="tpShift(-1)">◀</button>
+      <h3 id="tp-label"></h3>
+      <button type="button" class="pixel-btn btn-ghost tp-nav" onclick="tpShift(1)">▶</button>
+    </div>
+    <div id="tp-stats"></div>
+    <div id="tp-log"></div>
+  </section>
+
   <!-- BINGE GAMING -->
   <section class="section" id="sec-binge">
     <div class="section-header">
@@ -901,8 +950,8 @@
 <script>
 /* ============ VERSIONE ============ */
 // Incrementa BUILD ad ogni rilascio: il pulsante "Aggiornamenti" confronta questo numero con quello online.
-const BUILD = 18;
-const VERSION = '4.0';
+const BUILD = 19;
+const VERSION = '4.1';
 
 /* ============ DATI ============ */
 const PLAT_TO_MANAGE = { 'PC':'PC', 'PS5':'PlayStation 5', 'Switch 2':'Nintendo Switch 2' };
@@ -926,9 +975,9 @@ const GSTATUS = {
   owned:     { label:'Ottenuto',   icon:'✅' },
 };
 const OWN_CAT = { video:'🕹️' };
-const KEYS = ['video','manage','binge','notes','owned','views'];
+const KEYS = ['video','manage','binge','notes','owned','views','plays'];
 
-let data = { video:[], manage:[], binge:[], notes:[], owned:[], views:[] };
+let data = { video:[], manage:[], binge:[], notes:[], owned:[], views:[], plays:[] };
 let filters = { video:'all' };
 let report = { status:'all', platform:'all', tag:'', who:'all' };
 let statsYear = 'all';
@@ -985,10 +1034,15 @@ function migrate() {
     g.withOthers = !!g.withOthers;
     g.partners = g.partners || '';
     g.statusAt = g.statusAt || todayISO();
-    if (!Array.isArray(g.sessions)) g.sessions = [];
-    g.timerStart = parseInt(g.timerStart,10) || 0;
+    // v4.0: sessioni e cronometro dentro al gioco -> ora vivono in Time to Play
+    if (Array.isArray(g.sessions)) g.sessions.forEach((x,i) => { if (x && x.d && x.h>0) data.plays.push({ id:Date.now()+i+Math.floor(Math.random()*1e6), game:g.name, platform:g.platform||'', date:x.d, start:'', end:'', min:Math.max(1,Math.round(x.h*60)), src:'old' }); });
+    delete g.sessions;
+    if (g.timerStart>0 && !localStorage.getItem(TP_KEY)) localStorage.setItem(TP_KEY, JSON.stringify({ game:g.name, platform:g.platform||'', start:g.timerStart }));
+    delete g.timerStart;
   });
   data.binge.forEach(b => { if (!Array.isArray(b.games)) b.games = []; });
+  data.plays = data.plays.filter(p => p && p.game && /^\d{4}-\d{2}-\d{2}$/.test(p.date||'') && (parseInt(p.min,10)>0));
+  data.plays.forEach(p => { p.min = parseInt(p.min,10); p.platform = p.platform||''; p.start = p.start||''; p.end = p.end||''; p.src = p.src||'manual'; });
   ['video'].forEach(c => data[c].forEach(g => {
     if (!GSTATUS[g.status]) g.status = g.out ? 'released' : 'announced';
     g.out = g.status !== 'announced';
@@ -1139,41 +1193,219 @@ function renderStandbyAlert() {
     + '</div>';
 }
 
-/* ---- Timer e sessioni ---- */
+/* ---- ⏱ Time to Play ---- */
+const TP_KEY = 'nikyTimer';
+let tpMode = 'all', tpRef = new Date(), tpEditId = null;
 function fmtClock(ms) { const s = Math.max(0, Math.floor(ms/1000)); return String(Math.floor(s/3600)).padStart(2,'0')+':'+String(Math.floor(s/60)%60).padStart(2,'0')+':'+String(s%60).padStart(2,'0'); }
-setInterval(() => { document.querySelectorAll('[data-timer]').forEach(e => { e.textContent = fmtClock(Date.now()-parseInt(e.dataset.timer,10)); }); }, 1000);
-function timerButtons(g) {
-  if (g.status==='finished' || g.status==='dropped') return '';
-  const t = g.timerStart > 0
-    ? '<button type="button" class="pixel-btn btn-sm btn-drop" onclick="stopTimer('+g.id+')">⏹ <span data-timer="'+g.timerStart+'">'+fmtClock(Date.now()-g.timerStart)+'</span></button>'
-    : '<button type="button" class="pixel-btn btn-sm btn-fin" onclick="startTimer('+g.id+')">⏱ Avvia</button>';
-  return t + '<button type="button" class="pixel-btn btn-sm btn-ghost" title="Aggiungi ore a mano" onclick="addSession('+g.id+')">➕ Sessione</button>';
+function fmtDur(m) { m = Math.round(m); if (m < 60) return m+' min'; const h = Math.floor(m/60), r = m%60; return h+' h'+(r ? ' '+r+' min' : ''); }
+function pad2(n) { return String(n).padStart(2,'0'); }
+function isoOf(d) { return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate()); }
+function hhmm(d) { return pad2(d.getHours())+':'+pad2(d.getMinutes()); }
+function toMin(t) { const m = /^(\d{1,2}):(\d{2})$/.exec(t||''); return m ? (+m[1])*60 + (+m[2]) : null; }
+setInterval(() => { const c = document.getElementById('tp-clock'); const t = tpTimer(); if (c && t) c.textContent = fmtClock(Date.now()-t.start); }, 1000);
+
+function tpTimer() { try { return JSON.parse(localStorage.getItem(TP_KEY)) || null; } catch(e) { return null; } }
+function tpPool() {
+  const m = new Map();
+  const add = (name, platform) => { if (!name) return; const label = name + (platform ? ' ('+platform+')' : ''); if (!m.has(label.toLowerCase())) m.set(label.toLowerCase(), { label, name, platform: platform||'' }); };
+  data.manage.forEach(g => add(g.name, g.platform));
+  data.owned.filter(o=>o.cat==='video').forEach(o => add(o.name, PLAT_TO_MANAGE[o.platform] || o.platform));
+  data.plays.forEach(p => add(p.game, p.platform));
+  return [...m.values()].sort((a,b)=>a.label.localeCompare(b.label,'it'));
 }
-function startTimer(id) {
-  const g = data.manage.find(g=>g.id===id); if (!g || g.timerStart>0) return;
-  if (!NOW_STATUSES.includes(g.status)) applyStatus(g, g.status==='run2wait' ? 'run2play' : 'playing');
-  g.timerStart = Date.now();
-  refreshManage(); showToast('⏱ Cronometro avviato: '+g.name);
+function tpResolve(text) {
+  const t = String(text||'').trim(); if (!t) return null;
+  const pool = tpPool();
+  return pool.find(x=>x.label.toLowerCase()===t.toLowerCase()) || pool.find(x=>x.name.toLowerCase()===t.toLowerCase()) || { label:t, name:t, platform:'' };
 }
-function logHours(g, h) {
-  g.hours = r2((g.hours||0) + h);
-  g.sessions.push({ d:todayISO(), h:r2(h) });
+function tpPlatformFor(g) { return g.platform || ''; }
+
+function tpStart() {
+  if (tpTimer()) { showToast('⏱ Hai già un cronometro acceso', true); return; }
+  const g = tpResolve(document.getElementById('tp-game').value);
+  if (!g) { showToast('⚠ Scegli o scrivi il gioco!', true); return; }
+  localStorage.setItem(TP_KEY, JSON.stringify({ game:g.name, platform:g.platform, start:Date.now() }));
+  renderTime(); showToast('▶ Si gioca a '+g.name+'!');
 }
-function stopTimer(id) {
-  const g = data.manage.find(g=>g.id===id); if (!g || !(g.timerStart>0)) return;
-  const h = Math.max(0.01, (Date.now()-g.timerStart)/3600000);
-  g.timerStart = 0; logHours(g, h);
-  refreshManage(); showToast('⏱ +'+fmtH(r2(h)).replace(' h','')+' h su '+g.name);
+function tpStop() {
+  const t = tpTimer(); if (!t) return;
+  const s = new Date(t.start), e = new Date();
+  const min = Math.max(1, Math.round((e - s)/60000));
+  data.plays.push({ id:Date.now(), game:t.game, platform:t.platform||'', date:isoOf(s), start:hhmm(s), end:hhmm(e), min, src:'timer' });
+  localStorage.removeItem(TP_KEY); save();
+  renderTime(); renderStats(); updateStats();
+  showToast('⏹ '+t.game+': '+fmtDur(min)+' registrati');
 }
-function addSession(id) {
-  const g = data.manage.find(g=>g.id===id); if (!g) return;
-  const v = prompt('Quante ore hai giocato a "'+g.name+'"?\n(es. 1,5)');
-  if (v===null) return;
-  const h = parseFloat(String(v).replace(',','.'));
-  if (!(h>0) || h>24) { showToast('⚠ Inserisci un numero di ore valido', true); return; }
-  logHours(g, h);
-  refreshManage(); showToast('➕ +'+String(r2(h)).replace('.',',')+' h su '+g.name);
+function tpDiscard() {
+  if (!tpTimer() || !confirm('Annullo il cronometro senza salvare nulla?')) return;
+  localStorage.removeItem(TP_KEY); renderTime();
 }
+function tpSaveManual() {
+  const g = tpResolve(document.getElementById('tp-m-game').value);
+  if (!g) { showToast('⚠ Scegli o scrivi il gioco!', true); return; }
+  const date = document.getElementById('tp-m-date').value;
+  if (!date) { showToast('⚠ Scegli il giorno!', true); return; }
+  const from = document.getElementById('tp-m-from').value, to = document.getElementById('tp-m-to').value;
+  let min = 0, start = '', end = '';
+  if (from && to) {
+    let a = toMin(from), b = toMin(to);
+    if (a===b) { showToast('⚠ Inizio e fine coincidono', true); return; }
+    if (b < a) b += 1440;
+    min = b - a; start = from; end = to;
+  } else {
+    min = (parseInt(document.getElementById('tp-m-h').value,10)||0)*60 + (parseInt(document.getElementById('tp-m-m').value,10)||0);
+    if (from && !to) start = from;
+  }
+  if (!(min>0)) { showToast('⚠ Indica "dalle … alle …" oppure la durata', true); return; }
+  if (min > 1440) { showToast('⚠ Più di 24 ore in una sessione?', true); return; }
+  const rec = { game:g.name, platform:g.platform, date, start, end, min, src:'manual' };
+  if (tpEditId) { const p = data.plays.find(p=>p.id===tpEditId); if (p) Object.assign(p, rec); }
+  else data.plays.push(Object.assign({ id:Date.now() }, rec));
+  const wasEdit = !!tpEditId; tpEditId = null; save();
+  ['tp-m-game','tp-m-from','tp-m-to','tp-m-h','tp-m-m'].forEach(i => document.getElementById(i).value = '');
+  renderTime(); renderStats(); updateStats();
+  showToast((wasEdit ? '✔ Sessione aggiornata: ' : '✍️ Sessione salvata: ')+g.name+' · '+fmtDur(min));
+}
+function tpEdit(id) {
+  const p = data.plays.find(p=>p.id===id); if (!p) return;
+  tpEditId = id;
+  document.getElementById('tp-m-game').value = p.game + (p.platform ? ' ('+p.platform+')' : '');
+  document.getElementById('tp-m-date').value = p.date;
+  document.getElementById('tp-m-from').value = p.start || ''; document.getElementById('tp-m-to').value = p.end || '';
+  document.getElementById('tp-m-h').value = (p.start && p.end) ? '' : Math.floor(p.min/60) || ''; document.getElementById('tp-m-m').value = (p.start && p.end) ? '' : p.min%60 || '';
+  renderTime(); document.getElementById('tp-manual').scrollIntoView({ block:'center', behavior:'smooth' });
+}
+function tpCancelEdit() { tpEditId = null; ['tp-m-game','tp-m-from','tp-m-to','tp-m-h','tp-m-m'].forEach(i => document.getElementById(i).value = ''); renderTime(); }
+function tpDelete(id) { if (!confirm('Eliminare questa sessione?')) return; data.plays = data.plays.filter(p=>p.id!==id); save(); renderTime(); renderStats(); updateStats(); }
+
+/* periodo selezionato */
+function tpSetMode(m) { tpMode = m; tpRef = new Date(); renderTime(); }
+function tpShift(d) {
+  if (tpMode==='year') tpRef = new Date(tpRef.getFullYear()+d, 0, 1);
+  else if (tpMode==='month') tpRef = new Date(tpRef.getFullYear(), tpRef.getMonth()+d, 1);
+  else if (tpMode==='week') tpRef = new Date(tpRef.getFullYear(), tpRef.getMonth(), tpRef.getDate()+7*d);
+  renderTime();
+}
+function tpRange() {
+  const mn = ['gen','feb','mar','apr','mag','giu','lug','ago','set','ott','nov','dic'];
+  const M = ['Gennaio','Febbraio','Marzo','Aprile','Maggio','Giugno','Luglio','Agosto','Settembre','Ottobre','Novembre','Dicembre'];
+  const y = tpRef.getFullYear();
+  if (tpMode==='year') return { from:y+'-01-01', to:y+'-12-31', label:String(y) };
+  if (tpMode==='month') { const m = tpRef.getMonth(); return { from:y+'-'+pad2(m+1)+'-01', to:isoOf(new Date(y, m+1, 0)), label:M[m]+' '+y }; }
+  if (tpMode==='week') {
+    const d = new Date(tpRef.getFullYear(), tpRef.getMonth(), tpRef.getDate()); d.setDate(d.getDate() - ((d.getDay()+6)%7));
+    const e = new Date(d); e.setDate(e.getDate()+6);
+    return { from:isoOf(d), to:isoOf(e), label:d.getDate()+' '+mn[d.getMonth()]+' – '+e.getDate()+' '+mn[e.getMonth()]+' '+e.getFullYear(), start:d };
+  }
+  return { from:'0000-01-01', to:'9999-12-31', label:'Da sempre' };
+}
+
+function tpBars(cols, withVal) {
+  const mx = Math.max(1, ...cols.map(c=>c.v));
+  return '<div class="vbars">'+cols.map(c=>'<div class="col" title="'+esc(c.t||c.l)+': '+fmtDur(c.v)+'">'+(withVal?'<em>'+(c.v?Math.round(c.v/6)/10:'')+'</em>':'')+'<i style="height:'+(c.v/mx*100)+'%"></i><span>'+c.l+'</span></div>').join('')+'</div>';
+}
+function tpHBars(entries, fmt) {
+  if (!entries.length) return '<div class="empty-mini">Ancora niente da mostrare.</div>';
+  const mx = Math.max(1, ...entries.map(e=>e[1]));
+  return entries.map(([k,v])=>'<div class="hbar"><span class="nm" title="'+esc(k)+'">'+esc(k)+'</span><span class="track"><i style="width:'+(v/mx*100)+'%"></i></span><span class="val">'+(fmt?fmt(v):fmtDur(v))+'</span></div>').join('');
+}
+function tpAgg(plays) {
+  const by = (keyf) => { const m = {}; plays.forEach(p => { const k = keyf(p); m[k] = (m[k]||0)+p.min; }); return Object.entries(m).sort((a,b)=>b[1]-a[1]); };
+  return { byGame: by(p=>p.game+(p.platform?' · '+p.platform:'')), byPlat: by(p=>p.platform||'Non indicata') };
+}
+
+function renderTime() {
+  const sec = document.getElementById('tp-live'); if (!sec) return;
+  const keepGame = (document.getElementById('tp-game')||{}).value || '';
+  // datalist
+  const dl = document.getElementById('tp-datalist'); if (dl) dl.innerHTML = tpPool().map(x=>'<option value="'+esc(x.label)+'"></option>').join('');
+  // cronometro
+  const t = tpTimer();
+  sec.innerHTML = t
+    ? '<div class="tp-running"><div class="rl-label">Stai giocando a</div><div class="rl-name">'+esc(t.game)+(t.platform?' <small style="font-size:.5em;opacity:.7">'+esc(t.platform)+'</small>':'')+'</div>'
+      + '<div class="tp-clock" id="tp-clock">'+fmtClock(Date.now()-t.start)+'</div>'
+      + '<div class="rl-label">partito alle '+hhmm(new Date(t.start))+'</div>'
+      + '<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px"><button type="button" class="pixel-btn btn-drop" onclick="tpStop()">⏹ Smetto di giocare</button><button type="button" class="pixel-btn btn-ghost" onclick="tpDiscard()">✕ Annulla</button></div></div>'
+    : '<div class="form-row"><div class="form-group" style="flex:3;min-width:220px"><label>A cosa giochi?</label><input type="text" id="tp-game" list="tp-datalist" placeholder="Scrivi o scegli un gioco…" autocomplete="off" onkeydown="if(event.key===\'Enter\')tpStart()"></div>'
+      + '<button type="button" class="pixel-btn btn-add" onclick="tpStart()">▶ Inizia a giocare</button></div>'
+      + '<div class="empty-mini">Premilo quando inizi e fermalo quando smetti: il tempo si registra da solo.</div>';
+  if (keepGame && document.getElementById('tp-game')) document.getElementById('tp-game').value = keepGame;
+  // form manuale (modalità modifica)
+  document.getElementById('tp-m-btn').textContent = tpEditId ? '💾 Aggiorna sessione' : '💾 Salva sessione';
+  document.getElementById('tp-m-cancel').style.display = tpEditId ? '' : 'none';
+  const dEl = document.getElementById('tp-m-date'); if (!dEl.value) dEl.value = todayISO();
+
+  // periodo
+  const R = tpRange();
+  document.querySelectorAll('[data-tpm]').forEach(b => b.classList.toggle('active', b.dataset.tpm===tpMode));
+  document.getElementById('tp-label').textContent = R.label;
+  document.querySelectorAll('.tp-nav').forEach(b => b.style.visibility = tpMode==='all' ? 'hidden' : 'visible');
+  const plays = data.plays.filter(p => p.date>=R.from && p.date<=R.to);
+  const total = plays.reduce((s,p)=>s+p.min,0);
+  const out = document.getElementById('tp-stats');
+  const kpi = (n,l,c) => '<div class="sum-card'+(c||'')+'"><div class="num" style="font-size:'+(String(n).length>12?'1.05em':'')+'">'+n+'</div><div class="lbl">'+l+'</div></div>';
+  if (!plays.length) {
+    out.innerHTML = '<div class="empty-state"><span class="pix">⏱</span><p>Nessuna sessione in questo periodo. Premi "Inizia a giocare" o inseriscine una a mano!</p></div>';
+    document.getElementById('tp-log').innerHTML = ''; document.getElementById('count-time').textContent = 0;
+    return;
+  }
+  const A = tpAgg(plays);
+  const days = new Set(plays.map(p=>p.date));
+  const longest = plays.reduce((a,b)=>b.min>a.min?b:a);
+  // fasce orarie e ore
+  const hourMin = new Array(24).fill(0); let noTime = 0;
+  plays.forEach(p => { const s = toMin(p.start); if (s===null) { noTime++; return; } for (let i=0;i<p.min;i++) hourMin[Math.floor(((s+i)%1440)/60)]++; });
+  const slots = [['🌅 Mattina (6–12)',6,12],['☀️ Pomeriggio (12–18)',12,18],['🌆 Sera (18–24)',18,24],['🌙 Notte (0–6)',0,6]].map(([l,a,b]) => [l, hourMin.slice(a,b).reduce((x,y)=>x+y,0)]);
+  const slotTot = slots.reduce((s,x)=>s+x[1],0);
+  const favSlot = slotTot ? slots.slice().sort((a,b)=>b[1]-a[1])[0][0].replace(/ \(.*\)/,'') : '—';
+  // giorni della settimana
+  const wd = new Array(7).fill(0); plays.forEach(p => { wd[(parseISO(p.date).getDay()+6)%7] += p.min; });
+  const wdN = ['Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato','Domenica'];
+  const favDay = wdN[wd.indexOf(Math.max(...wd))];
+  // andamento
+  let trend = '', trendTitle = '';
+  if (tpMode==='year') { trendTitle = 'PER MESE'; trend = tpBars(['G','F','M','A','M','G','L','A','S','O','N','D'].map((l,i)=>({ l, v:plays.filter(p=>parseInt(p.date.slice(5,7),10)===i+1).reduce((s,p)=>s+p.min,0) })), true); }
+  else if (tpMode==='month') { const dim = parseInt(R.to.slice(8),10); trendTitle = 'PER GIORNO'; trend = tpBars(Array.from({length:dim},(_,i)=>({ l:(i+1)%5===0||i===0?String(i+1):'', t:(i+1)+'/'+R.from.slice(5,7), v:plays.filter(p=>p.date===R.from.slice(0,8)+pad2(i+1)).reduce((s,p)=>s+p.min,0) })), false); }
+  else if (tpMode==='week') { trendTitle = 'PER GIORNO'; trend = tpBars(['L','M','M','G','V','S','D'].map((l,i)=>{ const d = new Date(R.start); d.setDate(d.getDate()+i); const k = isoOf(d); return { l, t:wdN[i]+' '+d.getDate(), v:plays.filter(p=>p.date===k).reduce((s,p)=>s+p.min,0) }; }), true); }
+  else {
+    const ys = [...new Set(plays.map(p=>p.date.slice(0,4)))].sort();
+    if (ys.length>1) { trendTitle = 'PER ANNO'; trend = tpBars(ys.map(y=>({ l:y, v:plays.filter(p=>p.date.slice(0,4)===y).reduce((s,p)=>s+p.min,0) })), true); }
+    else { trendTitle = 'PER MESE · '+ys[0]; trend = tpBars(['G','F','M','A','M','G','L','A','S','O','N','D'].map((l,i)=>({ l, v:plays.filter(p=>parseInt(p.date.slice(5,7),10)===i+1).reduce((s,p)=>s+p.min,0) })), true); }
+  }
+  const pct = v => slotTot ? ' · '+Math.round(v/slotTot*100)+'%' : '';
+  const hoursBars = '<div class="vbars hours24">'+hourMin.map((v,h)=>'<div class="col" title="'+pad2(h)+':00 · '+fmtDur(v)+'"><i style="height:'+(v/Math.max(1,...hourMin)*100)+'%"></i><span>'+(h%3===0?h:'')+'</span></div>').join('')+'</div>';
+  out.innerHTML =
+      '<div class="summary-cards">'
+    + kpi(fmtDur(total),'Tempo totale',' g') + kpi(plays.length,'Sessioni') + kpi(fmtDur(total/plays.length),'Durata media')
+    + kpi(fmtDur(longest.min),'Sessione più lunga') + kpi(days.size,'Giorni di gioco') + kpi(new Set(plays.map(p=>p.game+'|'+p.platform)).size,'Giochi diversi')
+    + kpi(favSlot,'Fascia preferita',' y') + kpi(favDay,'Giorno preferito',' y') + '</div>'
+    + '<div class="stats-grid">'
+    + '<div class="stat-panel"><h3>📈 '+trendTitle+' <span style="color:var(--dim);font-weight:400">'+(tpMode==='month'?'':'(ore)')+'</span></h3>'+trend+'</div>'
+    + '<div class="stat-panel"><h3>🕒 PERIODO DELLA GIORNATA</h3>'+(slotTot ? slots.map(([l,v])=>'<div class="hbar"><span class="nm">'+l+'</span><span class="track"><i style="width:'+(v/Math.max(1,...slots.map(x=>x[1]))*100)+'%"></i></span><span class="val">'+fmtDur(v)+pct(v)+'</span></div>').join('') + '<div class="empty-mini" style="margin-top:8px">Ora per ora</div>'+hoursBars : '<div class="empty-mini">Servono sessioni con gli orari (dalle … alle …).</div>')
+      + (noTime ? '<div class="empty-mini">'+noTime+' '+(noTime===1?'sessione senza orario esclusa':'sessioni senza orario escluse')+'.</div>' : '')+'</div>'
+    + '<div class="stat-panel"><h3>🎮 MINUTI PER GIOCO</h3>'+tpHBars(A.byGame.slice(0,10))+'</div>'
+    + '<div class="stat-panel"><h3>🖥️ PER PIATTAFORMA</h3>'+tpHBars(A.byPlat)+'</div>'
+    + '<div class="stat-panel"><h3>📅 GIORNI DELLA SETTIMANA</h3>'+tpHBars(wdN.map((n,i)=>[n,wd[i]]))+'</div>'
+    + '<div class="stat-panel"><h3>🔥 ATTIVITÀ</h3>'+heatmapBlock()+'</div>'
+    + '</div>';
+  // elenco sessioni
+  document.getElementById('count-time').textContent = plays.length;
+  const log = plays.slice().sort((a,b)=>b.date.localeCompare(a.date) || (b.start||'').localeCompare(a.start||'') || b.id-a.id).slice(0,60);
+  document.getElementById('tp-log').innerHTML = '<div class="section-header" style="margin-top:20px"><span class="section-title sub">🗒️ Sessioni'+(plays.length>60?' (ultime 60)':'')+'</span></div>'
+    + log.map(p => '<div class="manage-card"><div class="manage-name">'+esc(p.game)+(p.platform?' <small style="opacity:.6">'+esc(p.platform)+'</small>':'')+'</div>'
+      + '<div class="tags-row"><span class="chip">📅 '+formatDate(p.date)+'</span>'+(p.start?'<span class="chip">🕒 '+p.start+(p.end?' → '+p.end:'')+'</span>':'')+'<span class="chip" style="color:var(--green);border-color:var(--green);background:transparent">⏱ '+fmtDur(p.min)+'</span><span class="chip">'+(p.src==='timer'?'⏱ cronometro':p.src==='old'?'📦 da v4.0':'✍️ a mano')+'</span></div>'
+      + '<button type="button" class="pixel-btn btn-edit" onclick="tpEdit('+p.id+')">✏️</button><button type="button" class="pixel-btn btn-delete" onclick="tpDelete('+p.id+')">✕</button></div>').join('');
+}
+function heatmapBlock() {
+  const am = activityMap(), st = streaks(am);
+  return '<div class="streak-row"><span>🔥 Streak <b>'+st.cur+'</b> gg</span><span>🏅 Record <b>'+st.best+'</b> gg</span><span>📅 Giorni attivi <b>'+st.days+'</b></span></div>'
+    + heatmapHtml(am)
+    + '<div class="hm-legend">meno <i class="hm l0"></i><i class="hm l1"></i><i class="hm l2"></i><i class="hm l3"></i><i class="hm l4"></i> più · si riempie con le sessioni di Time to Play e con le date di fine dei giochi.</div>';
+}
+function playMinFor(g) {
+  return data.plays.filter(p => p.game.toLowerCase()===g.name.toLowerCase() && (!p.platform || !g.platform || p.platform===g.platform)).reduce((s,p)=>s+p.min,0);
+}
+function gameHours(g) { return g.hours>0 ? g.hours : playMinFor(g)/60; }
 
 /* ---- Statistiche extra ---- */
 function ownedFor(g) {
@@ -1182,9 +1414,9 @@ function ownedFor(g) {
 }
 function activityMap() {
   const m = new Map();
+  data.plays.forEach(p => m.set(p.date, (m.get(p.date)||0) + p.min/60));
   data.manage.forEach(g => {
-    (g.sessions||[]).forEach(s => m.set(s.d, (m.get(s.d)||0) + s.h));
-    if ((g.status==='finished'||g.status==='dropped') && g.endDate && !(g.sessions||[]).some(s=>s.d===g.endDate)) m.set(g.endDate, (m.get(g.endDate)||0) + 0.5);
+    if ((g.status==='finished'||g.status==='dropped') && g.endDate && !data.plays.some(p=>p.date===g.endDate)) m.set(g.endDate, (m.get(g.endDate)||0) + 0.5);
   });
   return m;
 }
@@ -1197,6 +1429,7 @@ function streaks(m) {
   keys.forEach(k => { const t = parseISO(k); if (!t) return; if (prev && Math.round((t-prev)/86400000)===1) run++; else run = 1; best = Math.max(best, run); prev = t; });
   return { cur, best, days:keys.length };
 }
+function scrollHeat() { document.querySelectorAll('.hm-wrap').forEach(h => { h.scrollLeft = h.scrollWidth; }); }
 function heatmapHtml(m) {
   const day = d => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
   const end = new Date(); end.setHours(0,0,0,0);
@@ -1207,11 +1440,11 @@ function heatmapHtml(m) {
     const l = h<=0 ? 0 : h<=1 ? 1 : h<=2.5 ? 2 : h<=5 ? 3 : 4;
     cells += '<i class="hm l'+l+'" title="'+formatDate(k)+(h?' · '+String(r2(h)).replace('.',',')+' h':'')+'"></i>';
   }
-  return '<div class="hm-wrap" id="hm-wrap"><div class="hm-grid">'+cells+'</div></div>';
+  return '<div class="hm-wrap"><div class="hm-grid">'+cells+'</div></div>';
 }
 function badgeStats() {
   const fin = data.manage.filter(g=>g.status==='finished');
-  const hours = data.manage.reduce((s,g)=>s+g.hours,0);
+  const hours = Math.max(data.manage.reduce((s,g)=>s+g.hours,0), data.plays.reduce((s,p)=>s+p.min,0)/60);
   const st = streaks(activityMap());
   return {
     fin:fin.length, hours, owned:data.owned.length, wish:data.video.length, best:st.best,
@@ -1220,7 +1453,7 @@ function badgeStats() {
     binge: data.binge.some(b=>b.games.length && b.games.every(g=>g.done)),
     plats: new Set(data.manage.map(g=>g.platform).filter(Boolean)).size,
     coll: data.owned.some(o=>o.edition==='Collector'), phys: data.owned.filter(o=>o.format==='Fisico').length,
-    sess: data.manage.reduce((s,g)=>s+(g.sessions||[]).length,0), drop: data.manage.some(g=>g.status==='dropped'),
+    sess: data.plays.length, drop: data.manage.some(g=>g.status==='dropped'),
   };
 }
 const BADGES = [
@@ -1253,8 +1486,8 @@ function renderStatsExtra() {
   const el = document.getElementById('stats-extra'); if (!el) return;
   const bar = (name, pct, val, title) => '<div class="hbar"><span class="nm" title="'+esc(title||name)+'">'+esc(name)+'</span><span class="track"><i style="width:'+pct+'%"></i></span><span class="val">'+val+'</span></div>';
   // costo per ora
-  const rows = data.manage.map(g => { const o = ownedFor(g); return o && o.price>0 && g.hours>0 ? { g, o, eh:o.price/g.hours } : null; }).filter(Boolean).sort((a,b)=>a.eh-b.eh);
-  const sp = rows.reduce((s,r)=>s+r.o.price,0), hh = rows.reduce((s,r)=>s+r.g.hours,0);
+  const rows = data.manage.map(g => { const o = ownedFor(g), h = gameHours(g); return o && o.price>0 && h>0 ? { g, o, h, eh:o.price/h } : null; }).filter(Boolean).sort((a,b)=>a.eh-b.eh);
+  const sp = rows.reduce((s,r)=>s+r.o.price,0), hh = rows.reduce((s,r)=>s+r.h,0);
   const maxEh = rows.length ? Math.max(...rows.map(r=>r.eh)) : 1;
   const costHtml = rows.length
     ? '<div class="empty-mini" style="margin-bottom:8px">Media: <b>'+fmtEur(sp/hh)+'/h</b> su '+rows.length+(rows.length===1?' gioco':' giochi')+' ('+fmtEur(sp)+' · '+fmtH(hh)+')</div>'
@@ -1291,14 +1524,15 @@ function renderStatsExtra() {
   const am = activityMap(), st = streaks(am), totH = [...am.values()].reduce((a,b)=>a+b,0);
   const heat = '<div class="streak-row"><span>🔥 Streak attuale <b>'+st.cur+'</b> gg</span><span>🏅 Record <b>'+st.best+'</b> gg</span><span>📅 Giorni attivi <b>'+st.days+'</b></span><span>⏱ Ore registrate <b>'+fmtH(totH).replace(' h','')+'</b></span></div>'
     + heatmapHtml(am)
-    + '<div class="hm-legend">meno <i class="hm l0"></i><i class="hm l1"></i><i class="hm l2"></i><i class="hm l3"></i><i class="hm l4"></i> più · Si riempie col cronometro, con "➕ Sessione" e con le date di fine.</div>';
+    + '<div class="hm-legend">meno <i class="hm l0"></i><i class="hm l1"></i><i class="hm l2"></i><i class="hm l3"></i><i class="hm l4"></i> più · Si riempie con le sessioni di Time to Play e con le date di fine dei giochi.</div>';
   // badge
   const bs = badgeStats(), unlocked = BADGES.filter(b=>b.ok(bs)).length;
   const badgeHtml = '<div class="empty-mini" style="margin-bottom:10px">Sbloccati <b>'+unlocked+' / '+BADGES.length+'</b></div><div class="badge-grid">'
     + BADGES.map(b => '<div class="bdg'+(b.ok(bs)?' on':'')+'" title="'+esc(b.d)+'"><span class="ic">'+b.ic+'</span><b>'+esc(b.n)+'</b><small>'+esc(b.d)+'</small></div>').join('') + '</div>';
   // wrapped
   const ys = new Set([String(new Date().getFullYear())]);
-  data.manage.forEach(g => { if (g.endDate) ys.add(g.endDate.slice(0,4)); (g.sessions||[]).forEach(s=>ys.add(s.d.slice(0,4))); });
+  data.manage.forEach(g => { if (g.endDate) ys.add(g.endDate.slice(0,4));  });
+  data.plays.forEach(p => ys.add(p.date.slice(0,4)));
   data.owned.forEach(o => { if (o.date) ys.add(o.date.slice(0,4)); });
   const yl = [...ys].sort().reverse();
   const wrapHtml = '<div class="empty-mini" style="margin-bottom:10px">Il riassunto del tuo anno in stile Spotify, da salvare come immagine.</div>'
@@ -1312,7 +1546,7 @@ function renderStatsExtra() {
     + '<div class="stat-panel"><h3>📦 FISICO / DIGITALE · EDIZIONI</h3>'+fmtHtml+'</div>'
     + '<div class="stat-panel"><h3>🎁 WRAPPED</h3>'+wrapHtml+'</div>'
     + '<div class="stat-panel wide"><h3>🏅 BADGE</h3>'+badgeHtml+'</div>';
-  const hw = document.getElementById('hm-wrap'); if (hw) hw.scrollLeft = hw.scrollWidth;
+  scrollHeat();
 }
 
 /* ---- Wrapped ---- */
@@ -1320,7 +1554,7 @@ function wrappedData(year) {
   const inY = d => (d||'').slice(0,4)===year;
   const ended = data.manage.filter(g => (g.status==='finished'||g.status==='dropped') && inY(g.endDate));
   const fin = ended.filter(g=>g.status==='finished');
-  let sessH = 0; data.manage.forEach(g => (g.sessions||[]).forEach(s => { if (inY(s.d)) sessH += s.h; }));
+  const sessH = data.plays.filter(p=>inY(p.date)).reduce((s,p)=>s+p.min,0)/60;
   const hoursFin = fin.reduce((s,g)=>s+g.hours,0);
   const top = fin.slice().sort((a,b)=>b.rating-a.rating||b.hours-a.hours)[0] || null;
   const count = (arr, f) => { const m = {}; arr.forEach(g => f(g).forEach(k => { m[k]=(m[k]||0)+1; })); return Object.entries(m).sort((a,b)=>b[1]-a[1])[0]; };
@@ -1448,7 +1682,7 @@ setTimeout(() => offerBoardBackup(legacyBoard), 400);
 
 function renderAll() {
   renderGames('video');
-  renderManage(); renderReport(); renderBinge(); renderStats(); renderOwned(); renderNotes(); updateStats(); updateDatalist(); renderTagSuggest(); renderExtras();
+  renderManage(); renderReport(); renderBinge(); renderStats(); renderOwned(); renderNotes(); updateStats(); updateDatalist(); renderTagSuggest(); renderExtras(); renderTime();
 }
 
 function switchTab(tab, btn) {
@@ -1456,7 +1690,7 @@ function switchTab(tab, btn) {
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
   document.getElementById('sec-'+tab).classList.add('active');
   btn.classList.add('active');
-  const hw = document.getElementById('hm-wrap'); if (tab==='stats' && hw) hw.scrollLeft = hw.scrollWidth;
+  scrollHeat();
 }
 
 function toggleBtn(btn) {
@@ -1614,7 +1848,7 @@ function playOwned(id) {
   const o = data.owned.find(o=>o.id===id);
   if (!o) return;
   if (inManage(o)) { showToast('ℹ️ '+o.name+' è già in Gestione Videogiochi'); return; }
-  data.manage.push({ id:Date.now(), name:o.name, platform:PLAT_TO_MANAGE[o.platform]||'', status:'todo', playing:false, when:'', hours:0, rating:0, endDate:'', withOthers:false, partners:'', statusAt:todayISO(), sessions:[], timerStart:0 });
+  data.manage.push({ id:Date.now(), name:o.name, platform:PLAT_TO_MANAGE[o.platform]||'', status:'todo', playing:false, when:'', hours:0, rating:0, endDate:'', withOthers:false, partners:'', statusAt:todayISO() });
   refreshManage();
   showToast('🎮 '+o.name+' aggiunto a Gestione Videogiochi (devo iniziarlo)');
 }
@@ -1826,7 +2060,7 @@ function addManage() {
   if (!name) { showToast('⚠ Inserisci il nome!', true); return; }
   const stSel = document.getElementById('manage-status').value;
   const ng = {
-    id: Date.now(), name, statusAt: todayISO(), sessions: [], timerStart: 0,
+    id: Date.now(), name, statusAt: todayISO(),
     platform: document.getElementById('manage-platform').value,
     status: 'todo', playing: false,
     when: parseTags(document.getElementById('manage-when').value).join(', '),
@@ -1853,7 +2087,6 @@ function deleteManage(id) {
 function refreshManage() { save(); renderManage(); renderReport(); renderStats(); updateStats(); renderTagSuggest(); }
 
 function applyStatus(g, status) {
-  if ((status==='finished'||status==='dropped') && g.timerStart>0) { logHours(g, Math.max(0.01,(Date.now()-g.timerStart)/3600000)); g.timerStart = 0; }
   if (g.status!==status) g.statusAt = todayISO();
   g.status = status;
   g.playing = status === 'playing';
@@ -1953,7 +2186,7 @@ function renderManage() {
     return '<div class="manage-card is-'+g.status+'">'
       + '<div class="manage-name">'+esc(g.name)+'</div>'
       + '<div class="tags-row">'+plat+who+hrs+tags+'</div>'
-      + badge + quick + timerButtons(g)
+      + badge + quick
       + '<button type="button" class="pixel-btn btn-edit" onclick="toggleManageEditForm('+g.id+')">✏️ Edit</button>'
       + '<button type="button" class="pixel-btn btn-delete" onclick="deleteManage('+g.id+')">✕</button>'
       + editForm + '</div>';
