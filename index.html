@@ -631,7 +631,7 @@
         </div>
         <div class="form-group">
           <label>In quale piattaforma ci sto giocando</label>
-          <select id="manage-platform"></select>
+          <select id="manage-platform" onchange="renderPicker()"></select>
         </div>
       </div>
       <div class="pick-wrap">
@@ -789,10 +789,11 @@
 <script>
 /* ============ VERSIONE ============ */
 // Incrementa BUILD ad ogni rilascio: il pulsante "Aggiornamenti" confronta questo numero con quello online.
-const BUILD = 13;
-const VERSION = '3.4';
+const BUILD = 14;
+const VERSION = '3.4.1';
 
 /* ============ DATI ============ */
+const PLAT_TO_MANAGE = { 'PC':'PC', 'PS5':'PlayStation 5', 'Switch 2':'Nintendo Switch 2' };
 const PLATFORMS_VIDEO = ['PC','PS5','PS4','Xbox','Switch 2','Mobile','Altro'];
 const PLATFORMS_MANAGE = ['Nintendo Switch 2','PlayStation 5','PC','Emulatore','iPad'];
 const STATUS = {
@@ -1074,11 +1075,15 @@ function saveOwnedEdit(id) {
   save(); renderOwned(); updateDatalist(); showToast('✔ Modifiche salvate!');
 }
 
-const PLAT_TO_MANAGE = { 'PC':'PC', 'PS5':'PlayStation 5', 'Switch 2':'Nintendo Switch 2' };
+/* Stesso gioco = stesso nome E stessa piattaforma (Apico PC ≠ Apico Switch 2); se una delle due è vuota basta il nome */
+function inManage(o) {
+  const mp = PLAT_TO_MANAGE[o.platform] || '';
+  return data.manage.some(g => g.name.toLowerCase()===o.name.toLowerCase() && (!g.platform || !mp || g.platform===mp));
+}
 function playOwned(id) {
   const o = data.owned.find(o=>o.id===id);
   if (!o) return;
-  if (data.manage.some(g=>g.name.toLowerCase()===o.name.toLowerCase())) { showToast('ℹ️ '+o.name+' è già in Gestione Videogiochi'); return; }
+  if (inManage(o)) { showToast('ℹ️ '+o.name+' è già in Gestione Videogiochi'); return; }
   data.manage.push({ id:Date.now(), name:o.name, platform:PLAT_TO_MANAGE[o.platform]||'', status:'todo', playing:false, when:'', hours:0, rating:0, endDate:'', withOthers:false, partners:'' });
   refreshManage();
   showToast('🎮 '+o.name+' aggiunto a Gestione Videogiochi (stand by)');
@@ -1349,7 +1354,7 @@ function renderPicker() {
   const el = document.getElementById('manage-picker');
   if (!el) return;
   const q = document.getElementById('manage-name').value.trim().toLowerCase();
-  const inList = new Set(data.manage.map(g => g.name.toLowerCase()));
+  const curPlat = document.getElementById('manage-platform').value;
   const games = data.owned.filter(o => o.cat==='video').sort((a,b) => a.name.localeCompare(b.name, 'it', { sensitivity:'base' }));
   document.getElementById('pick-count').textContent = games.length ? '('+games.length+')' : '';
   if (!games.length) {
@@ -1360,7 +1365,7 @@ function renderPicker() {
   const exact = games.some(o => o.name.toLowerCase()===q);
   const shown = (q && !exact) ? games.filter(o => o.name.toLowerCase().includes(q)) : games;
   el.innerHTML = shown.length
-    ? shown.map(o => '<button type="button" class="pick-chip'+(o.name.toLowerCase()===q?' sel':'')+(inList.has(o.name.toLowerCase())?' in':'')+'" onclick="pickGame('+o.id+')">'
+    ? shown.map(o => '<button type="button" class="pick-chip'+(o.name.toLowerCase()===q && (!PLAT_TO_MANAGE[o.platform] || PLAT_TO_MANAGE[o.platform]===curPlat)?' sel':'')+(inManage(o)?' in':'')+'" onclick="pickGame('+o.id+')">'
         + esc(o.name) + (o.platform ? '<small>'+esc(o.platform)+'</small>' : '') + '</button>').join('')
     : '<div class="empty-mini" style="color:var(--dim);font-size:.9em;">Nessun tuo gioco corrisponde: se lo aggiungi, "'+esc(document.getElementById('manage-name').value.trim())+'" entra come nuovo nome.</div>';
 }
