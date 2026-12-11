@@ -1,7 +1,7 @@
 {
   "name": "Niky's Game Tracker",
   "short_name": "GameTracker",
-  "description": "Traccia i giochi da tavolo, videogiochi e altro che aspetti o vuoi prendere",
+  "description": "Traccia i videogiochi che aspetti, che hai, che stai giocando e le tue maratone di gioco",
   "start_url": "./index.html",
   "display": "standalone",
   "orientation": "any",

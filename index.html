@@ -210,7 +210,6 @@
   .game-card, .manage-card { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
   .game-card:hover, .manage-card:hover, .binge-card:hover { border-color:var(--border2); }
   .game-card::before, .manage-card::before { content:''; position:absolute; left:0; top:0; bottom:0; width:4px; }
-  .game-card.cat-board::before { background:var(--orange); }
   .game-card.cat-video::before { background:var(--accent); }
   .game-card.cat-other::before { background:var(--purple); }
   .manage-card::before { background:var(--accent); }
@@ -417,9 +416,8 @@
 
 <header>
   <span class="header-sprite">👾</span>
-  <h1>NIKY'S GAME TRACKER<small>dadi, pad e mattoncini</small></h1>
+  <h1>NIKY'S GAME TRACKER<small>wishlist · collezione · binge</small></h1>
   <div class="header-stats">
-    <div class="stat-chip">🎲 Tavolo: <span id="sc-board">0</span></div>
     <div class="stat-chip">🕹️ Video: <span id="sc-video">0</span></div>
     <div class="stat-chip">📦 Altro: <span id="sc-other">0</span></div>
     <div class="stat-chip">▶ Giocati ora: <span id="sc-manage">0</span></div>
@@ -445,8 +443,7 @@
 </header>
 
 <nav>
-  <button type="button" class="tab-btn active" onclick="switchTab('board',this)"><span class="tab-icon">🎲</span>Tavolo</button>
-  <button type="button" class="tab-btn" onclick="switchTab('video',this)"><span class="tab-icon">🕹️</span>Videogiochi</button>
+  <button type="button" class="tab-btn active" onclick="switchTab('video',this)"><span class="tab-icon">🕹️</span>Videogiochi</button>
   <button type="button" class="tab-btn" onclick="switchTab('other',this)"><span class="tab-icon">📦</span>Altro</button>
   <button type="button" class="tab-btn" onclick="switchTab('owned',this)"><span class="tab-icon">🧳</span>I miei giochi</button>
   <button type="button" class="tab-btn" onclick="switchTab('manage',this)"><span class="tab-icon">⚙️</span>Gestione Videogiochi</button>
@@ -457,55 +454,8 @@
 
 <main>
 
-  <!-- BOARD -->
-  <section class="section active" id="sec-board">
-    <div class="section-header">
-      <span class="section-title">🎲 Giochi da tavolo</span>
-      <span class="section-count" id="count-board">0</span>
-    </div>
-    <div class="add-form">
-      <div class="add-form-title">▶ Aggiungi gioco</div>
-      <div class="form-row">
-        <div class="form-group" style="flex:2;min-width:200px;">
-          <label>Nome gioco</label>
-          <input type="text" id="board-name" placeholder="es. Gloomhaven..." onkeydown="if(event.key==='Enter')addGame('board')">
-        </div>
-        <div class="form-group">
-          <label>📅 Data esatta (per countdown)</label>
-          <input type="date" id="board-date">
-        </div>
-        <div class="form-group">
-          <label>📝 Uscita generica (se non c'è data)</label>
-          <input type="text" id="board-datetext" placeholder="es. 2026, Estate 2027, TBA...">
-        </div>
-        <div class="form-group">
-          <label>Prezzo (€)</label>
-          <input type="number" id="board-price" placeholder="0.00" min="0" step="0.01">
-        </div>
-      </div>
-      <div class="form-row" style="align-items:center;gap:16px;">
-        <div class="form-group" style="min-width:175px;flex:0;"><label>Stato</label><select id="board-status"><option value="announced">📢 Annunciato</option><option value="released">🚀 Uscito</option><option value="owned">✅ Ottenuto</option></select></div>
-        <div class="toggle-field"><label>Wishlist ⭐:</label><button type="button" class="toggle-btn no" id="board-wish" onclick="toggleBtn(this)">NO</button></div>
-        <div class="form-group" style="min-width:130px;flex:0;">
-          <label>Priorità</label>
-          <select id="board-priority"><option value="alta">🔴 Alta</option><option value="media" selected>🟡 Media</option><option value="bassa">🟢 Bassa</option></select>
-        </div>
-        <button type="button" class="pixel-btn btn-add" onclick="addGame('board')">+ Aggiungi</button>
-      </div>
-    </div>
-    <div class="filter-bar">
-      <label>Filtro:</label>
-      <button type="button" class="filter-btn active" onclick="setFilter('board','all',this)">Tutti</button>
-      <button type="button" class="filter-btn" onclick="setFilter('board','announced',this)">📢 Annunciati</button>
-      <button type="button" class="filter-btn" onclick="setFilter('board','released',this)">🚀 Usciti</button>
-      <button type="button" class="filter-btn" onclick="setFilter('board','owned',this)">✅ Ottenuti</button>
-      <button type="button" class="filter-btn" onclick="setFilter('board','wish',this)">⭐ Wish</button>
-    </div>
-    <div class="game-list" id="list-board"></div>
-  </section>
-
   <!-- VIDEO -->
-  <section class="section" id="sec-video">
+  <section class="section active" id="sec-video">
     <div class="section-header">
       <span class="section-title">🕹️ Videogiochi</span>
       <span class="section-count" id="count-video">0</span>
@@ -617,7 +567,7 @@
       <div class="form-row">
         <div class="form-group" style="min-width:140px;flex:0;">
           <label>Categoria</label>
-          <select id="ow-cat" onchange="ownFormCat()"><option value="video">🕹️ Videogioco</option><option value="board">🎲 Da tavolo</option><option value="other">📦 Altro</option></select>
+          <select id="ow-cat" onchange="ownFormCat()"><option value="video">🕹️ Videogioco</option><option value="other">📦 Altro</option></select>
         </div>
         <div class="form-group" style="flex:2;min-width:200px;">
           <label>Nome</label>
@@ -638,7 +588,6 @@
       <label>Filtro:</label>
       <button type="button" class="filter-btn active" data-of="all" onclick="setOwnedFilter('all')">Tutti</button>
       <button type="button" class="filter-btn" data-of="video" onclick="setOwnedFilter('video')">🕹️ Videogiochi</button>
-      <button type="button" class="filter-btn" data-of="board" onclick="setOwnedFilter('board')">🎲 Tavolo</button>
       <button type="button" class="filter-btn" data-of="other" onclick="setOwnedFilter('other')">📦 Altro</button>
       <input type="text" id="owned-search" placeholder="🔍 Cerca…" oninput="ownedQuery=this.value;renderOwned()" style="width:180px;margin-left:auto;">
     </div>
@@ -814,8 +763,8 @@
 <script>
 /* ============ VERSIONE ============ */
 // Incrementa BUILD ad ogni rilascio: il pulsante "Aggiornamenti" confronta questo numero con quello online.
-const BUILD = 7;
-const VERSION = '2.4.2';
+const BUILD = 8;
+const VERSION = '3.0';
 
 /* ============ DATI ============ */
 const PLATFORMS_VIDEO = ['PC','PS5','PS4','Xbox','Switch 2','Mobile','Altro'];
@@ -833,14 +782,15 @@ const GSTATUS = {
   released:  { label:'Uscito',     icon:'🚀' },
   owned:     { label:'Ottenuto',   icon:'✅' },
 };
-const OWN_CAT = { video:'🕹️', board:'🎲', other:'📦' };
-const KEYS = ['board','video','other','manage','binge','notes','owned'];
+const OWN_CAT = { video:'🕹️', other:'📦' };
+const KEYS = ['video','other','manage','binge','notes','owned'];
 
-let data = { board:[], video:[], other:[], manage:[], binge:[], notes:[], owned:[] };
-let filters = { board:'all', video:'all', other:'all' };
+let data = { video:[], other:[], manage:[], binge:[], notes:[], owned:[] };
+let filters = { video:'all', other:'all' };
 let report = { status:'all', platform:'all', tag:'', who:'all' };
 let statsYear = 'all';
 let ownedFilter = 'all', ownedQuery = '';
+let legacyBoard = { wishlist:[], owned:[] };
 
 function save() {
   localStorage.setItem('nikyGameTracker', JSON.stringify(data));
@@ -848,7 +798,32 @@ function save() {
   if (typeof updateDirty === 'function') updateDirty();
 }
 
+/* I giochi da tavolo non fanno più parte di questa app: li tolgo e li restituisco (per un eventuale backup). */
+function stripBoard() {
+  const wishlist = Array.isArray(data.board) ? data.board : [];
+  const owned = Array.isArray(data.owned) ? data.owned.filter(o => o.cat==='board') : [];
+  delete data.board;
+  if (Array.isArray(data.owned)) data.owned = data.owned.filter(o => o.cat!=='board');
+  return { wishlist, owned };
+}
+
+function offerBoardBackup(legacy) {
+  const n = legacy.wishlist.length + legacy.owned.length;
+  if (!n) return;
+  const msg = 'Questa app ora è solo per i videogiochi.\n\nHo trovato '+legacy.wishlist.length+' giochi da tavolo in wishlist e '+legacy.owned.length+' nella collezione salvati qui: li rimuovo.\n\nOK = scarico prima un file di backup dei giochi da tavolo (consigliato)\nAnnulla = rimuovo senza backup';
+  if (confirm(msg)) {
+    const blob = new Blob([JSON.stringify({ app:'niky-game-tracker', tipo:'giochi-da-tavolo-rimossi', wishlist:legacy.wishlist, posseduti:legacy.owned }, null, 2)], { type:'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'giochi-da-tavolo-backup-'+todayISO()+'.json';
+    a.click();
+  }
+  save(); renderAll();
+  showToast('🎲 Giochi da tavolo rimossi da questa app');
+}
+
 function migrate() {
+  stripBoard();
   KEYS.forEach(k => { if (!Array.isArray(data[k])) data[k] = []; });
   // Ogni riferimento a "Switch" diventa "Switch 2"
   data.video.forEach(g => { if (g.platform && /^(nintendo\s+)?switch$/i.test(g.platform.trim())) g.platform = 'Switch 2'; });
@@ -865,7 +840,7 @@ function migrate() {
     g.partners = g.partners || '';
   });
   data.binge.forEach(b => { if (!Array.isArray(b.games)) b.games = []; });
-  ['board','video','other'].forEach(c => data[c].forEach(g => {
+  ['video','other'].forEach(c => data[c].forEach(g => {
     if (!GSTATUS[g.status]) g.status = g.out ? 'released' : 'announced';
     g.out = g.status !== 'announced';
   }));
@@ -878,6 +853,8 @@ function migrate() {
 function load() {
   const raw = localStorage.getItem('nikyGameTracker');
   if (raw) { try { data = JSON.parse(raw) || data; } catch(e){} }
+  if (!Array.isArray(data.owned)) data.owned = [];
+  legacyBoard = stripBoard();
   migrate();
 }
 
@@ -909,9 +886,10 @@ updateDirty();
 document.getElementById('build-label').textContent = BUILD;
 initTheme();
 renderAll();
+setTimeout(() => offerBoardBackup(legacyBoard), 400);
 
 function renderAll() {
-  renderGames('board'); renderGames('video'); renderGames('other');
+  renderGames('video'); renderGames('other');
   renderManage(); renderReport(); renderBinge(); renderStats(); renderOwned(); renderNotes(); updateStats(); updateDatalist(); renderTagSuggest();
 }
 
@@ -931,7 +909,7 @@ function toggleBtn(btn) {
 function getBtnVal(id) { const b = document.getElementById(id); return !!b && b.textContent.trim() === 'SÌ'; }
 function resetBtn(id) { const b = document.getElementById(id); if (b) { b.textContent='NO'; b.classList.remove('yes'); b.classList.add('no'); } }
 
-/* ============ LISTE GENERICHE (tavolo / video / altro) ============ */
+/* ============ LISTE GENERICHE (video / altro) ============ */
 function addGame(cat) {
   const nameEl = document.getElementById(cat+'-name');
   const name = nameEl.value.trim();
@@ -1066,7 +1044,6 @@ function renderOwned() {
   document.getElementById('owned-summary').innerHTML =
       '<div class="sum-card"><div class="num">'+data.owned.length+'</div><div class="lbl">Giochi che ho</div></div>'
     + '<div class="sum-card"><div class="num">'+sum('video')+'</div><div class="lbl">🕹️ Videogiochi</div></div>'
-    + '<div class="sum-card"><div class="num" style="color:var(--orange)">'+sum('board')+'</div><div class="lbl">🎲 Da tavolo</div></div>'
     + '<div class="sum-card"><div class="num" style="color:var(--purple)">'+sum('other')+'</div><div class="lbl">📦 Altro</div></div>'
     + '<div class="sum-card y"><div class="num">'+(spent?spent.toFixed(2).replace('.',',')+' €':'—')+'</div><div class="lbl">Spesa totale (dove indicata)</div></div>';
 
@@ -1146,7 +1123,7 @@ function renderGames(cat) {
   items.sort((a,b)=>((a.status==='owned'?1:0)-(b.status==='owned'?1:0))||((po[a.priority]??1)-(po[b.priority]??1))||a.name.localeCompare(b.name));
   document.getElementById('count-'+cat).textContent = data[cat].length;
   if (!items.length) {
-    const ico = cat==='board'?'🎲':cat==='video'?'🕹️':'📦';
+    const ico = cat==='video'?'🕹️':'📦';
     list.innerHTML = '<div class="empty-state"><span class="pix">'+ico+'</span><p>Nessun gioco qui... per ora!</p></div>';
     return;
   }
@@ -1458,7 +1435,7 @@ function renderReport() {
 function updateDatalist() {
   const dl = document.getElementById('manage-datalist');
   if (!dl) return;
-  const all = [...new Set([...data.video,...data.board,...data.other,...data.owned].map(g=>g.name))].sort();
+  const all = [...new Set([...data.video,...data.other,...data.owned].map(g=>g.name))].sort();
   dl.innerHTML = all.map(n=>'<option value="'+esc(n)+'">').join('');
 }
 
@@ -1704,7 +1681,6 @@ function renderNotes() {
 
 /* ============ UTILITY ============ */
 function updateStats() {
-  document.getElementById('sc-board').textContent  = data.board.length;
   document.getElementById('sc-video').textContent  = data.video.length;
   document.getElementById('sc-other').textContent  = data.other.length;
   document.getElementById('sc-manage').textContent = data.manage.filter(g=>g.status==='playing').length;
@@ -1749,10 +1725,10 @@ function importData(e) {
     try {
       const parsed = JSON.parse(ev.target.result);
       // i backup vecchi non hanno "binge": è opzionale
-      if (!['board','video','other','manage','notes'].every(k=>Array.isArray(parsed[k]))) {
+      if (!['video','other','manage','notes'].every(k=>Array.isArray(parsed[k]))) {
         showToast('⚠ File non valido!', true); return;
       }
-      if (!confirm('Importare il backup?\nSovrascrive i dati attuali.\n🎲 '+parsed.board.length+'  🕹️ '+parsed.video.length+'  📦 '+parsed.other.length)) return;
+      if (!confirm('Importare il backup?\nSovrascrive i dati attuali.\n🕹️ '+parsed.video.length+'  📦 '+parsed.other.length+'  🎮 '+parsed.manage.length)) return;
       data = parsed; migrate(); save(); renderAll();
       showToast('✔ Dati importati!');
     } catch { showToast('⚠ Errore lettura file!', true); }
@@ -1854,8 +1830,8 @@ async function syncPull() {
     if (!j.content) throw new Error('File vuoto o troppo grande.');
     const parsed = JSON.parse(b64dec(j.content));
     const meta = parsed._meta || {}; delete parsed._meta;
-    if (!['board','video','other','manage','notes'].every(k=>Array.isArray(parsed[k]))) throw new Error('Il file remoto non è un backup valido del Game Tracker.');
-    const n = o => (o.board.length+o.video.length+o.other.length);
+    if (!['video','other','manage','notes'].every(k=>Array.isArray(parsed[k]))) throw new Error('Il file remoto non è un backup valido del Game Tracker.');
+    const n = o => (o.video.length+o.other.length);
     const when = meta.savedAt ? new Date(meta.savedAt).toLocaleString('it-IT') : 'data sconosciuta';
     if (!confirm('Scaricare i dati da GitHub?\nSovrascrive quelli di questo dispositivo.\n\nRemoto: '+n(parsed)+' giochi in wishlist, '+(parsed.owned||[]).length+' posseduti ('+when+')\nQui: '+n(data)+' giochi in wishlist, '+data.owned.length+' posseduti')) { syncStatus('Pull annullato.'); return; }
     data = parsed; migrate(); save(); renderAll();
