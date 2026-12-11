@@ -329,7 +329,7 @@
       "status": "playing",
       "playing": true,
       "when": "Sporadicamente",
-      "hours": 0,
+      "hours": 8,
       "rating": 0,
       "endDate": "",
       "withOthers": false,
@@ -371,7 +371,7 @@
       "status": "playing",
       "playing": true,
       "when": "Sporadicamente",
-      "hours": 0,
+      "hours": 34,
       "rating": 0,
       "endDate": "",
       "withOthers": false,
@@ -525,7 +525,7 @@
       "status": "playing",
       "playing": true,
       "when": "Ogni volta che posso",
-      "hours": 0,
+      "hours": 37,
       "rating": 0,
       "endDate": "",
       "withOthers": false,
@@ -735,7 +735,7 @@
       "status": "postgame",
       "playing": false,
       "when": "",
-      "hours": 0,
+      "hours": 26,
       "rating": 0,
       "endDate": "",
       "withOthers": false,
@@ -763,7 +763,7 @@
       "status": "dropped",
       "playing": false,
       "when": "",
-      "hours": 0,
+      "hours": 4,
       "rating": 0,
       "endDate": "2026-12-11",
       "withOthers": false,
@@ -791,7 +791,7 @@
       "status": "playing",
       "playing": true,
       "when": "Spesso",
-      "hours": 0,
+      "hours": 19,
       "rating": 0,
       "endDate": "",
       "withOthers": true,
@@ -895,6 +895,20 @@
       "withOthers": true,
       "partners": "Erika, Rodolfo",
       "statusAt": "2026-12-11"
+    },
+    {
+      "id": 1797003801099,
+      "name": "WWE 2K26",
+      "statusAt": "2026-12-11",
+      "platform": "PlayStation 5",
+      "status": "dropped",
+      "playing": false,
+      "when": "",
+      "hours": 23,
+      "rating": 0,
+      "endDate": "2026-12-11",
+      "withOthers": false,
+      "partners": ""
     }
   ],
   "notes": [
@@ -1607,13 +1621,27 @@
       "note": "Altri 25 dati da Erika",
       "format": "",
       "edition": ""
+    },
+    {
+      "id": 1797003692183,
+      "cat": "video",
+      "srcId": null,
+      "name": "WWE 2K26",
+      "platform": "PS5",
+      "price": 100,
+      "date": "2026-03-13",
+      "format": "Digitale",
+      "edition": "Deluxe",
+      "note": "",
+      "subcat": ""
     }
   ],
   "views": [],
   "plays": [],
+  "goty": {},
   "_meta": {
     "app": "niky-game-tracker",
-    "build": 20,
-    "savedAt": "2026-12-11T15:19:57.597Z"
+    "build": 24,
+    "savedAt": "2026-12-11T15:54:30.589Z"
   }
 }
