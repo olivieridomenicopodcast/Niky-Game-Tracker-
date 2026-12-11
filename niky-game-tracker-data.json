@@ -1,0 +1,409 @@
+{
+  "board": [
+    {
+      "id": 1779958430494,
+      "name": "Luthier",
+      "out": true,
+      "wish": true,
+      "date": "",
+      "datetext": "",
+      "price": 60,
+      "priority": "bassa",
+      "platform": "",
+      "subcat": "",
+      "status": "released"
+    },
+    {
+      "id": 1779958453709,
+      "name": "Ace of Spades",
+      "out": false,
+      "wish": true,
+      "date": "2026-05-29",
+      "datetext": "",
+      "price": 30,
+      "priority": "media",
+      "platform": "",
+      "subcat": "",
+      "status": "announced"
+    },
+    {
+      "id": 1780003925215,
+      "name": "Deep Regrets",
+      "out": true,
+      "wish": true,
+      "date": "",
+      "datetext": "",
+      "price": 50,
+      "priority": "media",
+      "platform": "",
+      "subcat": "",
+      "status": "released"
+    },
+    {
+      "id": 1782127333443,
+      "name": "Compile",
+      "out": true,
+      "wish": true,
+      "date": "",
+      "datetext": "",
+      "price": 20,
+      "priority": "bassa",
+      "platform": "",
+      "subcat": "",
+      "status": "released"
+    }
+  ],
+  "video": [
+    {
+      "id": 1779957621816,
+      "name": "Witchbrook",
+      "out": false,
+      "wish": true,
+      "date": "2027-01-28",
+      "datetext": "2027",
+      "price": 0,
+      "priority": "alta",
+      "platform": "Switch 2",
+      "subcat": "",
+      "status": "announced"
+    },
+    {
+      "id": 1779958553595,
+      "name": "GTA VI",
+      "out": true,
+      "wish": true,
+      "date": "2026-11-19",
+      "datetext": "",
+      "price": 0,
+      "priority": "alta",
+      "platform": "PS5",
+      "subcat": "",
+      "status": "owned"
+    },
+    {
+      "id": 1779976498601,
+      "name": "Haunted Chocolatier",
+      "out": false,
+      "wish": true,
+      "date": "",
+      "datetext": "",
+      "price": 0,
+      "priority": "alta",
+      "platform": "Switch 2",
+      "subcat": "",
+      "status": "announced"
+    },
+    {
+      "id": 1780223799948,
+      "name": "Dave the Diver Jungle",
+      "out": true,
+      "wish": true,
+      "date": "2026-06-18",
+      "datetext": "",
+      "price": 0,
+      "priority": "bassa",
+      "platform": "Switch 2",
+      "subcat": "",
+      "status": "released"
+    },
+    {
+      "id": 1780462561023,
+      "name": "Ace Combat 8",
+      "out": true,
+      "wish": true,
+      "date": "2026-10-02",
+      "datetext": "",
+      "price": 0,
+      "priority": "bassa",
+      "platform": "PS5",
+      "subcat": "",
+      "status": "released"
+    },
+    {
+      "id": 1780462582024,
+      "name": "Until Dawn 2",
+      "out": false,
+      "wish": true,
+      "date": "",
+      "datetext": "2027",
+      "price": 0,
+      "priority": "media",
+      "platform": "PS5",
+      "subcat": "",
+      "status": "announced"
+    },
+    {
+      "id": 1780892149940,
+      "name": "Fable",
+      "out": false,
+      "wish": true,
+      "date": "2027-02-23",
+      "datetext": "",
+      "price": 0,
+      "priority": "alta",
+      "platform": "PS5",
+      "subcat": "",
+      "status": "announced"
+    },
+    {
+      "id": 1780892222884,
+      "name": "Persona 6",
+      "out": false,
+      "wish": true,
+      "date": "",
+      "datetext": "",
+      "price": 0,
+      "priority": "media",
+      "platform": "Switch 2",
+      "subcat": "",
+      "status": "announced"
+    },
+    {
+      "id": 1780895661012,
+      "name": "Spyro 4",
+      "out": false,
+      "wish": true,
+      "date": "",
+      "datetext": "Primavera 2027",
+      "price": 0,
+      "priority": "bassa",
+      "platform": "Switch 2",
+      "subcat": "",
+      "status": "announced"
+    },
+    {
+      "id": 1780896103361,
+      "name": "Slay the spire 2",
+      "out": true,
+      "wish": true,
+      "date": "",
+      "datetext": "",
+      "price": 0,
+      "priority": "media",
+      "platform": "Switch 2",
+      "subcat": "",
+      "status": "released"
+    },
+    {
+      "id": 1781029152346,
+      "name": "Final Fantasy Resonance",
+      "out": true,
+      "wish": true,
+      "date": "2026-10-22",
+      "datetext": "",
+      "price": 0,
+      "priority": "media",
+      "platform": "Switch 2",
+      "subcat": "",
+      "status": "owned"
+    },
+    {
+      "id": 1781373707564,
+      "name": "Solarpunk",
+      "out": true,
+      "wish": true,
+      "date": "",
+      "datetext": "",
+      "price": 0,
+      "priority": "bassa",
+      "platform": "Switch 2",
+      "subcat": "",
+      "status": "released"
+    },
+    {
+      "id": 1787667786589,
+      "name": "Bus simulator 27",
+      "out": true,
+      "wish": true,
+      "date": "2026-09-08",
+      "datetext": "",
+      "price": 0,
+      "priority": "bassa",
+      "platform": "PS5",
+      "subcat": "",
+      "status": "released"
+    },
+    {
+      "id": 1793218147954,
+      "name": "Spirit Crossing",
+      "out": true,
+      "wish": true,
+      "date": "2026-11-16",
+      "datetext": "",
+      "price": 0,
+      "priority": "media",
+      "platform": "Switch 2",
+      "subcat": "",
+      "status": "owned"
+    },
+    {
+      "id": 1794215928467,
+      "name": "Petit Planet",
+      "out": true,
+      "wish": true,
+      "date": "",
+      "datetext": "2027",
+      "price": 0,
+      "priority": "media",
+      "platform": "Switch 2",
+      "subcat": "",
+      "status": "owned"
+    },
+    {
+      "id": 1796975483720,
+      "name": "Call of Duty MW4",
+      "status": "released",
+      "out": true,
+      "wish": true,
+      "date": "2026-10-23",
+      "datetext": "",
+      "price": 80,
+      "priority": "media",
+      "platform": "PC",
+      "subcat": ""
+    }
+  ],
+  "other": [],
+  "manage": [
+    {
+      "id": 1779958935357,
+      "name": "Kingdom Come Deliverance",
+      "playing": true,
+      "when": "In serate dedicate",
+      "platform": "",
+      "status": "playing",
+      "hours": 0,
+      "rating": 0,
+      "endDate": "",
+      "withOthers": false,
+      "partners": ""
+    },
+    {
+      "id": 1779959067317,
+      "name": "Kingdom Come Deliverance 2",
+      "playing": false,
+      "when": "Finito il primo",
+      "platform": "",
+      "status": "standby",
+      "hours": 0,
+      "rating": 0,
+      "endDate": "",
+      "withOthers": false,
+      "partners": ""
+    },
+    {
+      "id": 1779976342341,
+      "name": "Tomodachi Life",
+      "playing": true,
+      "when": "Random la sera",
+      "platform": "",
+      "status": "playing",
+      "hours": 0,
+      "rating": 0,
+      "endDate": "",
+      "withOthers": false,
+      "partners": ""
+    }
+  ],
+  "notes": [
+    {
+      "id": 1779959375765,
+      "text": "Ghiacciaio Scivolaccio"
+    },
+    {
+      "id": 1779959383898,
+      "text": "GD Quest dopo Ghiaccio "
+    },
+    {
+      "id": 1779959569492,
+      "text": "Fifo fafo play test con Erika "
+    },
+    {
+      "id": 1779966106381,
+      "text": "Fifo Fafo Digitale quando sarà completo il gdt "
+    },
+    {
+      "id": 1779976246807,
+      "text": "Arena Extinctio play test solitario "
+    },
+    {
+      "id": 1779976257789,
+      "text": "Arena Extinctio digitale "
+    },
+    {
+      "id": 1779976263567,
+      "text": "Wrestling battle royal rumble "
+    },
+    {
+      "id": 1779976273612,
+      "text": "Scalovini"
+    },
+    {
+      "id": 1779976277798,
+      "text": "Gioco musicale enorme "
+    }
+  ],
+  "binge": [],
+  "owned": [
+    {
+      "id": 1796975170131,
+      "cat": "video",
+      "srcId": 1779958553595,
+      "name": "GTA VI",
+      "platform": "PS5",
+      "subcat": "",
+      "price": 0,
+      "date": "2026-12-11",
+      "note": ""
+    },
+    {
+      "id": 1796975181748,
+      "cat": "video",
+      "srcId": 1781029152346,
+      "name": "Final Fantasy Resonance",
+      "platform": "Switch 2",
+      "subcat": "",
+      "price": 0,
+      "date": "2026-12-11",
+      "note": "Regalo Natale"
+    },
+    {
+      "id": 1796975184220,
+      "cat": "video",
+      "srcId": 1794215928467,
+      "name": "Petit Planet",
+      "platform": "Switch 2",
+      "subcat": "",
+      "price": 0,
+      "date": "2026-12-04",
+      "note": ""
+    },
+    {
+      "id": 1796975187890,
+      "cat": "video",
+      "srcId": 1793218147954,
+      "name": "Spirit Crossing",
+      "platform": "Switch 2",
+      "subcat": "",
+      "price": 22.5,
+      "date": "2026-11-16",
+      "note": ""
+    },
+    {
+      "id": 1796975567265,
+      "cat": "video",
+      "srcId": null,
+      "name": "Call Of Duty MW4",
+      "platform": "Switch 2",
+      "subcat": "",
+      "price": 80,
+      "date": "2026-10-23",
+      "note": ""
+    }
+  ],
+  "_meta": {
+    "app": "niky-game-tracker",
+    "build": 7,
+    "savedAt": "2026-12-11T09:18:12.905Z"
+  }
+}
