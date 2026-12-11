@@ -494,7 +494,7 @@
   <span class="header-sprite">👾</span>
   <h1>NIKY'S GAME TRACKER<small>wishlist · collezione · binge</small></h1>
   <div class="header-stats">
-    <div class="stat-chip">🕹️ Video: <span id="sc-video">0</span></div>
+    <div class="stat-chip">⭐ Wishlist: <span id="sc-video">0</span></div>
     <div class="stat-chip">▶ Giocati ora: <span id="sc-manage">0</span></div>
     <div class="stat-chip">🏆 Finiti: <span id="sc-finished">0</span></div>
     <div class="stat-chip">🧳 Ho: <span id="sc-owned">0</span></div>
@@ -518,7 +518,7 @@
 </header>
 
 <nav>
-  <button type="button" class="tab-btn active" onclick="switchTab('video',this)"><span class="tab-icon">🕹️</span>Videogiochi</button>
+  <button type="button" class="tab-btn active" onclick="switchTab('video',this)"><span class="tab-icon">⭐</span>Wishlist</button>
   <button type="button" class="tab-btn" onclick="switchTab('owned',this)"><span class="tab-icon">🧳</span>I miei giochi</button>
   <button type="button" class="tab-btn" onclick="switchTab('manage',this)"><span class="tab-icon">⚙️</span>Gestione Videogiochi</button>
   <button type="button" class="tab-btn" onclick="switchTab('binge',this)"><span class="tab-icon">🔥</span>Binge Gaming</button>
@@ -531,7 +531,7 @@
   <!-- VIDEO -->
   <section class="section active" id="sec-video">
     <div class="section-header">
-      <span class="section-title">🕹️ Videogiochi</span>
+      <span class="section-title">⭐ Wishlist</span>
       <span class="section-count" id="count-video">0</span>
     </div>
     <div class="add-form">
@@ -798,8 +798,8 @@
 <script>
 /* ============ VERSIONE ============ */
 // Incrementa BUILD ad ogni rilascio: il pulsante "Aggiornamenti" confronta questo numero con quello online.
-const BUILD = 16;
-const VERSION = '3.5.1';
+const BUILD = 17;
+const VERSION = '3.5.2';
 
 /* ============ DATI ============ */
 const PLAT_TO_MANAGE = { 'PC':'PC', 'PS5':'PlayStation 5', 'Switch 2':'Nintendo Switch 2' };
@@ -1098,7 +1098,7 @@ function playOwned(id) {
   if (inManage(o)) { showToast('ℹ️ '+o.name+' è già in Gestione Videogiochi'); return; }
   data.manage.push({ id:Date.now(), name:o.name, platform:PLAT_TO_MANAGE[o.platform]||'', status:'todo', playing:false, when:'', hours:0, rating:0, endDate:'', withOthers:false, partners:'' });
   refreshManage();
-  showToast('🎮 '+o.name+' aggiunto a Gestione Videogiochi (stand by)');
+  showToast('🎮 '+o.name+' aggiunto a Gestione Videogiochi (devo iniziarlo)');
 }
 
 function renderOwned() {
