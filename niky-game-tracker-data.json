@@ -317,14 +317,16 @@
       "status": "playing",
       "playing": true,
       "when": "Sporadicamente",
-      "hours": 0,
+      "hours": 85,
       "rating": 0,
       "endDate": "",
       "withOthers": false,
       "partners": "",
       "statusAt": "2026-12-11",
       "onlyYear": "",
-      "hoursYear": {}
+      "hoursYear": {
+        "x": 85
+      }
     },
     {
       "id": 1796988741344,
@@ -657,14 +659,16 @@
       "status": "standby",
       "playing": false,
       "when": "",
-      "hours": 0,
+      "hours": 1,
       "rating": 0,
       "endDate": "",
       "withOthers": false,
       "partners": "",
       "statusAt": "2026-12-11",
       "onlyYear": "",
-      "hoursYear": {}
+      "hoursYear": {
+        "2026": 1
+      }
     },
     {
       "id": 1796989357224,
@@ -805,14 +809,16 @@
       "status": "run2wait",
       "playing": false,
       "when": "",
-      "hours": 0,
+      "hours": 61,
       "rating": 0,
       "endDate": "",
       "withOthers": false,
       "partners": "",
       "statusAt": "2026-12-11",
       "onlyYear": "",
-      "hoursYear": {}
+      "hoursYear": {
+        "x": 61
+      }
     },
     {
       "id": 1796989651735,
@@ -967,14 +973,16 @@
       "status": "dropped",
       "playing": false,
       "when": "",
-      "hours": 0,
+      "hours": 13,
       "rating": 0,
       "endDate": "2026-12-11",
       "withOthers": true,
       "partners": "Erika",
       "statusAt": "2026-12-11",
       "onlyYear": "",
-      "hoursYear": {}
+      "hoursYear": {
+        "x": 13
+      }
     },
     {
       "id": 1796990157660,
@@ -1059,6 +1067,60 @@
       "partners": "",
       "onlyYear": "",
       "hoursYear": {}
+    },
+    {
+      "id": 1797005751932,
+      "name": "Gamedev Story",
+      "platform": "Nintendo Switch 2",
+      "status": "finished",
+      "playing": false,
+      "when": "",
+      "hours": 6,
+      "rating": 0,
+      "endDate": "2026-12-11",
+      "withOthers": false,
+      "partners": "",
+      "statusAt": "2026-12-11",
+      "onlyYear": "",
+      "hoursYear": {
+        "2026": 6
+      }
+    },
+    {
+      "id": 1797005950346,
+      "name": "Slay The Spire",
+      "platform": "PC",
+      "status": "standby",
+      "playing": false,
+      "when": "",
+      "hours": 7.67,
+      "rating": 0,
+      "endDate": "",
+      "withOthers": false,
+      "partners": "",
+      "statusAt": "2026-12-11",
+      "onlyYear": "",
+      "hoursYear": {
+        "2026": 7.67
+      }
+    },
+    {
+      "id": 1797006027806,
+      "name": "Rust",
+      "platform": "PC",
+      "status": "dropped",
+      "playing": false,
+      "when": "",
+      "hours": 27,
+      "rating": 0,
+      "endDate": "2026-12-11",
+      "withOthers": false,
+      "partners": "",
+      "statusAt": "2026-12-11",
+      "onlyYear": "",
+      "hoursYear": {
+        "x": 27
+      }
     }
   ],
   "notes": [
@@ -1309,7 +1371,7 @@
       "cat": "video",
       "srcId": null,
       "name": "Slay The Spire",
-      "platform": "Switch 2",
+      "platform": "PC",
       "subcat": "",
       "price": 0,
       "date": "",
@@ -1797,6 +1859,32 @@
       "edition": "",
       "note": "",
       "subcat": ""
+    },
+    {
+      "id": 1797005751931,
+      "cat": "video",
+      "srcId": null,
+      "name": "Gamedev Story",
+      "platform": "Switch 2",
+      "price": 5,
+      "date": "",
+      "format": "Digitale",
+      "edition": "",
+      "note": "",
+      "subcat": ""
+    },
+    {
+      "id": 1797006027805,
+      "cat": "video",
+      "srcId": null,
+      "name": "Rust",
+      "platform": "PC",
+      "price": 30,
+      "date": "",
+      "format": "",
+      "edition": "",
+      "note": "",
+      "subcat": ""
     }
   ],
   "views": [],
@@ -1808,7 +1896,7 @@
   },
   "_meta": {
     "app": "niky-game-tracker",
-    "build": 26,
-    "savedAt": "2026-12-11T16:14:58.717Z"
+    "build": 27,
+    "savedAt": "2026-12-11T16:20:31.351Z"
   }
 }
