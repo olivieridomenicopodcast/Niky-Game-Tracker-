@@ -158,7 +158,7 @@
   .form-row { display:flex; gap:12px; flex-wrap:wrap; align-items:flex-end; }
   .form-group { display:flex; flex-direction:column; gap:5px; flex:1; min-width:140px; }
   .form-group label { font-size:.82em; color:var(--dim); }
-  input[type="text"], input[type="number"], input[type="date"], select, textarea {
+  input[type="text"], input[type="number"], input[type="date"], input[type="password"], select, textarea {
     background:var(--bg); border:1px solid var(--border); border-radius:var(--radius-sm);
     color:var(--text); font-family:var(--font-body); font-size:1em; padding:9px 12px;
     outline:none; width:100%; transition:border-color .15s, box-shadow .15s; color-scheme:dark;
@@ -296,6 +296,21 @@
   table.report tr:hover td { background:var(--panel2); }
   .filter-select { width:auto; padding:6px 10px; font-size:.85em; }
 
+  /* ============ SYNC ============ */
+  #sync-dialog { margin:auto; background:var(--bg2); color:var(--text); border:1px solid var(--border2); border-radius:var(--radius); padding:0; width:min(520px,94vw); box-shadow:0 20px 60px rgba(0,0,0,.55); font-family:var(--font-body); }
+  #sync-dialog::backdrop { background:rgba(0,0,0,.6); backdrop-filter:blur(3px); }
+  .dlg-body { padding:20px; display:grid; gap:12px; }
+  .dlg-title { display:flex; align-items:center; font-family:var(--font-head); font-weight:var(--head-weight); color:var(--accent); font-size:1.05em; }
+  .dlg-title button { margin-left:auto; }
+  .dlg-hint { font-size:.82em; color:var(--dim); line-height:1.45; }
+  .dlg-hint b { color:var(--yellow); }
+  .sync-actions { display:flex; gap:10px; flex-wrap:wrap; }
+  .sync-status { font-size:.88em; padding:9px 12px; border-radius:var(--radius-sm); background:var(--bg); border:1px solid var(--border); min-height:2.6em; white-space:pre-wrap; }
+  .sync-status.ok { border-color:var(--green); color:var(--green); }
+  .sync-status.err { border-color:var(--accent2); color:var(--accent2); }
+  .dirty-dot { display:none; width:8px; height:8px; border-radius:50%; background:var(--yellow); }
+  .dirty-dot.on { display:inline-block; }
+
   /* ============ STATUS / COLLEZIONE ============ */
   .status-select { width:auto; padding:5px 26px 5px 10px; font-size:.78em; font-weight:700; border-radius:999px; cursor:pointer; font-family:var(--font-head); }
   .status-select.st-announced { border-color:var(--accent2); color:var(--accent2); }
@@ -420,6 +435,7 @@
       <option value="light">☀️ Light Lab</option>
       <option value="retro">👾 Retro 8-bit</option>
     </select>
+    <button type="button" class="pixel-btn btn-manage" onclick="openSync()" title="Sincronizza con GitHub">☁️ Sync <span class="dirty-dot" id="dirty-dot" title="Modifiche non ancora inviate"></span></button>
     <button type="button" class="pixel-btn btn-export" onclick="exportData()">💾 Backup</button>
     <label class="btn-import">
       📂 Importa
@@ -761,13 +777,33 @@
   <button type="button" class="pixel-btn btn-ghost" id="upd-btn" onclick="checkUpdates()">🔄 Aggiornamenti</button>
 </div>
 
+<dialog id="sync-dialog">
+  <div class="dlg-body">
+    <div class="dlg-title">☁️ Sincronizzazione GitHub <button type="button" class="pixel-btn btn-ghost btn-sm" onclick="closeSync()">✕</button></div>
+    <div class="dlg-hint">Salva e riprende i tuoi dati da un file JSON in una repo GitHub, con il tuo token. Il token resta <b>solo in questo browser</b>. Usa un token <b>fine-grained</b> limitato a quella repo con permesso <b>Contents: Read and write</b>. Meglio una repo <b>privata</b>: nel file ci sono anche le note.</div>
+    <div class="form-group"><label>Token GitHub</label><input type="password" id="sy-token" placeholder="github_pat_…" autocomplete="off"></div>
+    <div class="form-row">
+      <div class="form-group" style="flex:2;min-width:200px;"><label>Repo (utente/nome)</label><input type="text" id="sy-repo" placeholder="es. utente/miei-dati" autocomplete="off"></div>
+      <div class="form-group" style="min-width:110px;"><label>Branch</label><input type="text" id="sy-branch" placeholder="main"></div>
+    </div>
+    <div class="form-group"><label>File</label><input type="text" id="sy-path" placeholder="niky-game-tracker-data.json"></div>
+    <div class="sync-actions">
+      <button type="button" class="pixel-btn btn-edit" id="sy-pull" onclick="syncPull()">⬇ Pull (scarica)</button>
+      <button type="button" class="pixel-btn btn-add" id="sy-push" onclick="syncPush()">⬆ Push (invia)</button>
+      <button type="button" class="pixel-btn btn-ghost" onclick="saveSyncCfg(true)">💾 Salva impostazioni</button>
+      <button type="button" class="pixel-btn btn-ghost" onclick="forgetToken()">🔑 Dimentica token</button>
+    </div>
+    <div class="sync-status" id="sy-status"></div>
+  </div>
+</dialog>
+
 <div id="toast"></div>
 
 <script>
 /* ============ VERSIONE ============ */
 // Incrementa BUILD ad ogni rilascio: il pulsante "Aggiornamenti" confronta questo numero con quello online.
-const BUILD = 3;
-const VERSION = '2.2';
+const BUILD = 4;
+const VERSION = '2.3';
 
 /* ============ DATI ============ */
 const PLATFORMS_VIDEO = ['PC','PS5','PS4','Xbox','Switch 2','Mobile','Altro'];
@@ -794,7 +830,11 @@ let report = { status:'all', platform:'all', tag:'' };
 let statsYear = 'all';
 let ownedFilter = 'all', ownedQuery = '';
 
-function save() { localStorage.setItem('nikyGameTracker', JSON.stringify(data)); }
+function save() {
+  localStorage.setItem('nikyGameTracker', JSON.stringify(data));
+  localStorage.setItem('nikyDirty', '1');
+  if (typeof updateDirty === 'function') updateDirty();
+}
 
 function migrate() {
   KEYS.forEach(k => { if (!Array.isArray(data[k])) data[k] = []; });
@@ -852,6 +892,7 @@ fillSelect('manage-platform', PLATFORMS_MANAGE);
 fillSelect('ow-platform', PLATFORMS_VIDEO);
 document.getElementById('ow-date').value = todayISO();
 document.getElementById('ver-label').textContent = VERSION;
+updateDirty();
 document.getElementById('build-label').textContent = BUILD;
 initTheme();
 renderAll();
@@ -1656,6 +1697,123 @@ function showToast(msg, isError=false) {
   t.className = 'show' + (isError?' error':'');
   clearTimeout(t._t);
   t._t = setTimeout(()=>{ t.className=''; }, 2600);
+}
+
+/* ============ SYNC GITHUB ============ */
+const SYNC_KEY = 'nikySync';
+function syncCfg() { try { return JSON.parse(localStorage.getItem(SYNC_KEY)) || {}; } catch(e) { return {}; } }
+function updateDirty() { const d = document.getElementById('dirty-dot'); if (d) d.classList.toggle('on', localStorage.getItem('nikyDirty')==='1'); }
+
+function b64enc(str) { let bin = ''; new TextEncoder().encode(str).forEach(b => bin += String.fromCharCode(b)); return btoa(bin); }
+function b64dec(b64) { const bin = atob(String(b64).replace(/\s/g,'')); return new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0))); }
+
+function syncStatus(msg, kind) { const el = document.getElementById('sy-status'); el.textContent = msg; el.className = 'sync-status' + (kind ? ' '+kind : ''); }
+
+function openSync() {
+  const c = syncCfg();
+  document.getElementById('sy-token').value  = c.token  || '';
+  document.getElementById('sy-repo').value   = c.repo   || '';
+  document.getElementById('sy-branch').value = c.branch || 'main';
+  document.getElementById('sy-path').value   = c.path   || 'niky-game-tracker-data.json';
+  const last = c.syncAt ? 'Ultima sincronizzazione: ' + new Date(c.syncAt).toLocaleString('it-IT') : 'Mai sincronizzato su questo dispositivo.';
+  syncStatus(last + (localStorage.getItem('nikyDirty')==='1' ? '\n● Hai modifiche non ancora inviate.' : ''));
+  document.getElementById('sync-dialog').showModal();
+}
+function closeSync() { document.getElementById('sync-dialog').close(); }
+
+function readSyncForm() {
+  const c = Object.assign({}, syncCfg(), {
+    token:  document.getElementById('sy-token').value.trim(),
+    repo:   document.getElementById('sy-repo').value.trim().replace(/^https?:\/\/github\.com\//,'').replace(/\.git$/,'').replace(/\/+$/,''),
+    branch: document.getElementById('sy-branch').value.trim() || 'main',
+    path:   document.getElementById('sy-path').value.trim().replace(/^\/+/,'') || 'niky-game-tracker-data.json',
+  });
+  return c;
+}
+function validSyncCfg(c) {
+  if (!c.token) { syncStatus('⚠ Inserisci il token GitHub.', 'err'); return false; }
+  if (!/^[\w.-]+\/[\w.-]+$/.test(c.repo)) { syncStatus('⚠ La repo va scritta come utente/nome.', 'err'); return false; }
+  return true;
+}
+function saveSyncCfg(show) {
+  const c = readSyncForm();
+  // se cambia destinazione, il vecchio "punto di sincronizzazione" non vale più
+  const old = syncCfg();
+  if (old.repo!==c.repo || old.branch!==c.branch || old.path!==c.path) { delete c.syncSha; delete c.syncAt; }
+  localStorage.setItem(SYNC_KEY, JSON.stringify(c));
+  document.getElementById('sy-repo').value = c.repo; document.getElementById('sy-path').value = c.path;
+  if (show) syncStatus('✔ Impostazioni salvate su questo dispositivo.', 'ok');
+  return c;
+}
+function forgetToken() {
+  const c = syncCfg(); delete c.token; localStorage.setItem(SYNC_KEY, JSON.stringify(c));
+  document.getElementById('sy-token').value = '';
+  syncStatus('🔑 Token rimosso da questo browser.', 'ok');
+}
+
+function ghHeaders(c) { return { 'Authorization':'Bearer '+c.token, 'Accept':'application/vnd.github+json', 'X-GitHub-Api-Version':'2022-11-28' }; }
+function ghUrl(c) { return 'https://api.github.com/repos/'+c.repo+'/contents/'+c.path.split('/').map(encodeURIComponent).join('/'); }
+async function ghError(r) {
+  let m = ''; try { m = (await r.json()).message || ''; } catch(e) {}
+  if (r.status===401) return 'Token non valido o scaduto (401).';
+  if (r.status===403) return 'Permesso negato (403): al token serve "Contents: Read and write" su questa repo. '+m;
+  if (r.status===404) return 'Repo o branch non trovati (404). Controlla nome e permessi del token.';
+  if (r.status===409 || r.status===422) return 'Conflitto: il file remoto è cambiato. Fai prima un Pull. '+m;
+  return 'Errore GitHub '+r.status+'. '+m;
+}
+async function ghGet(c) {
+  const r = await fetch(ghUrl(c)+'?ref='+encodeURIComponent(c.branch)+'&_='+Date.now(), { headers: ghHeaders(c), cache:'no-store' });
+  if (r.status===404) {
+    // distinguo "file assente" da "repo/branch inesistenti"
+    const rr = await fetch('https://api.github.com/repos/'+c.repo+'/branches/'+encodeURIComponent(c.branch), { headers: ghHeaders(c), cache:'no-store' });
+    if (rr.ok) return null;
+    throw new Error(await ghError(r));
+  }
+  if (!r.ok) throw new Error(await ghError(r));
+  return r.json();
+}
+function syncBusy(on) { ['sy-pull','sy-push'].forEach(i => document.getElementById(i).disabled = on); }
+
+async function syncPull() {
+  const c = saveSyncCfg(false); if (!validSyncCfg(c)) return;
+  syncBusy(true); syncStatus('⏳ Scarico da GitHub…');
+  try {
+    const j = await ghGet(c);
+    if (!j) { syncStatus('ℹ️ Su GitHub non c\'è ancora nessun file. Fai un Push per crearlo.'); return; }
+    if (!j.content) throw new Error('File vuoto o troppo grande.');
+    const parsed = JSON.parse(b64dec(j.content));
+    const meta = parsed._meta || {}; delete parsed._meta;
+    if (!['board','video','other','manage','notes'].every(k=>Array.isArray(parsed[k]))) throw new Error('Il file remoto non è un backup valido del Game Tracker.');
+    const n = o => (o.board.length+o.video.length+o.other.length);
+    const when = meta.savedAt ? new Date(meta.savedAt).toLocaleString('it-IT') : 'data sconosciuta';
+    if (!confirm('Scaricare i dati da GitHub?\nSovrascrive quelli di questo dispositivo.\n\nRemoto: '+n(parsed)+' giochi in wishlist, '+(parsed.owned||[]).length+' posseduti ('+when+')\nQui: '+n(data)+' giochi in wishlist, '+data.owned.length+' posseduti')) { syncStatus('Pull annullato.'); return; }
+    data = parsed; migrate(); save(); renderAll();
+    c.syncSha = j.sha; c.syncAt = Date.now(); localStorage.setItem(SYNC_KEY, JSON.stringify(c));
+    localStorage.removeItem('nikyDirty'); updateDirty();
+    syncStatus('✔ Pull completato ('+when+').', 'ok'); showToast('⬇ Dati scaricati da GitHub!');
+  } catch(e) { syncStatus('⚠ '+(e.message||e), 'err'); }
+  finally { syncBusy(false); }
+}
+
+async function syncPush() {
+  const c = saveSyncCfg(false); if (!validSyncCfg(c)) return;
+  syncBusy(true); syncStatus('⏳ Controllo il file remoto…');
+  try {
+    const remote = await ghGet(c);
+    if (remote && !c.syncSha && !confirm('Su GitHub esiste già un file che questo dispositivo non ha mai scaricato.\nSovrascriverlo con i dati di qui? (di solito conviene fare prima un Pull)')) { syncStatus('Push annullato.'); return; }
+    if (remote && c.syncSha && remote.sha!==c.syncSha && !confirm('Il file su GitHub è cambiato dopo l\'ultima sincronizzazione (altro dispositivo?).\nSovrascrivere con i dati di qui? Altrimenti fai prima un Pull.')) { syncStatus('Push annullato: fai un Pull.'); return; }
+    syncStatus('⏳ Invio a GitHub…');
+    const payload = Object.assign({}, data, { _meta:{ app:'niky-game-tracker', build:BUILD, savedAt:new Date().toISOString() } });
+    const body = { message:'Sync Game Tracker '+new Date().toLocaleString('it-IT')+' (build '+BUILD+')', content:b64enc(JSON.stringify(payload,null,2)), branch:c.branch };
+    if (remote) body.sha = remote.sha;
+    const r = await fetch(ghUrl(c), { method:'PUT', headers:Object.assign({'Content-Type':'application/json'}, ghHeaders(c)), body:JSON.stringify(body) });
+    if (!r.ok) throw new Error(await ghError(r));
+    const res = await r.json();
+    c.syncSha = res.content && res.content.sha; c.syncAt = Date.now(); localStorage.setItem(SYNC_KEY, JSON.stringify(c));
+    localStorage.removeItem('nikyDirty'); updateDirty();
+    syncStatus('✔ Push completato su '+c.repo+' ('+c.branch+').', 'ok'); showToast('⬆ Dati inviati a GitHub!');
+  } catch(e) { syncStatus('⚠ '+(e.message||e), 'err'); }
+  finally { syncBusy(false); }
 }
 
 /* ============ AGGIORNAMENTI ============ */
