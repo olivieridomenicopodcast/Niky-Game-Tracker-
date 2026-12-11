@@ -296,6 +296,15 @@
   table.report tr:hover td { background:var(--panel2); }
   .filter-select { width:auto; padding:6px 10px; font-size:.85em; }
 
+  /* ============ STATUS / COLLEZIONE ============ */
+  .status-select { width:auto; padding:5px 26px 5px 10px; font-size:.78em; font-weight:700; border-radius:999px; cursor:pointer; font-family:var(--font-head); }
+  .status-select.st-announced { border-color:var(--accent2); color:var(--accent2); }
+  .status-select.st-released  { border-color:var(--accent); color:var(--accent); }
+  .status-select.st-owned     { border-color:var(--green); color:var(--green); background:color-mix(in srgb,var(--green) 12%,var(--bg)); }
+  .game-card.is-owned .game-name { color:var(--green); }
+  .own-cat { font-size:20px; }
+  .note-line { color:var(--dim); font-size:.9em; flex-basis:100%; }
+
   /* ============ STATISTICHE ============ */
   .stats-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:14px; margin-bottom:14px; }
   .stat-panel { background:var(--panel); border:1px solid var(--border); border-radius:var(--radius); padding:16px; box-shadow:var(--shadow); backdrop-filter:var(--blur); -webkit-backdrop-filter:var(--blur); }
@@ -400,6 +409,7 @@
     <div class="stat-chip">📦 Altro: <span id="sc-other">0</span></div>
     <div class="stat-chip">▶ Giocati ora: <span id="sc-manage">0</span></div>
     <div class="stat-chip">🏆 Finiti: <span id="sc-finished">0</span></div>
+    <div class="stat-chip">🧳 Ho: <span id="sc-owned">0</span></div>
   </div>
   <div class="header-tools">
     <select id="theme-select" class="theme-select" onchange="setTheme(this.value)" title="Stile grafico">
@@ -422,6 +432,7 @@
   <button type="button" class="tab-btn active" onclick="switchTab('board',this)"><span class="tab-icon">🎲</span>Tavolo</button>
   <button type="button" class="tab-btn" onclick="switchTab('video',this)"><span class="tab-icon">🕹️</span>Videogiochi</button>
   <button type="button" class="tab-btn" onclick="switchTab('other',this)"><span class="tab-icon">📦</span>Altro</button>
+  <button type="button" class="tab-btn" onclick="switchTab('owned',this)"><span class="tab-icon">🧳</span>I miei giochi</button>
   <button type="button" class="tab-btn" onclick="switchTab('manage',this)"><span class="tab-icon">⚙️</span>Gestione Videogiochi</button>
   <button type="button" class="tab-btn" onclick="switchTab('binge',this)"><span class="tab-icon">🔥</span>Binge Gaming</button>
   <button type="button" class="tab-btn" onclick="switchTab('stats',this)"><span class="tab-icon">📈</span>Statistiche</button>
@@ -457,7 +468,7 @@
         </div>
       </div>
       <div class="form-row" style="align-items:center;gap:16px;">
-        <div class="toggle-field"><label>Già uscito:</label><button type="button" class="toggle-btn no" id="board-out" onclick="toggleBtn(this)">NO</button></div>
+        <div class="form-group" style="min-width:175px;flex:0;"><label>Stato</label><select id="board-status"><option value="announced">📢 Annunciato</option><option value="released">🚀 Uscito</option><option value="owned">✅ Ottenuto</option></select></div>
         <div class="toggle-field"><label>Wishlist ⭐:</label><button type="button" class="toggle-btn no" id="board-wish" onclick="toggleBtn(this)">NO</button></div>
         <div class="form-group" style="min-width:130px;flex:0;">
           <label>Priorità</label>
@@ -469,8 +480,9 @@
     <div class="filter-bar">
       <label>Filtro:</label>
       <button type="button" class="filter-btn active" onclick="setFilter('board','all',this)">Tutti</button>
-      <button type="button" class="filter-btn" onclick="setFilter('board','out',this)">Usciti</button>
-      <button type="button" class="filter-btn" onclick="setFilter('board','incoming',this)">In arrivo</button>
+      <button type="button" class="filter-btn" onclick="setFilter('board','announced',this)">📢 Annunciati</button>
+      <button type="button" class="filter-btn" onclick="setFilter('board','released',this)">🚀 Usciti</button>
+      <button type="button" class="filter-btn" onclick="setFilter('board','owned',this)">✅ Ottenuti</button>
       <button type="button" class="filter-btn" onclick="setFilter('board','wish',this)">⭐ Wish</button>
     </div>
     <div class="game-list" id="list-board"></div>
@@ -507,7 +519,7 @@
         </div>
       </div>
       <div class="form-row" style="align-items:center;gap:16px;">
-        <div class="toggle-field"><label>Già uscito:</label><button type="button" class="toggle-btn no" id="video-out" onclick="toggleBtn(this)">NO</button></div>
+        <div class="form-group" style="min-width:175px;flex:0;"><label>Stato</label><select id="video-status"><option value="announced">📢 Annunciato</option><option value="released">🚀 Uscito</option><option value="owned">✅ Ottenuto</option></select></div>
         <div class="toggle-field"><label>Wishlist ⭐:</label><button type="button" class="toggle-btn no" id="video-wish" onclick="toggleBtn(this)">NO</button></div>
         <div class="form-group" style="min-width:130px;flex:0;">
           <label>Priorità</label>
@@ -519,8 +531,9 @@
     <div class="filter-bar">
       <label>Filtro:</label>
       <button type="button" class="filter-btn active" onclick="setFilter('video','all',this)">Tutti</button>
-      <button type="button" class="filter-btn" onclick="setFilter('video','out',this)">Usciti</button>
-      <button type="button" class="filter-btn" onclick="setFilter('video','incoming',this)">In arrivo</button>
+      <button type="button" class="filter-btn" onclick="setFilter('video','announced',this)">📢 Annunciati</button>
+      <button type="button" class="filter-btn" onclick="setFilter('video','released',this)">🚀 Usciti</button>
+      <button type="button" class="filter-btn" onclick="setFilter('video','owned',this)">✅ Ottenuti</button>
       <button type="button" class="filter-btn" onclick="setFilter('video','wish',this)">⭐ Wish</button>
     </div>
     <div class="game-list" id="list-video"></div>
@@ -557,7 +570,7 @@
         </div>
       </div>
       <div class="form-row" style="align-items:center;gap:16px;">
-        <div class="toggle-field"><label>Già uscito:</label><button type="button" class="toggle-btn no" id="other-out" onclick="toggleBtn(this)">NO</button></div>
+        <div class="form-group" style="min-width:175px;flex:0;"><label>Stato</label><select id="other-status"><option value="announced">📢 Annunciato</option><option value="released">🚀 Uscito</option><option value="owned">✅ Ottenuto</option></select></div>
         <div class="toggle-field"><label>Wishlist ⭐:</label><button type="button" class="toggle-btn no" id="other-wish" onclick="toggleBtn(this)">NO</button></div>
         <div class="form-group" style="min-width:130px;flex:0;">
           <label>Priorità</label>
@@ -569,11 +582,51 @@
     <div class="filter-bar">
       <label>Filtro:</label>
       <button type="button" class="filter-btn active" onclick="setFilter('other','all',this)">Tutti</button>
-      <button type="button" class="filter-btn" onclick="setFilter('other','out',this)">Usciti</button>
-      <button type="button" class="filter-btn" onclick="setFilter('other','incoming',this)">In arrivo</button>
+      <button type="button" class="filter-btn" onclick="setFilter('other','announced',this)">📢 Annunciati</button>
+      <button type="button" class="filter-btn" onclick="setFilter('other','released',this)">🚀 Usciti</button>
+      <button type="button" class="filter-btn" onclick="setFilter('other','owned',this)">✅ Ottenuti</button>
       <button type="button" class="filter-btn" onclick="setFilter('other','wish',this)">⭐ Wish</button>
     </div>
     <div class="game-list" id="list-other"></div>
+  </section>
+
+  <!-- I MIEI GIOCHI -->
+  <section class="section" id="sec-owned">
+    <div class="section-header">
+      <span class="section-title">🧳 I miei giochi</span>
+      <span class="section-count" id="count-owned">0</span>
+    </div>
+    <div class="add-form">
+      <div class="add-form-title">▶ Aggiungi un gioco che ho <span style="color:var(--dim);font-weight:400">(quelli della wishlist segnati "Ottenuto" arrivano qui da soli)</span></div>
+      <div class="form-row">
+        <div class="form-group" style="min-width:140px;flex:0;">
+          <label>Categoria</label>
+          <select id="ow-cat" onchange="ownFormCat()"><option value="video">🕹️ Videogioco</option><option value="board">🎲 Da tavolo</option><option value="other">📦 Altro</option></select>
+        </div>
+        <div class="form-group" style="flex:2;min-width:200px;">
+          <label>Nome</label>
+          <input type="text" id="ow-name" placeholder="es. Hades II..." onkeydown="if(event.key==='Enter')addOwned()">
+        </div>
+        <div class="form-group" id="ow-plat-wrap"><label>Piattaforma</label><select id="ow-platform"></select></div>
+        <div class="form-group" id="ow-sub-wrap" style="display:none;"><label>Sottocategoria</label><input type="text" id="ow-sub" placeholder="es. Libro, Gadget..."></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Prezzo pagato (€)</label><input type="number" id="ow-price" placeholder="0.00" min="0" step="0.01"></div>
+        <div class="form-group"><label>Ottenuto il</label><input type="date" id="ow-date"></div>
+        <div class="form-group" style="flex:2;min-width:200px;"><label>Nota (opzionale)</label><input type="text" id="ow-note" placeholder="es. regalo di Erika, edizione deluxe" onkeydown="if(event.key==='Enter')addOwned()"></div>
+        <button type="button" class="pixel-btn btn-add" onclick="addOwned()">+ Aggiungi</button>
+      </div>
+    </div>
+    <div class="summary-cards" id="owned-summary"></div>
+    <div class="filter-bar">
+      <label>Filtro:</label>
+      <button type="button" class="filter-btn active" data-of="all" onclick="setOwnedFilter('all')">Tutti</button>
+      <button type="button" class="filter-btn" data-of="video" onclick="setOwnedFilter('video')">🕹️ Videogiochi</button>
+      <button type="button" class="filter-btn" data-of="board" onclick="setOwnedFilter('board')">🎲 Tavolo</button>
+      <button type="button" class="filter-btn" data-of="other" onclick="setOwnedFilter('other')">📦 Altro</button>
+      <input type="text" id="owned-search" placeholder="🔍 Cerca…" oninput="ownedQuery=this.value;renderOwned()" style="width:180px;margin-left:auto;">
+    </div>
+    <div class="game-list" id="list-owned"></div>
   </section>
 
   <!-- GESTIONE VIDEOGIOCHI -->
@@ -713,8 +766,8 @@
 <script>
 /* ============ VERSIONE ============ */
 // Incrementa BUILD ad ogni rilascio: il pulsante "Aggiornamenti" confronta questo numero con quello online.
-const BUILD = 2;
-const VERSION = '2.1';
+const BUILD = 3;
+const VERSION = '2.2';
 
 /* ============ DATI ============ */
 const PLATFORMS_VIDEO = ['PC','PS5','PS4','Xbox','Switch 2','Mobile','Altro'];
@@ -727,12 +780,19 @@ const STATUS = {
 };
 const STATUS_ICON = { playing:'▶', standby:'⏸', finished:'🏆', dropped:'✖' };
 function todayISO() { const d = new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
-const KEYS = ['board','video','other','manage','binge','notes'];
+const GSTATUS = {
+  announced: { label:'Annunciato', icon:'📢' },
+  released:  { label:'Uscito',     icon:'🚀' },
+  owned:     { label:'Ottenuto',   icon:'✅' },
+};
+const OWN_CAT = { video:'🕹️', board:'🎲', other:'📦' };
+const KEYS = ['board','video','other','manage','binge','notes','owned'];
 
-let data = { board:[], video:[], other:[], manage:[], binge:[], notes:[] };
+let data = { board:[], video:[], other:[], manage:[], binge:[], notes:[], owned:[] };
 let filters = { board:'all', video:'all', other:'all' };
 let report = { status:'all', platform:'all', tag:'' };
 let statsYear = 'all';
+let ownedFilter = 'all', ownedQuery = '';
 
 function save() { localStorage.setItem('nikyGameTracker', JSON.stringify(data)); }
 
@@ -751,6 +811,14 @@ function migrate() {
     g.endDate = g.endDate || '';
   });
   data.binge.forEach(b => { if (!Array.isArray(b.games)) b.games = []; });
+  ['board','video','other'].forEach(c => data[c].forEach(g => {
+    if (!GSTATUS[g.status]) g.status = g.out ? 'released' : 'announced';
+    g.out = g.status !== 'announced';
+  }));
+  data.owned.forEach(o => {
+    if (o.platform && /^(nintendo\s+)?switch$/i.test(o.platform.trim())) o.platform = 'Switch 2';
+    o.price = parseFloat(o.price) || 0; o.date = o.date || ''; o.note = o.note || ''; o.subcat = o.subcat || ''; o.platform = o.platform || '';
+  });
 }
 
 function load() {
@@ -781,6 +849,8 @@ function fillSelect(id, list, first) {
 load();
 fillSelect('video-platform', PLATFORMS_VIDEO);
 fillSelect('manage-platform', PLATFORMS_MANAGE);
+fillSelect('ow-platform', PLATFORMS_VIDEO);
+document.getElementById('ow-date').value = todayISO();
 document.getElementById('ver-label').textContent = VERSION;
 document.getElementById('build-label').textContent = BUILD;
 initTheme();
@@ -788,7 +858,7 @@ renderAll();
 
 function renderAll() {
   renderGames('board'); renderGames('video'); renderGames('other');
-  renderManage(); renderReport(); renderBinge(); renderStats(); renderNotes(); updateStats(); updateDatalist(); renderTagSuggest();
+  renderManage(); renderReport(); renderBinge(); renderStats(); renderOwned(); renderNotes(); updateStats(); updateDatalist(); renderTagSuggest();
 }
 
 function switchTab(tab, btn) {
@@ -814,7 +884,8 @@ function addGame(cat) {
   if (!name) { showToast('⚠ Inserisci il nome!', true); return; }
   data[cat].push({
     id: Date.now(), name,
-    out:      getBtnVal(cat+'-out'),
+    status:   document.getElementById(cat+'-status').value,
+    out:      document.getElementById(cat+'-status').value !== 'announced',
     wish:     getBtnVal(cat+'-wish'),
     date:     document.getElementById(cat+'-date')?.value.trim() || '',
     datetext: document.getElementById(cat+'-datetext')?.value.trim() || '',
@@ -823,21 +894,161 @@ function addGame(cat) {
     platform: cat==='video' ? (document.getElementById('video-platform')?.value||'') : '',
     subcat:   cat==='other' ? (document.getElementById('other-cat')?.value.trim()||'') : '',
   });
+  const ng = data[cat][data[cat].length-1];
+  if (ng.status==='owned') { ensureOwned(cat, ng); renderOwned(); }
   save();
   nameEl.value='';
   ['date','datetext','price'].forEach(f => { const e = document.getElementById(cat+'-'+f); if (e) e.value=''; });
   if (cat==='other') document.getElementById('other-cat').value='';
   if (cat==='video') document.getElementById('video-platform').value='PC';
-  resetBtn(cat+'-out'); resetBtn(cat+'-wish');
+  document.getElementById(cat+'-status').value='announced'; resetBtn(cat+'-wish');
   document.getElementById(cat+'-priority').value='media';
   renderGames(cat); updateStats(); updateDatalist();
-  showToast('✔ '+name+' aggiunto!');
+  showToast(ng.status==='owned' ? '✔ '+name+' aggiunto anche a I miei giochi!' : '✔ '+name+' aggiunto!');
 }
 
 function deleteGame(cat, id) {
   data[cat] = data[cat].filter(g => g.id !== id);
   save(); renderGames(cat); updateStats(); updateDatalist();
   showToast('🗑 Eliminato!');
+}
+
+/* ---- stato wishlist: annunciato / uscito / ottenuto ---- */
+function applyGameStatus(cat, g, status) {
+  g.status = status;
+  g.out = status !== 'announced';
+  if (status==='owned') ensureOwned(cat, g);
+  else data.owned = data.owned.filter(o => !(o.srcId===g.id && o.cat===cat));
+}
+
+function setGameStatus(cat, id, status) {
+  const g = data[cat].find(g=>g.id===id);
+  if (!g) return;
+  applyGameStatus(cat, g, status);
+  save(); renderGames(cat); renderOwned(); updateStats();
+  showToast(status==='owned' ? '✅ '+g.name+' ora è nei tuoi giochi!' : GSTATUS[status].icon+' '+g.name+': '+GSTATUS[status].label.toLowerCase());
+}
+
+/* ---- I miei giochi ---- */
+function ensureOwned(cat, g) {
+  if (data.owned.some(o => o.srcId===g.id && o.cat===cat)) return;
+  data.owned.push({ id: Date.now()+Math.floor(Math.random()*1000), cat, srcId:g.id, name:g.name,
+    platform:g.platform||'', subcat:g.subcat||'', price:g.price||0, date:todayISO(), note:'' });
+}
+
+function syncOwned(cat, g) {
+  data.owned.filter(o => o.srcId===g.id && o.cat===cat).forEach(o => { o.name=g.name; o.platform=g.platform||''; o.subcat=g.subcat||''; });
+}
+
+function ownFormCat() {
+  const c = document.getElementById('ow-cat').value;
+  document.getElementById('ow-plat-wrap').style.display = c==='video' ? '' : 'none';
+  document.getElementById('ow-sub-wrap').style.display  = c==='other' ? '' : 'none';
+}
+
+function addOwned() {
+  const name = document.getElementById('ow-name').value.trim();
+  if (!name) { showToast('⚠ Inserisci il nome!', true); return; }
+  const cat = document.getElementById('ow-cat').value;
+  data.owned.push({ id: Date.now(), cat, srcId:null, name,
+    platform: cat==='video' ? document.getElementById('ow-platform').value : '',
+    subcat:   cat==='other' ? document.getElementById('ow-sub').value.trim() : '',
+    price: parseFloat(document.getElementById('ow-price').value) || 0,
+    date: document.getElementById('ow-date').value || todayISO(),
+    note: document.getElementById('ow-note').value.trim() });
+  save();
+  ['ow-name','ow-sub','ow-price','ow-note'].forEach(i => document.getElementById(i).value='');
+  document.getElementById('ow-date').value = todayISO();
+  renderOwned(); updateStats(); updateDatalist();
+  showToast('🧳 '+name+' aggiunto ai tuoi giochi!');
+}
+
+function deleteOwned(id) {
+  const o = data.owned.find(o=>o.id===id);
+  if (!o || !confirm('Togliere "'+o.name+'" dai tuoi giochi?')) return;
+  data.owned = data.owned.filter(o=>o.id!==id);
+  // se arrivava dalla wishlist, torna "Uscito" per non restare incoerente
+  if (o.srcId) { const g = (data[o.cat]||[]).find(g=>g.id===o.srcId); if (g && g.status==='owned') { g.status='released'; g.out=true; renderGames(o.cat); } }
+  save(); renderOwned(); updateStats(); showToast('🗑 Rimosso!');
+}
+
+function setOwnedFilter(v) {
+  ownedFilter = v;
+  document.querySelectorAll('[data-of]').forEach(b => b.classList.toggle('active', b.dataset.of===v));
+  renderOwned();
+}
+function toggleOwnedEdit(id) { const el = document.getElementById('edit-owned-'+id); if (el) el.classList.toggle('open'); }
+
+function saveOwnedEdit(id) {
+  const o = data.owned.find(o=>o.id===id);
+  if (!o) return;
+  const name = document.getElementById('eo-name-'+id).value.trim();
+  if (!name) { showToast('⚠ Il nome non può essere vuoto!', true); return; }
+  o.name = name;
+  o.platform = o.cat==='video' ? document.getElementById('eo-plat-'+id).value : '';
+  o.subcat   = o.cat==='other' ? document.getElementById('eo-sub-'+id).value.trim() : '';
+  o.price = parseFloat(document.getElementById('eo-price-'+id).value) || 0;
+  o.date  = document.getElementById('eo-date-'+id).value;
+  o.note  = document.getElementById('eo-note-'+id).value.trim();
+  save(); renderOwned(); updateDatalist(); showToast('✔ Modifiche salvate!');
+}
+
+const PLAT_TO_MANAGE = { 'PC':'PC', 'PS5':'PlayStation 5', 'Switch 2':'Nintendo Switch 2' };
+function playOwned(id) {
+  const o = data.owned.find(o=>o.id===id);
+  if (!o) return;
+  if (data.manage.some(g=>g.name.toLowerCase()===o.name.toLowerCase())) { showToast('ℹ️ '+o.name+' è già in Gestione Videogiochi'); return; }
+  data.manage.push({ id:Date.now(), name:o.name, platform:PLAT_TO_MANAGE[o.platform]||'', status:'standby', playing:false, when:'', hours:0, rating:0, endDate:'' });
+  refreshManage();
+  showToast('🎮 '+o.name+' aggiunto a Gestione Videogiochi (stand by)');
+}
+
+function renderOwned() {
+  const list = document.getElementById('list-owned');
+  if (!list) return;
+  document.getElementById('count-owned').textContent = data.owned.length;
+  const sum = c => data.owned.filter(o=>o.cat===c).length;
+  const spent = data.owned.reduce((t,o)=>t+o.price,0);
+  document.getElementById('owned-summary').innerHTML =
+      '<div class="sum-card"><div class="num">'+data.owned.length+'</div><div class="lbl">Giochi che ho</div></div>'
+    + '<div class="sum-card"><div class="num">'+sum('video')+'</div><div class="lbl">🕹️ Videogiochi</div></div>'
+    + '<div class="sum-card"><div class="num" style="color:var(--orange)">'+sum('board')+'</div><div class="lbl">🎲 Da tavolo</div></div>'
+    + '<div class="sum-card"><div class="num" style="color:var(--purple)">'+sum('other')+'</div><div class="lbl">📦 Altro</div></div>'
+    + '<div class="sum-card y"><div class="num">'+(spent?spent.toFixed(2).replace('.',',')+' €':'—')+'</div><div class="lbl">Spesa totale (dove indicata)</div></div>';
+
+  const q = ownedQuery.trim().toLowerCase();
+  let items = data.owned.filter(o => (ownedFilter==='all'||o.cat===ownedFilter) && (!q || (o.name+' '+o.platform+' '+o.subcat+' '+o.note).toLowerCase().includes(q)));
+  items.sort((a,b)=>(b.date||'').localeCompare(a.date||'')||a.name.localeCompare(b.name));
+  if (!items.length) {
+    list.innerHTML = '<div class="empty-state"><span class="pix">🧳</span><p>'+(data.owned.length?'Nessun gioco con questi filtri.':'Ancora vuoto. Segna "Ottenuto" un gioco della wishlist o aggiungine uno a mano!')+'</p></div>';
+    return;
+  }
+  list.innerHTML = items.map(o => {
+    const plat = o.platform ? '<span class="plat-tag">🖥️ '+esc(o.platform)+'</span>' : '';
+    const sub  = o.subcat ? '<span style="color:var(--orange)">['+esc(o.subcat)+']</span>' : '';
+    const price = o.price ? '<span class="price-tag">💶 '+o.price.toFixed(2)+'€</span>' : '';
+    const date = o.date ? '<span class="date-tag">📅 '+formatDate(o.date)+'</span>' : '';
+    const fromWish = o.srcId ? '<span class="chip" style="color:var(--yellow);border-color:var(--yellow);background:transparent">⭐ da wishlist</span>' : '';
+    const play = o.cat==='video' ? '<button type="button" class="pixel-btn btn-sm btn-fin" onclick="playOwned('+o.id+')">🎮 Gioca</button>' : '';
+    const platOpts = (PLATFORMS_VIDEO.includes(o.platform)||!o.platform ? PLATFORMS_VIDEO : PLATFORMS_VIDEO.concat(o.platform)).map(p=>'<option'+(p===o.platform?' selected':'')+'>'+esc(p)+'</option>').join('');
+    return '<div class="game-card cat-'+o.cat+'">'
+      + '<span class="own-cat">'+OWN_CAT[o.cat]+'</span>'
+      + '<div class="game-name">'+esc(o.name)+'</div>'
+      + '<div class="game-meta">'+plat+sub+date+price+fromWish+'</div>'
+      + play
+      + '<button type="button" class="pixel-btn btn-edit" onclick="toggleOwnedEdit('+o.id+')">✏️ Edit</button>'
+      + '<button type="button" class="pixel-btn btn-delete" onclick="deleteOwned('+o.id+')">✕</button>'
+      + (o.note ? '<div class="note-line">📝 '+esc(o.note)+'</div>' : '')
+      + '<div class="edit-form" id="edit-owned-'+o.id+'">'
+      + '<div class="form-group" style="min-width:160px;flex:2;"><label>Nome</label><input type="text" id="eo-name-'+o.id+'" value="'+esc(o.name)+'"></div>'
+      + (o.cat==='video' ? '<div class="form-group" style="min-width:120px;flex:0;"><label>Piattaforma</label><select id="eo-plat-'+o.id+'">'+platOpts+'</select></div>' : '')
+      + (o.cat==='other' ? '<div class="form-group" style="min-width:120px;flex:1;"><label>Sottocategoria</label><input type="text" id="eo-sub-'+o.id+'" value="'+esc(o.subcat)+'"></div>' : '')
+      + '<div class="form-group" style="min-width:90px;flex:0;"><label>Prezzo €</label><input type="number" min="0" step="0.01" id="eo-price-'+o.id+'" value="'+(o.price||'')+'"></div>'
+      + '<div class="form-group" style="min-width:140px;flex:0;"><label>Ottenuto il</label><input type="date" id="eo-date-'+o.id+'" value="'+esc(o.date)+'"></div>'
+      + '<div class="form-group" style="min-width:160px;flex:2;"><label>Nota</label><input type="text" id="eo-note-'+o.id+'" value="'+esc(o.note)+'"></div>'
+      + '<button type="button" class="pixel-btn btn-add" onclick="saveOwnedEdit('+o.id+')">💾 Salva</button></div>'
+      + '</div>';
+  }).join('');
 }
 
 function toggleWish(cat, id) {
@@ -853,7 +1064,6 @@ function buildEditForm(cat, g) {
     ? '<div class="form-group" style="min-width:120px;flex:0;"><label>Piattaforma</label><select id="ef-platform-'+id+'">'+platOpts+'</select></div>' : '';
   const subcatField = cat==='other'
     ? '<div class="form-group" style="min-width:110px;flex:1;"><label>Categoria</label><input type="text" id="ef-subcat-'+id+'" value="'+esc(g.subcat||'')+'"></div>' : '';
-  const outCls  = g.out  ? 'yes' : 'no', outTxt  = g.out  ? 'SÌ' : 'NO';
   const wishCls = g.wish ? 'yes' : 'no', wishTxt = g.wish ? 'SÌ' : 'NO';
   const sel = v => g.priority===v ? ' selected' : '';
   return '<div class="edit-form" id="edit-'+cat+'-'+id+'">'
@@ -864,7 +1074,7 @@ function buildEditForm(cat, g) {
     + '<div class="form-group" style="min-width:90px;flex:0;"><label>Prezzo €</label><input type="number" id="ef-price-'+id+'" value="'+(g.price||'')+'" min="0" step="0.01"></div>'
     + '<div class="form-group" style="min-width:110px;flex:0;"><label>Priorità</label><select id="ef-priority-'+id+'">'
     + '<option value="alta"'+sel('alta')+'>🔴 Alta</option><option value="media"'+sel('media')+'>🟡 Media</option><option value="bassa"'+sel('bassa')+'>🟢 Bassa</option></select></div>'
-    + '<div class="form-group" style="min-width:90px;flex:0;"><label>Già uscito</label><button type="button" class="toggle-btn '+outCls+'" id="ef-out-'+id+'" onclick="toggleBtn(this)">'+outTxt+'</button></div>'
+    + '<div class="form-group" style="min-width:140px;flex:0;"><label>Stato</label><select id="ef-status-'+id+'">'+Object.keys(GSTATUS).map(k=>'<option value="'+k+'"'+(g.status===k?' selected':'')+'>'+GSTATUS[k].icon+' '+GSTATUS[k].label+'</option>').join('')+'</select></div>'
     + '<div class="form-group" style="min-width:80px;flex:0;"><label>Wishlist</label><button type="button" class="toggle-btn '+wishCls+'" id="ef-wish-'+id+'" onclick="toggleBtn(this)">'+wishTxt+'</button></div>'
     + '<div style="display:flex;gap:8px;">'
     + '<button type="button" class="pixel-btn btn-add" onclick="saveEdit(\''+cat+'\','+id+')">💾 Salva</button>'
@@ -876,11 +1086,10 @@ function renderGames(cat) {
   const list = document.getElementById('list-'+cat);
   const f = filters[cat]||'all';
   let items = data[cat].slice();
-  if (f==='out')      items = items.filter(g=>g.out);
-  if (f==='incoming') items = items.filter(g=>!g.out);
+  if (GSTATUS[f])     items = items.filter(g=>g.status===f);
   if (f==='wish')     items = items.filter(g=>g.wish);
   const po = {alta:0,media:1,bassa:2};
-  items.sort((a,b)=>((po[a.priority]??1)-(po[b.priority]??1))||a.name.localeCompare(b.name));
+  items.sort((a,b)=>((a.status==='owned'?1:0)-(b.status==='owned'?1:0))||((po[a.priority]??1)-(po[b.priority]??1))||a.name.localeCompare(b.name));
   document.getElementById('count-'+cat).textContent = data[cat].length;
   if (!items.length) {
     const ico = cat==='board'?'🎲':cat==='video'?'🕹️':'📦';
@@ -895,9 +1104,10 @@ function renderGames(cat) {
     const priceStr  = g.price    ? '<span class="price-tag">💶 '+Number(g.price).toFixed(2)+'€</span>' : '';
     const platStr   = g.platform ? '<span class="plat-tag">🖥️ '+esc(g.platform)+'</span>' : '';
     const subcatStr = g.subcat   ? '<span style="color:var(--orange)">['+esc(g.subcat)+']</span>' : '';
-    const outBadge  = g.out ? '<span class="badge badge-out-yes">Uscito</span>' : '<span class="badge badge-out-no">In arrivo</span>';
+    const outBadge  = '<select class="status-select st-'+g.status+'" title="Cambia stato" onchange="setGameStatus(\''+cat+'\','+g.id+',this.value)">'
+      + Object.keys(GSTATUS).map(k=>'<option value="'+k+'"'+(g.status===k?' selected':'')+'>'+GSTATUS[k].icon+' '+GSTATUS[k].label+'</option>').join('') + '</select>';
     const star = '<span class="wishlist-star '+(g.wish?'active':'')+'" onclick="toggleWish(\''+cat+'\','+g.id+')">⭐</span>';
-    return '<div class="game-card cat-'+cat+'">'
+    return '<div class="game-card cat-'+cat+(g.status==='owned'?' is-owned':'')+'">'
       + '<span style="font-size:18px;">'+(pri[g.priority]||'')+'</span>'
       + '<div class="game-name">'+esc(g.name)+'</div>'
       + '<div class="game-meta">'+platStr+subcatStr+dateStr+priceStr+'</div>'
@@ -922,12 +1132,14 @@ function saveEdit(cat, id) {
   g.datetext = document.getElementById('ef-datetext-'+id)?.value.trim() || '';
   g.price    = parseFloat(document.getElementById('ef-price-'+id)?.value) || 0;
   g.priority = document.getElementById('ef-priority-'+id)?.value || 'media';
-  const outBtn = document.getElementById('ef-out-'+id), wishBtn = document.getElementById('ef-wish-'+id);
-  g.out  = outBtn  ? outBtn.textContent.trim()==='SÌ'  : g.out;
+  const wishBtn = document.getElementById('ef-wish-'+id);
   g.wish = wishBtn ? wishBtn.textContent.trim()==='SÌ' : g.wish;
   if (cat==='video') g.platform = document.getElementById('ef-platform-'+id)?.value || g.platform;
   if (cat==='other') g.subcat   = document.getElementById('ef-subcat-'+id)?.value.trim() || '';
-  save(); renderGames(cat); updateDatalist();
+  const newSt = document.getElementById('ef-status-'+id)?.value || g.status;
+  applyGameStatus(cat, g, newSt);
+  syncOwned(cat, g);
+  save(); renderGames(cat); renderOwned(); updateStats(); updateDatalist();
   showToast('✔ Modifiche salvate!');
 }
 
@@ -1147,7 +1359,7 @@ function renderReport() {
 function updateDatalist() {
   const dl = document.getElementById('manage-datalist');
   if (!dl) return;
-  const all = [...new Set([...data.video,...data.board,...data.other].map(g=>g.name))].sort();
+  const all = [...new Set([...data.video,...data.board,...data.other,...data.owned].map(g=>g.name))].sort();
   dl.innerHTML = all.map(n=>'<option value="'+esc(n)+'">').join('');
 }
 
@@ -1385,6 +1597,7 @@ function updateStats() {
   document.getElementById('sc-video').textContent  = data.video.length;
   document.getElementById('sc-other').textContent  = data.other.length;
   document.getElementById('sc-manage').textContent = data.manage.filter(g=>g.status==='playing').length;
+  document.getElementById('sc-owned').textContent = data.owned.length;
   document.getElementById('sc-finished').textContent = data.manage.filter(g=>g.status==='finished').length;
 }
 
