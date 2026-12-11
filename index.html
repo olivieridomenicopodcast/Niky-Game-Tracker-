@@ -212,6 +212,7 @@
   .game-card:hover, .manage-card:hover, .binge-card:hover { border-color:var(--border2); }
   .game-card::before, .manage-card::before { content:''; position:absolute; left:0; top:0; bottom:0; width:4px; }
   .game-card.cat-video::before { background:var(--accent); }
+  .status-sel { width:auto; padding:6px 10px; font-size:.8rem; border-radius:999px; }
   .game-card.cat-other::before { background:var(--purple); }
   .manage-card::before { background:var(--accent); }
   .manage-card.is-playing::before { background:var(--green); }
@@ -486,7 +487,6 @@
   <h1>NIKY'S GAME TRACKER<small>wishlist · collezione · binge</small></h1>
   <div class="header-stats">
     <div class="stat-chip">🕹️ Video: <span id="sc-video">0</span></div>
-    <div class="stat-chip">📦 Altro: <span id="sc-other">0</span></div>
     <div class="stat-chip">▶ Giocati ora: <span id="sc-manage">0</span></div>
     <div class="stat-chip">🏆 Finiti: <span id="sc-finished">0</span></div>
     <div class="stat-chip">🧳 Ho: <span id="sc-owned">0</span></div>
@@ -511,7 +511,6 @@
 
 <nav>
   <button type="button" class="tab-btn active" onclick="switchTab('video',this)"><span class="tab-icon">🕹️</span>Videogiochi</button>
-  <button type="button" class="tab-btn" onclick="switchTab('other',this)"><span class="tab-icon">📦</span>Altro</button>
   <button type="button" class="tab-btn" onclick="switchTab('owned',this)"><span class="tab-icon">🧳</span>I miei giochi</button>
   <button type="button" class="tab-btn" onclick="switchTab('manage',this)"><span class="tab-icon">⚙️</span>Gestione Videogiochi</button>
   <button type="button" class="tab-btn" onclick="switchTab('binge',this)"><span class="tab-icon">🔥</span>Binge Gaming</button>
@@ -572,57 +571,6 @@
     <div class="game-list" id="list-video"></div>
   </section>
 
-  <!-- ALTRO -->
-  <section class="section" id="sec-other">
-    <div class="section-header">
-      <span class="section-title">📦 Altro</span>
-      <span class="section-count" id="count-other">0</span>
-    </div>
-    <div class="add-form">
-      <div class="add-form-title">▶ Aggiungi voce</div>
-      <div class="form-row">
-        <div class="form-group" style="flex:2;min-width:200px;">
-          <label>Nome</label>
-          <input type="text" id="other-name" placeholder="es. Manga, Gadget..." onkeydown="if(event.key==='Enter')addGame('other')">
-        </div>
-        <div class="form-group">
-          <label>Categoria</label>
-          <input type="text" id="other-cat" placeholder="es. Libro, Gadget...">
-        </div>
-        <div class="form-group">
-          <label>📅 Data esatta (per countdown)</label>
-          <input type="date" id="other-date">
-        </div>
-        <div class="form-group">
-          <label>📝 Uscita generica (se non c'è data)</label>
-          <input type="text" id="other-datetext" placeholder="es. 2026, Estate 2027, TBA...">
-        </div>
-        <div class="form-group">
-          <label>Prezzo (€)</label>
-          <input type="number" id="other-price" placeholder="0.00" min="0" step="0.01">
-        </div>
-      </div>
-      <div class="form-row" style="align-items:center;gap:16px;">
-        <div class="form-group" style="min-width:175px;flex:0;"><label>Stato</label><select id="other-status"><option value="announced">📢 Annunciato</option><option value="released">🚀 Uscito</option><option value="owned">✅ Ottenuto</option></select></div>
-        <div class="toggle-field"><label>Wishlist ⭐:</label><button type="button" class="toggle-btn no" id="other-wish" onclick="toggleBtn(this)">NO</button></div>
-        <div class="form-group" style="min-width:130px;flex:0;">
-          <label>Priorità</label>
-          <select id="other-priority"><option value="alta">🔴 Alta</option><option value="media" selected>🟡 Media</option><option value="bassa">🟢 Bassa</option></select>
-        </div>
-        <button type="button" class="pixel-btn btn-add" onclick="addGame('other')">+ Aggiungi</button>
-      </div>
-    </div>
-    <div class="filter-bar">
-      <label>Filtro:</label>
-      <button type="button" class="filter-btn active" onclick="setFilter('other','all',this)">Tutti</button>
-      <button type="button" class="filter-btn" onclick="setFilter('other','announced',this)">📢 Annunciati</button>
-      <button type="button" class="filter-btn" onclick="setFilter('other','released',this)">🚀 Usciti</button>
-      <button type="button" class="filter-btn" onclick="setFilter('other','owned',this)">✅ Ottenuti</button>
-      <button type="button" class="filter-btn" onclick="setFilter('other','wish',this)">⭐ Wish</button>
-    </div>
-    <div class="game-list" id="list-other"></div>
-  </section>
-
   <!-- I MIEI GIOCHI -->
   <section class="section" id="sec-owned">
     <div class="section-header">
@@ -632,16 +580,11 @@
     <div class="add-form">
       <div class="add-form-title">▶ Aggiungi un gioco che ho <span style="color:var(--dim);font-weight:400">(quelli della wishlist segnati "Ottenuto" arrivano qui da soli)</span></div>
       <div class="form-row">
-        <div class="form-group" style="min-width:140px;flex:0;">
-          <label>Categoria</label>
-          <select id="ow-cat" onchange="ownFormCat()"><option value="video">🕹️ Videogioco</option><option value="other">📦 Altro</option></select>
-        </div>
         <div class="form-group" style="flex:2;min-width:200px;">
           <label>Nome</label>
           <input type="text" id="ow-name" placeholder="es. Hades II..." onkeydown="if(event.key==='Enter')addOwned()">
         </div>
         <div class="form-group" id="ow-plat-wrap"><label>Piattaforma</label><select id="ow-platform"></select></div>
-        <div class="form-group" id="ow-sub-wrap" style="display:none;"><label>Sottocategoria</label><input type="text" id="ow-sub" placeholder="es. Libro, Gadget..."></div>
       </div>
       <div class="form-row">
         <div class="form-group"><label>Prezzo pagato (€)</label><input type="number" id="ow-price" placeholder="0.00" min="0" step="0.01"></div>
@@ -655,7 +598,6 @@
       <label>Filtro:</label>
       <button type="button" class="filter-btn active" data-of="all" onclick="setOwnedFilter('all')">Tutti</button>
       <button type="button" class="filter-btn" data-of="video" onclick="setOwnedFilter('video')">🕹️ Videogiochi</button>
-      <button type="button" class="filter-btn" data-of="other" onclick="setOwnedFilter('other')">📦 Altro</button>
       <select id="owned-sort" class="filter-select" style="margin-left:auto;" title="Ordina per" onchange="setOwnedSort(this.value)">
         <option value="date-desc">📅 Data: più recenti prima</option>
         <option value="date-asc">📅 Data: più vecchi prima</option>
@@ -701,8 +643,8 @@
           <div class="tag-suggest" id="manage-tag-suggest"></div>
         </div>
         <div class="form-group" style="min-width:140px;flex:0;">
-          <label>Ci sto giocando</label>
-          <button type="button" class="toggle-btn no" id="manage-playing" onclick="toggleBtn(this)">NO</button>
+          <label>Stato</label>
+          <select id="manage-status"><option value="standby">⏸ Stand by</option><option value="playing">▶ Ci sto giocando</option><option value="finished">🏆 Finito</option><option value="dropped">✖ Droppato</option></select>
         </div>
       </div>
       <div class="form-row">
@@ -844,8 +786,8 @@
 <script>
 /* ============ VERSIONE ============ */
 // Incrementa BUILD ad ogni rilascio: il pulsante "Aggiornamenti" confronta questo numero con quello online.
-const BUILD = 11;
-const VERSION = '3.2.1';
+const BUILD = 12;
+const VERSION = '3.3';
 
 /* ============ DATI ============ */
 const PLATFORMS_VIDEO = ['PC','PS5','PS4','Xbox','Switch 2','Mobile','Altro'];
@@ -863,16 +805,16 @@ const GSTATUS = {
   released:  { label:'Uscito',     icon:'🚀' },
   owned:     { label:'Ottenuto',   icon:'✅' },
 };
-const OWN_CAT = { video:'🕹️', other:'📦' };
-const KEYS = ['video','other','manage','binge','notes','owned'];
+const OWN_CAT = { video:'🕹️' };
+const KEYS = ['video','manage','binge','notes','owned'];
 
-let data = { video:[], other:[], manage:[], binge:[], notes:[], owned:[] };
-let filters = { video:'all', other:'all' };
+let data = { video:[], manage:[], binge:[], notes:[], owned:[] };
+let filters = { video:'all' };
 let report = { status:'all', platform:'all', tag:'', who:'all' };
 let statsYear = 'all';
 let ownedFilter = 'all', ownedQuery = '';
 let ownedSort = localStorage.getItem('nikyOwnedSort') || 'date-desc';
-let legacyBoard = { wishlist:[], owned:[] };
+let legacyBoard = { wishlist:[], other:[], owned:[] };
 
 function save() {
   localStorage.setItem('nikyGameTracker', JSON.stringify(data));
@@ -883,25 +825,27 @@ function save() {
 /* I giochi da tavolo non fanno più parte di questa app: li tolgo e li restituisco (per un eventuale backup). */
 function stripBoard() {
   const wishlist = Array.isArray(data.board) ? data.board : [];
-  const owned = Array.isArray(data.owned) ? data.owned.filter(o => o.cat==='board') : [];
-  delete data.board;
-  if (Array.isArray(data.owned)) data.owned = data.owned.filter(o => o.cat!=='board');
-  return { wishlist, owned };
+  const other = Array.isArray(data.other) ? data.other : [];
+  const isOld = o => o.cat==='board' || o.cat==='other';
+  const owned = Array.isArray(data.owned) ? data.owned.filter(isOld) : [];
+  delete data.board; delete data.other;
+  if (Array.isArray(data.owned)) data.owned = data.owned.filter(o => !isOld(o));
+  return { wishlist, other, owned };
 }
 
 function offerBoardBackup(legacy) {
-  const n = legacy.wishlist.length + legacy.owned.length;
+  const n = legacy.wishlist.length + legacy.other.length + legacy.owned.length;
   if (!n) return;
-  const msg = 'Questa app ora è solo per i videogiochi.\n\nHo trovato '+legacy.wishlist.length+' giochi da tavolo in wishlist e '+legacy.owned.length+' nella collezione salvati qui: li rimuovo.\n\nOK = scarico prima un file di backup dei giochi da tavolo (consigliato)\nAnnulla = rimuovo senza backup';
+  const msg = 'Questa app ora è solo per i videogiochi.\n\nHo trovato dati vecchi salvati qui, che rimuovo:\n• giochi da tavolo (wishlist): '+legacy.wishlist.length+'\n• sezione "Altro": '+legacy.other.length+'\n• voci in "I miei giochi" non videogiochi: '+legacy.owned.length+'\n\nOK = scarico prima un file di backup (consigliato)\nAnnulla = rimuovo senza backup';
   if (confirm(msg)) {
-    const blob = new Blob([JSON.stringify({ app:'niky-game-tracker', tipo:'giochi-da-tavolo-rimossi', wishlist:legacy.wishlist, posseduti:legacy.owned }, null, 2)], { type:'application/json' });
+    const blob = new Blob([JSON.stringify({ app:'niky-game-tracker', tipo:'sezioni-rimosse', giochiDaTavoloWishlist:legacy.wishlist, altro:legacy.other, posseduti:legacy.owned }, null, 2)], { type:'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = 'giochi-da-tavolo-backup-'+todayISO()+'.json';
+    a.download = 'sezioni-rimosse-backup-'+todayISO()+'.json';
     a.click();
   }
   save(); renderAll();
-  showToast('🎲 Giochi da tavolo rimossi da questa app');
+  showToast('🧹 Sezioni vecchie rimosse da questa app');
 }
 
 function migrate() {
@@ -922,7 +866,7 @@ function migrate() {
     g.partners = g.partners || '';
   });
   data.binge.forEach(b => { if (!Array.isArray(b.games)) b.games = []; });
-  ['video','other'].forEach(c => data[c].forEach(g => {
+  ['video'].forEach(c => data[c].forEach(g => {
     if (!GSTATUS[g.status]) g.status = g.out ? 'released' : 'announced';
     g.out = g.status !== 'announced';
   }));
@@ -971,7 +915,7 @@ renderAll();
 setTimeout(() => offerBoardBackup(legacyBoard), 400);
 
 function renderAll() {
-  renderGames('video'); renderGames('other');
+  renderGames('video');
   renderManage(); renderReport(); renderBinge(); renderStats(); renderOwned(); renderNotes(); updateStats(); updateDatalist(); renderTagSuggest();
 }
 
@@ -1006,14 +950,12 @@ function addGame(cat) {
     price:    parseFloat(document.getElementById(cat+'-price')?.value) || 0,
     priority: document.getElementById(cat+'-priority')?.value || 'media',
     platform: cat==='video' ? (document.getElementById('video-platform')?.value||'') : '',
-    subcat:   cat==='other' ? (document.getElementById('other-cat')?.value.trim()||'') : '',
   });
   const ng = data[cat][data[cat].length-1];
   if (ng.status==='owned') { ensureOwned(cat, ng, ''); renderOwned(); }
   save();
   nameEl.value='';
   ['date','datetext','price'].forEach(f => { const e = document.getElementById(cat+'-'+f); if (e) e.value=''; });
-  if (cat==='other') document.getElementById('other-cat').value='';
   if (cat==='video') document.getElementById('video-platform').value='PC';
   document.getElementById(cat+'-status').value='announced'; resetBtn(cat+'-wish');
   document.getElementById(cat+'-priority').value='media';
@@ -1054,24 +996,17 @@ function syncOwned(cat, g) {
   data.owned.filter(o => o.srcId===g.id && o.cat===cat).forEach(o => { o.name=g.name; o.platform=g.platform||''; o.subcat=g.subcat||''; });
 }
 
-function ownFormCat() {
-  const c = document.getElementById('ow-cat').value;
-  document.getElementById('ow-plat-wrap').style.display = c==='video' ? '' : 'none';
-  document.getElementById('ow-sub-wrap').style.display  = c==='other' ? '' : 'none';
-}
-
 function addOwned() {
   const name = document.getElementById('ow-name').value.trim();
   if (!name) { showToast('⚠ Inserisci il nome!', true); return; }
-  const cat = document.getElementById('ow-cat').value;
+  const cat = 'video';
   data.owned.push({ id: Date.now(), cat, srcId:null, name,
     platform: cat==='video' ? document.getElementById('ow-platform').value : '',
-    subcat:   cat==='other' ? document.getElementById('ow-sub').value.trim() : '',
     price: parseFloat(document.getElementById('ow-price').value) || 0,
     date: document.getElementById('ow-date').value || '',
     note: document.getElementById('ow-note').value.trim() });
   save();
-  ['ow-name','ow-sub','ow-price','ow-note'].forEach(i => document.getElementById(i).value='');
+  ['ow-name','ow-price','ow-note'].forEach(i => document.getElementById(i).value='');
   document.getElementById('ow-date').value = '';
   renderOwned(); updateStats(); updateDatalist();
   showToast('🧳 '+name+' aggiunto ai tuoi giochi!');
@@ -1129,7 +1064,6 @@ function saveOwnedEdit(id) {
   if (!name) { showToast('⚠ Il nome non può essere vuoto!', true); return; }
   o.name = name;
   o.platform = o.cat==='video' ? document.getElementById('eo-plat-'+id).value : '';
-  o.subcat   = o.cat==='other' ? document.getElementById('eo-sub-'+id).value.trim() : '';
   o.price = parseFloat(document.getElementById('eo-price-'+id).value) || 0;
   o.date  = document.getElementById('eo-date-'+id).value;
   o.note  = document.getElementById('eo-note-'+id).value.trim();
@@ -1156,7 +1090,6 @@ function renderOwned() {
   document.getElementById('owned-summary').innerHTML =
       '<div class="sum-card"><div class="num">'+data.owned.length+'</div><div class="lbl">Giochi che ho</div></div>'
     + '<div class="sum-card"><div class="num">'+sum('video')+'</div><div class="lbl">🕹️ Videogiochi</div></div>'
-    + '<div class="sum-card"><div class="num" style="color:var(--purple)">'+sum('other')+'</div><div class="lbl">📦 Altro</div></div>'
     + '<div class="sum-card y"><div class="num">'+(spent?spent.toFixed(2).replace('.',',')+' €':'—')+'</div><div class="lbl">Spesa totale (dove indicata)</div></div>';
 
   const q = ownedQuery.trim().toLowerCase();
@@ -1186,7 +1119,6 @@ function renderOwned() {
       + '<div class="edit-form" id="edit-owned-'+o.id+'">'
       + '<div class="form-group" style="min-width:160px;flex:2;"><label>Nome</label><input type="text" id="eo-name-'+o.id+'" value="'+esc(o.name)+'"></div>'
       + (o.cat==='video' ? '<div class="form-group" style="min-width:120px;flex:0;"><label>Piattaforma</label><select id="eo-plat-'+o.id+'">'+platOpts+'</select></div>' : '')
-      + (o.cat==='other' ? '<div class="form-group" style="min-width:120px;flex:1;"><label>Sottocategoria</label><input type="text" id="eo-sub-'+o.id+'" value="'+esc(o.subcat)+'"></div>' : '')
       + '<div class="form-group" style="min-width:90px;flex:0;"><label>Prezzo €</label><input type="number" min="0" step="0.01" id="eo-price-'+o.id+'" value="'+(o.price||'')+'"></div>'
       + '<div class="form-group" style="min-width:140px;flex:0;"><label>Ottenuto il (vuoto = non ricordo)</label><input type="date" id="eo-date-'+o.id+'" value="'+esc(o.date)+'"></div>'
       + '<div class="form-group" style="min-width:160px;flex:2;"><label>Nota</label><input type="text" id="eo-note-'+o.id+'" value="'+esc(o.note)+'"></div>'
@@ -1206,13 +1138,11 @@ function buildEditForm(cat, g) {
   const platOpts = plats.map(p => '<option'+(g.platform===p?' selected':'')+'>'+esc(p)+'</option>').join('');
   const platField = cat==='video'
     ? '<div class="form-group" style="min-width:120px;flex:0;"><label>Piattaforma</label><select id="ef-platform-'+id+'">'+platOpts+'</select></div>' : '';
-  const subcatField = cat==='other'
-    ? '<div class="form-group" style="min-width:110px;flex:1;"><label>Categoria</label><input type="text" id="ef-subcat-'+id+'" value="'+esc(g.subcat||'')+'"></div>' : '';
   const wishCls = g.wish ? 'yes' : 'no', wishTxt = g.wish ? 'SÌ' : 'NO';
   const sel = v => g.priority===v ? ' selected' : '';
   return '<div class="edit-form" id="edit-'+cat+'-'+id+'">'
     + '<div class="form-group" style="min-width:160px;flex:2;"><label>Nome</label><input type="text" id="ef-name-'+id+'" value="'+esc(g.name)+'"></div>'
-    + platField + subcatField
+    + platField
     + '<div class="form-group" style="min-width:140px;flex:1;"><label>📅 Data esatta</label><input type="date" id="ef-date-'+id+'" value="'+esc(g.date||'')+'"></div>'
     + '<div class="form-group" style="min-width:130px;flex:1;"><label>📝 Uscita generica</label><input type="text" id="ef-datetext-'+id+'" value="'+esc(g.datetext||'')+'" placeholder="es. 2026, TBA..."></div>'
     + '<div class="form-group" style="min-width:90px;flex:0;"><label>Prezzo €</label><input type="number" id="ef-price-'+id+'" value="'+(g.price||'')+'" min="0" step="0.01"></div>'
@@ -1236,7 +1166,7 @@ function renderGames(cat) {
   items.sort((a,b)=>((a.status==='owned'?1:0)-(b.status==='owned'?1:0))||((po[a.priority]??1)-(po[b.priority]??1))||a.name.localeCompare(b.name));
   document.getElementById('count-'+cat).textContent = data[cat].length;
   if (!items.length) {
-    const ico = cat==='video'?'🕹️':'📦';
+    const ico = '🕹️';
     list.innerHTML = '<div class="empty-state"><span class="pix">'+ico+'</span><p>Nessun gioco qui... per ora!</p></div>';
     return;
   }
@@ -1279,7 +1209,6 @@ function saveEdit(cat, id) {
   const wishBtn = document.getElementById('ef-wish-'+id);
   g.wish = wishBtn ? wishBtn.textContent.trim()==='SÌ' : g.wish;
   if (cat==='video') g.platform = document.getElementById('ef-platform-'+id)?.value || g.platform;
-  if (cat==='other') g.subcat   = document.getElementById('ef-subcat-'+id)?.value.trim() || '';
   const newSt = document.getElementById('ef-status-'+id)?.value || g.status;
   applyGameStatus(cat, g, newSt);
   syncOwned(cat, g);
@@ -1353,20 +1282,22 @@ function addManage() {
   const nameEl = document.getElementById('manage-name');
   const name = nameEl.value.trim();
   if (!name) { showToast('⚠ Inserisci il nome!', true); return; }
-  data.manage.push({
+  const stSel = document.getElementById('manage-status').value;
+  const ng = {
     id: Date.now(), name,
     platform: document.getElementById('manage-platform').value,
-    status: getBtnVal('manage-playing') ? 'playing' : 'standby',
-    playing: getBtnVal('manage-playing'),
+    status: 'standby', playing: false,
     when: parseTags(document.getElementById('manage-when').value).join(', '),
     hours: 0, rating: 0, endDate: '',
     withOthers: getBtnVal('manage-group'),
     partners: getBtnVal('manage-group') ? parseTags(document.getElementById('manage-who').value).join(', ') : '',
-  });
+  };
+  data.manage.push(ng);
+  applyStatus(ng, stSel);
   save();
   nameEl.value=''; document.getElementById('manage-when').value='';
   document.getElementById('manage-who').value=''; resetBtn('manage-group'); toggleWho('manage-group','manage-who-wrap');
-  resetBtn('manage-playing');
+  document.getElementById('manage-status').value='standby';
   renderManage(); renderReport(); renderStats(); updateStats(); renderTagSuggest();
   showToast('✔ '+name+' aggiunto!');
 }
@@ -1453,9 +1384,8 @@ function renderManage() {
     const hint = g.status==='playing' ? 'Clicca per mettere in stand by' : g.status==='standby' ? 'Clicca: ci sto giocando' : 'Clicca per riprenderlo';
     const badge = '<span class="badge '+S.badge+' play-toggle" title="'+hint+'" onclick="toggleManagePlaying('+g.id+')">'+STATUS_ICON[g.status]+' '+(g.status==='playing'?'Ci sto giocando':S.label)+'</span>';
     const hrs = g.hours ? '<span class="chip hours-tag" style="color:var(--green);border-color:var(--green);background:transparent">⏱ '+fmtH(g.hours)+'</span>' : '';
-    const quick = (g.status==='finished' || g.status==='dropped') ? ''
-      : '<button type="button" class="pixel-btn btn-sm btn-fin" onclick="setStatus('+g.id+',\'finished\')">🏆 Finito</button>'
-      + '<button type="button" class="pixel-btn btn-sm btn-drop" onclick="setStatus('+g.id+',\'dropped\')">✖ Droppato</button>';
+    const quick = '<select class="status-sel" title="Cambia stato" onchange="setStatus('+g.id+',this.value)">'
+      + Object.keys(STATUS).map(k=>'<option value="'+k+'"'+(g.status===k?' selected':'')+'>'+STATUS_ICON[k]+' '+(k==='playing'?'Ci sto giocando':STATUS[k].label)+'</option>').join('') + '</select>';
     const plat = g.platform ? '<span class="chip plat">🖥️ '+esc(g.platform)+'</span>' : '';
     const tags = parseTags(g.when).map(t=>'<span class="chip">⏰ '+esc(t)+'</span>').join('');
     const wl = whoList(g);
@@ -1479,7 +1409,7 @@ function renderManage() {
     return '<div class="manage-card is-'+g.status+'">'
       + '<div class="manage-name">'+esc(g.name)+'</div>'
       + '<div class="tags-row">'+plat+who+hrs+tags+'</div>'
-      + quick + badge
+      + badge + quick
       + '<button type="button" class="pixel-btn btn-edit" onclick="toggleManageEditForm('+g.id+')">✏️ Edit</button>'
       + '<button type="button" class="pixel-btn btn-delete" onclick="deleteManage('+g.id+')">✕</button>'
       + editForm + '</div>';
@@ -1578,7 +1508,7 @@ function renderReport() {
 function updateDatalist() {
   const dl = document.getElementById('manage-datalist');
   if (!dl) return;
-  const all = [...new Set([...data.video,...data.other,...data.owned].map(g=>g.name))].sort();
+  const all = [...new Set([...data.video,...data.owned].map(g=>g.name))].sort();
   dl.innerHTML = all.map(n=>'<option value="'+esc(n)+'">').join('');
 }
 
@@ -1825,7 +1755,6 @@ function renderNotes() {
 /* ============ UTILITY ============ */
 function updateStats() {
   document.getElementById('sc-video').textContent  = data.video.length;
-  document.getElementById('sc-other').textContent  = data.other.length;
   document.getElementById('sc-manage').textContent = data.manage.filter(g=>g.status==='playing').length;
   document.getElementById('sc-owned').textContent = data.owned.length;
   document.getElementById('sc-finished').textContent = data.manage.filter(g=>g.status==='finished').length;
@@ -1868,10 +1797,10 @@ function importData(e) {
     try {
       const parsed = JSON.parse(ev.target.result);
       // i backup vecchi non hanno "binge": è opzionale
-      if (!['video','other','manage','notes'].every(k=>Array.isArray(parsed[k]))) {
+      if (!['video','manage','notes'].every(k=>Array.isArray(parsed[k]))) {
         showToast('⚠ File non valido!', true); return;
       }
-      if (!confirm('Importare il backup?\nSovrascrive i dati attuali.\n🕹️ '+parsed.video.length+'  📦 '+parsed.other.length+'  🎮 '+parsed.manage.length)) return;
+      if (!confirm('Importare il backup?\nSovrascrive i dati attuali.\n🕹️ '+parsed.video.length+'  🎮 '+parsed.manage.length)) return;
       data = parsed; migrate(); save(); renderAll();
       showToast('✔ Dati importati!');
     } catch { showToast('⚠ Errore lettura file!', true); }
@@ -1973,8 +1902,8 @@ async function syncPull() {
     if (!j.content) throw new Error('File vuoto o troppo grande.');
     const parsed = JSON.parse(b64dec(j.content));
     const meta = parsed._meta || {}; delete parsed._meta;
-    if (!['video','other','manage','notes'].every(k=>Array.isArray(parsed[k]))) throw new Error('Il file remoto non è un backup valido del Game Tracker.');
-    const n = o => (o.video.length+o.other.length);
+    if (!['video','manage','notes'].every(k=>Array.isArray(parsed[k]))) throw new Error('Il file remoto non è un backup valido del Game Tracker.');
+    const n = o => o.video.length;
     const when = meta.savedAt ? new Date(meta.savedAt).toLocaleString('it-IT') : 'data sconosciuta';
     if (!confirm('Scaricare i dati da GitHub?\nSovrascrive quelli di questo dispositivo.\n\nRemoto: '+n(parsed)+' giochi in wishlist, '+(parsed.owned||[]).length+' posseduti ('+when+')\nQui: '+n(data)+' giochi in wishlist, '+data.owned.length+' posseduti')) { syncStatus('Pull annullato.'); return; }
     data = parsed; migrate(); save(); renderAll();
