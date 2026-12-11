@@ -222,7 +222,9 @@
       "endDate": "",
       "withOthers": false,
       "partners": "",
-      "statusAt": "2026-12-11"
+      "statusAt": "2026-12-11",
+      "onlyYear": "",
+      "hoursYear": {}
     },
     {
       "id": 1779959067317,
@@ -236,7 +238,9 @@
       "endDate": "",
       "withOthers": false,
       "partners": "",
-      "statusAt": "2026-12-11"
+      "statusAt": "2026-12-11",
+      "onlyYear": "",
+      "hoursYear": {}
     },
     {
       "id": 1779976342341,
@@ -245,12 +249,16 @@
       "when": "Sporadicamente",
       "platform": "Nintendo Switch 2",
       "status": "playing",
-      "hours": 0,
+      "hours": 50,
       "rating": 0,
       "endDate": "",
       "withOthers": false,
       "partners": "",
-      "statusAt": "2026-12-11"
+      "statusAt": "2026-12-11",
+      "onlyYear": "",
+      "hoursYear": {
+        "2026": 50
+      }
     },
     {
       "id": 1796988340113,
@@ -264,7 +272,9 @@
       "endDate": "2026-12-11",
       "withOthers": false,
       "partners": "",
-      "statusAt": "2026-12-11"
+      "statusAt": "2026-12-11",
+      "onlyYear": "",
+      "hoursYear": {}
     },
     {
       "id": 1796988370406,
@@ -273,12 +283,16 @@
       "status": "playing",
       "playing": true,
       "when": "Sporadicamente",
-      "hours": 0,
+      "hours": 80,
       "rating": 0,
       "endDate": "",
       "withOthers": false,
       "partners": "",
-      "statusAt": "2026-12-11"
+      "statusAt": "2026-12-11",
+      "onlyYear": "",
+      "hoursYear": {
+        "x": 80
+      }
     },
     {
       "id": 1796988383984,
@@ -292,7 +306,9 @@
       "endDate": "2026-12-11",
       "withOthers": false,
       "partners": "",
-      "statusAt": "2026-12-11"
+      "statusAt": "2026-12-11",
+      "onlyYear": "",
+      "hoursYear": {}
     },
     {
       "id": 1796988590971,
@@ -306,7 +322,9 @@
       "endDate": "",
       "withOthers": false,
       "partners": "",
-      "statusAt": "2026-12-11"
+      "statusAt": "2026-12-11",
+      "onlyYear": "",
+      "hoursYear": {}
     },
     {
       "id": 1796988741344,
@@ -320,7 +338,9 @@
       "endDate": "",
       "withOthers": false,
       "partners": "",
-      "statusAt": "2026-12-11"
+      "statusAt": "2026-12-11",
+      "onlyYear": "",
+      "hoursYear": {}
     },
     {
       "id": 1796988750922,
@@ -334,7 +354,9 @@
       "endDate": "",
       "withOthers": false,
       "partners": "",
-      "statusAt": "2026-12-11"
+      "statusAt": "2026-12-11",
+      "onlyYear": "2026",
+      "hoursYear": {}
     },
     {
       "id": 1796988765906,
@@ -348,7 +370,9 @@
       "endDate": "",
       "withOthers": true,
       "partners": "Erika",
-      "statusAt": "2026-12-11"
+      "statusAt": "2026-12-11",
+      "onlyYear": "",
+      "hoursYear": {}
     },
     {
       "id": 1796988785927,
@@ -362,7 +386,9 @@
       "endDate": "",
       "withOthers": true,
       "partners": "Erika",
-      "statusAt": "2026-12-11"
+      "statusAt": "2026-12-11",
+      "onlyYear": "",
+      "hoursYear": {}
     },
     {
       "id": 1796988808277,
@@ -376,7 +402,9 @@
       "endDate": "",
       "withOthers": false,
       "partners": "",
-      "statusAt": "2026-12-11"
+      "statusAt": "2026-12-11",
+      "onlyYear": "2026",
+      "hoursYear": {}
     },
     {
       "id": 1796988817238,
@@ -390,7 +418,9 @@
       "endDate": "2026-12-11",
       "withOthers": false,
       "partners": "",
-      "statusAt": "2026-12-11"
+      "statusAt": "2026-12-11",
+      "onlyYear": "",
+      "hoursYear": {}
     },
     {
       "id": 1796989017695,
@@ -404,7 +434,9 @@
       "endDate": "2026-12-11",
       "withOthers": false,
       "partners": "",
-      "statusAt": "2026-12-11"
+      "statusAt": "2026-12-11",
+      "onlyYear": "",
+      "hoursYear": {}
     },
     {
       "id": 1796989034586,
@@ -413,12 +445,16 @@
       "status": "standby",
       "playing": false,
       "when": "Sporadicamente",
-      "hours": 0,
+      "hours": 7,
       "rating": 0,
       "endDate": "",
       "withOthers": false,
       "partners": "",
-      "statusAt": "2026-12-11"
+      "statusAt": "2026-12-11",
+      "onlyYear": "",
+      "hoursYear": {
+        "2026": 7
+      }
     },
     {
       "id": 1796989043014,
@@ -432,7 +468,9 @@
       "endDate": "2026-12-11",
       "withOthers": false,
       "partners": "",
-      "statusAt": "2026-12-11"
+      "statusAt": "2026-12-11",
+      "onlyYear": "",
+      "hoursYear": {}
     },
     {
       "id": 1796989047810,
@@ -446,7 +484,9 @@
       "endDate": "2026-12-11",
       "withOthers": false,
       "partners": "",
-      "statusAt": "2026-12-11"
+      "statusAt": "2026-12-11",
+      "onlyYear": "",
+      "hoursYear": {}
     },
     {
       "id": 1796989058920,
@@ -460,7 +500,9 @@
       "endDate": "",
       "withOthers": false,
       "partners": "",
-      "statusAt": "2026-12-11"
+      "statusAt": "2026-12-11",
+      "onlyYear": "",
+      "hoursYear": {}
     },
     {
       "id": 1796989067087,
@@ -474,7 +516,9 @@
       "endDate": "",
       "withOthers": false,
       "partners": "",
-      "statusAt": "2026-12-11"
+      "statusAt": "2026-12-11",
+      "onlyYear": "",
+      "hoursYear": {}
     },
     {
       "id": 1796989071464,
@@ -488,7 +532,9 @@
       "endDate": "2026-12-11",
       "withOthers": false,
       "partners": "",
-      "statusAt": "2026-12-11"
+      "statusAt": "2026-12-11",
+      "onlyYear": "",
+      "hoursYear": {}
     },
     {
       "id": 1796989079966,
@@ -502,7 +548,9 @@
       "endDate": "",
       "withOthers": false,
       "partners": "",
-      "statusAt": "2026-12-11"
+      "statusAt": "2026-12-11",
+      "onlyYear": "",
+      "hoursYear": {}
     },
     {
       "id": 1796989093653,
@@ -516,7 +564,9 @@
       "endDate": "",
       "withOthers": true,
       "partners": "Erika",
-      "statusAt": "2026-12-11"
+      "statusAt": "2026-12-11",
+      "onlyYear": "",
+      "hoursYear": {}
     },
     {
       "id": 1796989318677,
@@ -530,7 +580,9 @@
       "endDate": "",
       "withOthers": false,
       "partners": "",
-      "statusAt": "2026-12-11"
+      "statusAt": "2026-12-11",
+      "onlyYear": "2026",
+      "hoursYear": {}
     },
     {
       "id": 1796989326603,
@@ -544,7 +596,9 @@
       "endDate": "2026-12-11",
       "withOthers": false,
       "partners": "",
-      "statusAt": "2026-12-11"
+      "statusAt": "2026-12-11",
+      "onlyYear": "",
+      "hoursYear": {}
     },
     {
       "id": 1796989334504,
@@ -558,7 +612,9 @@
       "endDate": "",
       "withOthers": false,
       "partners": "",
-      "statusAt": "2026-12-11"
+      "statusAt": "2026-12-11",
+      "onlyYear": "",
+      "hoursYear": {}
     },
     {
       "id": 1796989341651,
@@ -567,12 +623,16 @@
       "status": "dropped",
       "playing": false,
       "when": "",
-      "hours": 0,
+      "hours": 12,
       "rating": 0,
       "endDate": "2026-12-11",
       "withOthers": false,
       "partners": "",
-      "statusAt": "2026-12-11"
+      "statusAt": "2026-12-11",
+      "onlyYear": "",
+      "hoursYear": {
+        "2026": 12
+      }
     },
     {
       "id": 1796989346932,
@@ -586,7 +646,9 @@
       "endDate": "2026-12-11",
       "withOthers": false,
       "partners": "",
-      "statusAt": "2026-12-11"
+      "statusAt": "2026-12-11",
+      "onlyYear": "",
+      "hoursYear": {}
     },
     {
       "id": 1796989353164,
@@ -600,7 +662,9 @@
       "endDate": "",
       "withOthers": false,
       "partners": "",
-      "statusAt": "2026-12-11"
+      "statusAt": "2026-12-11",
+      "onlyYear": "",
+      "hoursYear": {}
     },
     {
       "id": 1796989357224,
@@ -614,7 +678,9 @@
       "endDate": "2026-12-11",
       "withOthers": false,
       "partners": "",
-      "statusAt": "2026-12-11"
+      "statusAt": "2026-12-11",
+      "onlyYear": "",
+      "hoursYear": {}
     },
     {
       "id": 1796989361672,
@@ -628,7 +694,9 @@
       "endDate": "2026-12-11",
       "withOthers": false,
       "partners": "",
-      "statusAt": "2026-12-11"
+      "statusAt": "2026-12-11",
+      "onlyYear": "",
+      "hoursYear": {}
     },
     {
       "id": 1796989426401,
@@ -642,7 +710,9 @@
       "endDate": "",
       "withOthers": true,
       "partners": "Erika",
-      "statusAt": "2026-12-11"
+      "statusAt": "2026-12-11",
+      "onlyYear": "",
+      "hoursYear": {}
     },
     {
       "id": 1796989444460,
@@ -651,12 +721,16 @@
       "status": "finished",
       "playing": false,
       "when": "",
-      "hours": 0,
+      "hours": 30,
       "rating": 0,
       "endDate": "2026-12-11",
       "withOthers": false,
       "partners": "",
-      "statusAt": "2026-12-11"
+      "statusAt": "2026-12-11",
+      "onlyYear": "",
+      "hoursYear": {
+        "2026": 30
+      }
     },
     {
       "id": 1796989456712,
@@ -670,7 +744,9 @@
       "endDate": "",
       "withOthers": false,
       "partners": "",
-      "statusAt": "2026-12-11"
+      "statusAt": "2026-12-11",
+      "onlyYear": "",
+      "hoursYear": {}
     },
     {
       "id": 1796989461237,
@@ -679,12 +755,16 @@
       "status": "finished",
       "playing": false,
       "when": "",
-      "hours": 0,
+      "hours": 35,
       "rating": 0,
       "endDate": "2026-12-11",
       "withOthers": false,
       "partners": "",
-      "statusAt": "2026-12-11"
+      "statusAt": "2026-12-11",
+      "onlyYear": "",
+      "hoursYear": {
+        "x": 35
+      }
     },
     {
       "id": 1796989494777,
@@ -698,7 +778,9 @@
       "endDate": "2026-12-11",
       "withOthers": false,
       "partners": "",
-      "statusAt": "2026-12-11"
+      "statusAt": "2026-12-11",
+      "onlyYear": "",
+      "hoursYear": {}
     },
     {
       "id": 1796989504004,
@@ -712,7 +794,9 @@
       "endDate": "",
       "withOthers": false,
       "partners": "",
-      "statusAt": "2026-12-11"
+      "statusAt": "2026-12-11",
+      "onlyYear": "",
+      "hoursYear": {}
     },
     {
       "id": 1796989643222,
@@ -726,7 +810,9 @@
       "endDate": "",
       "withOthers": false,
       "partners": "",
-      "statusAt": "2026-12-11"
+      "statusAt": "2026-12-11",
+      "onlyYear": "",
+      "hoursYear": {}
     },
     {
       "id": 1796989651735,
@@ -740,7 +826,9 @@
       "endDate": "",
       "withOthers": false,
       "partners": "",
-      "statusAt": "2026-12-11"
+      "statusAt": "2026-12-11",
+      "onlyYear": "2026",
+      "hoursYear": {}
     },
     {
       "id": 1796990049425,
@@ -749,12 +837,16 @@
       "status": "playing",
       "playing": true,
       "when": "Sporadicamente",
-      "hours": 0,
+      "hours": 6,
       "rating": 0,
       "endDate": "",
       "withOthers": false,
       "partners": "",
-      "statusAt": "2026-12-11"
+      "statusAt": "2026-12-11",
+      "onlyYear": "",
+      "hoursYear": {
+        "2026": 6
+      }
     },
     {
       "id": 1796990052896,
@@ -768,7 +860,9 @@
       "endDate": "2026-12-11",
       "withOthers": false,
       "partners": "",
-      "statusAt": "2026-12-11"
+      "statusAt": "2026-12-11",
+      "onlyYear": "2026",
+      "hoursYear": {}
     },
     {
       "id": 1796990067788,
@@ -782,7 +876,9 @@
       "endDate": "",
       "withOthers": false,
       "partners": "",
-      "statusAt": "2026-12-11"
+      "statusAt": "2026-12-11",
+      "onlyYear": "",
+      "hoursYear": {}
     },
     {
       "id": 1796990091164,
@@ -796,7 +892,9 @@
       "endDate": "",
       "withOthers": true,
       "partners": "Erika, Annalisa",
-      "statusAt": "2026-12-11"
+      "statusAt": "2026-12-11",
+      "onlyYear": "2026",
+      "hoursYear": {}
     },
     {
       "id": 1796990105272,
@@ -810,7 +908,9 @@
       "endDate": "",
       "withOthers": true,
       "partners": "Erika",
-      "statusAt": "2026-12-11"
+      "statusAt": "2026-12-11",
+      "onlyYear": "",
+      "hoursYear": {}
     },
     {
       "id": 1796990119002,
@@ -824,7 +924,9 @@
       "endDate": "",
       "withOthers": false,
       "partners": "",
-      "statusAt": "2026-12-11"
+      "statusAt": "2026-12-11",
+      "onlyYear": "",
+      "hoursYear": {}
     },
     {
       "id": 1796990124657,
@@ -838,7 +940,9 @@
       "endDate": "2026-12-11",
       "withOthers": false,
       "partners": "",
-      "statusAt": "2026-12-11"
+      "statusAt": "2026-12-11",
+      "onlyYear": "",
+      "hoursYear": {}
     },
     {
       "id": 1796990132700,
@@ -852,7 +956,9 @@
       "endDate": "",
       "withOthers": false,
       "partners": "",
-      "statusAt": "2026-12-11"
+      "statusAt": "2026-12-11",
+      "onlyYear": "",
+      "hoursYear": {}
     },
     {
       "id": 1796990147472,
@@ -866,7 +972,9 @@
       "endDate": "2026-12-11",
       "withOthers": true,
       "partners": "Erika",
-      "statusAt": "2026-12-11"
+      "statusAt": "2026-12-11",
+      "onlyYear": "",
+      "hoursYear": {}
     },
     {
       "id": 1796990157660,
@@ -875,12 +983,16 @@
       "status": "standby",
       "playing": false,
       "when": "",
-      "hours": 0,
+      "hours": 28,
       "rating": 0,
       "endDate": "",
       "withOthers": false,
       "partners": "",
-      "statusAt": "2026-12-11"
+      "statusAt": "2026-12-11",
+      "onlyYear": "",
+      "hoursYear": {
+        "2026": 28
+      }
     },
     {
       "id": 1796990171780,
@@ -894,7 +1006,9 @@
       "endDate": "",
       "withOthers": true,
       "partners": "Erika, Rodolfo",
-      "statusAt": "2026-12-11"
+      "statusAt": "2026-12-11",
+      "onlyYear": "",
+      "hoursYear": {}
     },
     {
       "id": 1797003801099,
@@ -908,7 +1022,43 @@
       "rating": 0,
       "endDate": "2026-12-11",
       "withOthers": false,
-      "partners": ""
+      "partners": "",
+      "onlyYear": "2026",
+      "hoursYear": {}
+    },
+    {
+      "id": 1797005367992,
+      "name": "Pokémon Arceus",
+      "statusAt": "2026-12-11",
+      "platform": "Nintendo Switch 2",
+      "status": "finished",
+      "playing": false,
+      "when": "",
+      "hours": 26,
+      "rating": 0,
+      "endDate": "2026-12-11",
+      "withOthers": false,
+      "partners": "",
+      "hoursYear": {
+        "2026": 26
+      },
+      "onlyYear": ""
+    },
+    {
+      "id": 1797005583283,
+      "name": "Petit Planet",
+      "statusAt": "2026-12-11",
+      "platform": "PC",
+      "status": "playing",
+      "playing": true,
+      "when": "",
+      "hours": 0,
+      "rating": 0,
+      "endDate": "",
+      "withOthers": false,
+      "partners": "",
+      "onlyYear": "",
+      "hoursYear": {}
     }
   ],
   "notes": [
@@ -1634,14 +1784,31 @@
       "edition": "Deluxe",
       "note": "",
       "subcat": ""
+    },
+    {
+      "id": 1797005357243,
+      "cat": "video",
+      "srcId": null,
+      "name": "Pokémon Arceus",
+      "platform": "Switch 2",
+      "price": 60,
+      "date": "",
+      "format": "",
+      "edition": "",
+      "note": "",
+      "subcat": ""
     }
   ],
   "views": [],
   "plays": [],
   "goty": {},
+  "flags": {
+    "only2026": true,
+    "only2026fix": true
+  },
   "_meta": {
     "app": "niky-game-tracker",
-    "build": 24,
-    "savedAt": "2026-12-11T15:54:30.589Z"
+    "build": 26,
+    "savedAt": "2026-12-11T16:14:58.717Z"
   }
 }
