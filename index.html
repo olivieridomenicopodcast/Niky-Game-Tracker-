@@ -894,7 +894,8 @@
   <section class="section" id="sec-stats">
     <div class="section-header">
       <span class="section-title">📈 Statistiche</span>
-      <select id="stats-year" class="filter-select" style="margin-left:auto;" onchange="setStatsYear(this.value)"></select>
+      <button type="button" class="pixel-btn btn-add btn-sm" style="margin-left:auto;" onclick="openWrapped(statsYear==='all'?String(new Date().getFullYear()):statsYear)">🎁 Wrapped</button>
+      <select id="stats-year" class="filter-select" onchange="setStatsYear(this.value)"></select>
     </div>
     <div class="summary-cards" id="stats-kpi"></div>
     <div class="stats-grid" id="stats-panels"></div>
@@ -967,8 +968,8 @@
 <script>
 /* ============ VERSIONE ============ */
 // Incrementa BUILD ad ogni rilascio: il pulsante "Aggiornamenti" confronta questo numero con quello online.
-const BUILD = 21;
-const VERSION = '4.2.1';
+const BUILD = 22;
+const VERSION = '4.2.2';
 
 /* ============ DATI ============ */
 const PLAT_TO_MANAGE = { 'PC':'PC', 'PS5':'PlayStation 5', 'Switch 2':'Nintendo Switch 2' };
