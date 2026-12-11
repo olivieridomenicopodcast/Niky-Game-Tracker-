@@ -968,8 +968,8 @@
 <script>
 /* ============ VERSIONE ============ */
 // Incrementa BUILD ad ogni rilascio: il pulsante "Aggiornamenti" confronta questo numero con quello online.
-const BUILD = 22;
-const VERSION = '4.2.2';
+const BUILD = 23;
+const VERSION = '4.2.3';
 
 /* ============ DATI ============ */
 const PLAT_TO_MANAGE = { 'PC':'PC', 'PS5':'PlayStation 5', 'Switch 2':'Nintendo Switch 2' };
@@ -1611,7 +1611,20 @@ function wrappedData(year) {
   const fin = ended.filter(g=>g.status==='finished');
   const sessH = data.plays.filter(p=>inY(p.date)).reduce((s,p)=>s+p.min,0)/60;
   const hoursFin = fin.reduce((s,g)=>s+hrs(g),0);
-  const top = fin.slice().sort((a,b)=>b.rating-a.rating||hrs(b)-hrs(a))[0] || null;
+  // gioco dell'anno: qualsiasi gioco giocato nell'anno (sessioni) o finito nell'anno, non solo i finiti.
+  // Vince il voto più alto, poi il tempo giocato nell'anno, poi le ore totali.
+  const cand = new Map();
+  const same = (p, g) => p.game.toLowerCase()===g.name.toLowerCase() && (!p.platform || !g.platform || p.platform===g.platform);
+  data.manage.forEach(g => {
+    const yMin = data.plays.filter(p => inY(p.date) && same(p, g)).reduce((s,p)=>s+p.min,0);
+    const finY = g.status==='finished' && inY(g.endDate);
+    if (yMin>0 || finY) cand.set(g.name.toLowerCase()+'|'+g.platform, { name:g.name, rating:g.rating||0, yMin, h:hrs(g) });
+  });
+  data.plays.filter(p => inY(p.date) && !data.manage.some(g => same(p, g))).forEach(p => {
+    const k = p.game.toLowerCase()+'|'+p.platform; const c = cand.get(k) || { name:p.game, rating:0, yMin:0, h:0 };
+    c.yMin += p.min; c.h = c.yMin/60; cand.set(k, c);
+  });
+  const top = [...cand.values()].filter(c => c.rating>0 || c.yMin>0 || c.h>0).sort((a,b)=>b.rating-a.rating||b.yMin-a.yMin||b.h-a.h)[0] || null;
   const count = (arr, f) => { const m = {}; arr.forEach(g => f(g).forEach(k => { m[k]=(m[k]||0)+1; })); return Object.entries(m).sort((a,b)=>b[1]-a[1])[0]; };
   const plat = count(ended, g => g.platform ? [g.platform] : []);
   const buddy = count(ended, g => whoList(g));
@@ -1641,7 +1654,7 @@ function drawWrapped(year) {
   const fit = (t, max) => { let s = String(t); c.font = '800 84px '+font; while (c.measureText(s).width > max && s.length>3) s = s.slice(0,-2); return s===String(t)?s:s.trim()+'…'; };
   block(400, String(w.fin), 'giochi finiti'+(w.drop?' · '+w.drop+' droppati':''), v('--yellow'));
   block(590, String(r2(w.hours)).replace('.',',')+' h', w.hoursLabel, v('--green'));
-  block(780, w.top ? fit(w.top.name, W-240) : '—', w.top ? 'gioco dell\'anno'+(w.top.rating?' · '+'★'.repeat(w.top.rating):'') : 'gioco dell\'anno (finisci e vota un gioco!)', v('--accent'));
+  block(780, w.top ? fit(w.top.name, W-240) : '—', w.top ? 'gioco dell\'anno'+(w.top.rating?' · '+'★'.repeat(w.top.rating):'')+(w.top.yMin?' · '+fmtDur(w.top.yMin):'') : 'gioco dell\'anno · ancora nessun dato', v('--accent'));
   block(970, w.plat ? fit(w.plat[0], W-240) : '—', 'piattaforma più giocata'+(w.plat?' · '+w.plat[1]+(w.plat[1]===1?' gioco':' giochi'):''), v('--purple'));
   block(1160, w.buddy ? 'con '+fit(w.buddy[0], W-420) : (w.got+' nuovi'), w.buddy ? 'compagno di giochi · '+w.buddy[1]+(w.buddy[1]===1?' gioco':' giochi') : 'giochi ottenuti'+(w.spent?' · '+fmtEur(w.spent):''), v('--accent2'));
   return cv;
