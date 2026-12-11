@@ -854,9 +854,10 @@
         <div class="form-group" style="flex:2;min-width:200px"><label>Gioco</label><input type="text" id="tp-o-game" list="tp-datalist" placeholder="Scrivi o scegli un gioco…" autocomplete="off"></div>
         <div class="form-group"><label>Ore da aggiungere</label><input type="number" id="tp-o-h" min="0" step="1" placeholder="0"></div>
         <div class="form-group"><label>minuti</label><input type="number" id="tp-o-m" min="0" max="59" placeholder="0"></div>
+        <div class="form-group" style="min-width:200px"><label>In che anno le hai giocate?</label><select id="tp-o-year"></select></div>
         <button type="button" class="pixel-btn btn-add" onclick="tpAddOld()">➕ Aggiungi alle ore</button>
       </div>
-      <div class="empty-mini">Si sommano alle ore del gioco in Gestione e nelle Statistiche, ma non finiscono nella heatmap né nelle fasce orarie, perché non hanno una data.</div>
+      <div class="empty-mini">Si sommano al totale del gioco. Se scegli l'anno, contano anche nel Wrapped e nel GOTY di quell'anno. Non finiscono nella heatmap né nelle fasce orarie, perché non hanno una data precisa.</div>
     </div>
     <div class="section-header" style="margin-top:22px"><span class="section-title sub">📊 Statistiche di gioco</span></div>
     <div class="filter-bar">
@@ -998,8 +999,8 @@
 <script>
 /* ============ VERSIONE ============ */
 // Incrementa BUILD ad ogni rilascio: il pulsante "Aggiornamenti" confronta questo numero con quello online.
-const BUILD = 24;
-const VERSION = '4.3';
+const BUILD = 25;
+const VERSION = '4.4';
 
 /* ============ DATI ============ */
 const PLAT_TO_MANAGE = { 'PC':'PC', 'PS5':'PlayStation 5', 'Switch 2':'Nintendo Switch 2' };
@@ -1025,7 +1026,7 @@ const GSTATUS = {
 const OWN_CAT = { video:'🕹️' };
 const KEYS = ['video','manage','binge','notes','owned','views','plays'];
 
-let data = { video:[], manage:[], binge:[], notes:[], owned:[], views:[], plays:[], goty:{} };
+let data = { video:[], manage:[], binge:[], notes:[], owned:[], views:[], plays:[], goty:{}, flags:{} };
 let filters = { video:'all' };
 let report = { status:'all', platform:'all', tag:'', who:'all' };
 let statsYear = 'all';
@@ -1087,9 +1088,18 @@ function migrate() {
     delete g.sessions;
     if (g.timerStart>0 && !localStorage.getItem(TP_KEY)) localStorage.setItem(TP_KEY, JSON.stringify({ game:g.name, platform:g.platform||'', start:g.timerStart }));
     delete g.timerStart;
+    g.onlyYear = g.onlyYear || '';
+    if (!g.hoursYear || typeof g.hoursYear!=='object') g.hoursYear = {};
   });
   if (!data.goty || typeof data.goty!=='object' || Array.isArray(data.goty)) data.goty = {};
+  if (!data.flags || typeof data.flags!=='object' || Array.isArray(data.flags)) data.flags = {};
   data.binge.forEach(b => { if (!Array.isArray(b.games)) b.games = []; });
+  // una tantum: i giochi già in lista a dicembre 2026 sono stati giocati solo nel 2026 (Animal Crossing escluso)
+  if (!data.flags.only2026) {
+    const L = new Set([1779958935357, 1779959067317, 1779976342341, 1796988340113, 1796988383984, 1796988590971, 1796988741344, 1796988750922, 1796988765906, 1796988785927, 1796988808277, 1796988817238, 1796989017695, 1796989034586, 1796989043014, 1796989047810, 1796989058920, 1796989067087, 1796989071464, 1796989079966, 1796989093653, 1796989318677, 1796989326603, 1796989334504, 1796989341651, 1796989346932, 1796989353164, 1796989357224, 1796989361672, 1796989426401, 1796989444460, 1796989456712, 1796989461237, 1796989494777, 1796989504004, 1796989643222, 1796989651735, 1796990049425, 1796990052896, 1796990067788, 1796990091164, 1796990105272, 1796990119002, 1796990124657, 1796990132700, 1796990147472, 1796990157660, 1796990171780, 1797003801099]);
+    data.manage.forEach(g => { if (L.has(g.id) && !g.onlyYear) g.onlyYear = '2026'; });
+    data.flags.only2026 = true;
+  }
   data.plays = data.plays.filter(p => p && p.game && /^\d{4}-\d{2}-\d{2}$/.test(p.date||'') && (parseInt(p.min,10)>0));
   data.plays.forEach(p => { p.min = parseInt(p.min,10); p.platform = p.platform||''; p.start = p.start||''; p.end = p.end||''; p.src = p.src||'manual'; });
   ['video'].forEach(c => data[c].forEach(g => {
@@ -1381,6 +1391,8 @@ function renderTime() {
   const sec = document.getElementById('tp-live'); if (!sec) return;
   const keepGame = (document.getElementById('tp-game')||{}).value || '';
   // datalist
+  const oy = document.getElementById('tp-o-year');
+  if (oy && !oy.options.length) { const cy = new Date().getFullYear(); oy.innerHTML = '<option value="x">Non so / in più anni (conta solo nel totale)</option>' + [0,1,2,3].map(i=>'<option value="'+(cy-i)+'">Tutte nel '+(cy-i)+(i===0?' (conta per Wrapped e GOTY)':'')+'</option>').join(''); }
   const dl = document.getElementById('tp-datalist'); if (dl) dl.innerHTML = tpPool().map(x=>'<option value="'+esc(x.label)+'"></option>').join('');
   // cronometro
   const t = tpTimer();
@@ -1470,6 +1482,9 @@ function playMinFor(g) {
 }
 /* Ore di un gioco = ore "pregresse" scritte a mano (g.hours) + tutte le sessioni di Time to Play */
 function playH(g) { return playMinFor(g)/60; }
+/* ore "a mano" di un gioco attribuite a un anno: quelle taggate esplicitamente + (se "giocato solo nell'anno") tutto il resto */
+function hoursYearSum(g) { return Object.values(g.hoursYear||{}).reduce((a,b)=>a+b,0); }
+function yearManual(g, y) { let v = (g.hoursYear||{})[y] || 0; if (g.onlyYear===y) v += Math.max(0, (g.hours||0) - hoursYearSum(g)); return v; }
 function hrs(g) { return r2((g.hours||0) + playH(g)); }
 function gameHours(g) { return hrs(g); }
 function matchManage(name, platform) {
@@ -1488,9 +1503,12 @@ function tpAddOld() {
     data.manage.push(g);
   }
   g.hours = r2((g.hours||0) + h);
+  const yr = document.getElementById('tp-o-year').value || 'x';
+  if (!g.hoursYear) g.hoursYear = {};
+  g.hoursYear[yr] = r2((g.hoursYear[yr]||0) + h);
   ['tp-o-game','tp-o-h','tp-o-m'].forEach(i => document.getElementById(i).value = '');
   save(); refreshManage(); renderTime();
-  showToast('🕰️ +'+fmtDur(h*60)+' su '+g.name+' · totale '+fmtH(hrs(g)));
+  showToast('🕰️ +'+fmtDur(h*60)+' su '+g.name+(yr==='x'?'':' (nel '+yr+')')+' · totale '+fmtH(hrs(g)));
 }
 
 /* ---- 🏆 GOTY: cerimonia a tappe ---- */
@@ -1525,12 +1543,13 @@ function gotyCands(year) {
     c.yMin += p.min; c.days.add(p.date); c.sessions++;
   });
   data.manage.forEach(g => {
-    const finY = g.status==='finished' && inY(g.endDate);
-    const c = m.get((g.name+'|'+(g.platform||'')).toLowerCase()) || (finY ? get(g.name, g.platform) : null);
+    const ym = yearManual(g, year)*60;     // ore inserite a mano attribuite a quest'anno
+    if (ym>0) get(g.name, g.platform).yMin += ym;
+    const c = m.get((g.name+'|'+(g.platform||'')).toLowerCase());
     if (!c) return;
-    c.fin = finY; c.social = !!g.withOthers; c.rating = g.rating||0; c.h = hrs(g);
+    c.fin = g.status==='finished' && inY(g.endDate); c.social = !!g.withOthers; c.rating = g.rating||0; c.h = hrs(g);
   });
-  const arr = [...m.values()].map(c => Object.assign(c, { days:c.days.size, weight: c.yMin>0 ? c.yMin : (c.fin ? c.h*30 : 0) })).filter(c => c.weight>0);
+  const arr = [...m.values()].map(c => Object.assign(c, { days:c.days.size, weight: c.yMin })).filter(c => c.weight>0);
   arr.sort((a,b) => b.weight-a.weight || b.days-a.days || a.name.localeCompare(b.name,'it'));
   const top = arr.slice(0, GOTY_TOP);
   const mxW = Math.max(1,...top.map(c=>c.weight)), mxD = Math.max(1,...top.map(c=>c.days));
@@ -1614,7 +1633,7 @@ function renderGoty() {
     const c = gotyCands(gotyYear);
     box.innerHTML = '<div class="extra-box"><div class="add-form-title">🏆 Game of the Year '+gotyYear+'</div>'
       + '<p style="margin-bottom:10px">Il vincitore lo decidiamo insieme, ma non lo scegli tu: ti faccio delle domande e il resto lo calcola l\'app. <b>Sarà una sorpresa.</b></p>'
-      + '<ol class="goty-how"><li><b>I 10 più giocati.</b> Entrano in gara i '+GOTY_TOP+' giochi a cui hai giocato di più nell\'anno (dalle sessioni di Time to Play).</li>'
+      + '<ol class="goty-how"><li><b>I 10 più giocati.</b> Entrano in gara i '+GOTY_TOP+' giochi a cui hai giocato di più nell\'anno (sessioni di Time to Play più le ore vecchie che hai segnato come giocate quell\'anno).</li>'
       + '<li><b>Nomination.</b> Rispondi a '+NOM_Q.length+' domande scegliendo i giochi: unendo le risposte con il tempo, i giorni di gioco, i finiti e il gioco in compagnia, l\'app sceglie i '+GOTY_NOM+' nominati.</li>'
       + '<li><b>Finale.</b> Dai un voto da 1 a 5 ai nominati su '+FIN_Q.length+' domande (divertimento, emozione, voglia di tornarci, sorpresa, memorabilità).</li>'
       + '<li><b>Verdetto.</b> Il punteggio finale mescola le tue risposte con i dati di gioco. Poi il "rullo di tamburi" e il vincitore!</li></ol>'
@@ -1795,7 +1814,7 @@ function wrappedData(year) {
   const inY = d => (d||'').slice(0,4)===year;
   const ended = data.manage.filter(g => (g.status==='finished'||g.status==='dropped') && inY(g.endDate));
   const fin = ended.filter(g=>g.status==='finished');
-  const sessH = data.plays.filter(p=>inY(p.date)).reduce((s,p)=>s+p.min,0)/60;
+  const sessH = data.plays.filter(p=>inY(p.date)).reduce((s,p)=>s+p.min,0)/60 + data.manage.reduce((s,g)=>s+yearManual(g,year),0);
   const hoursFin = fin.reduce((s,g)=>s+hrs(g),0);
   // il gioco dell'anno lo decide la cerimonia GOTY (scheda 🏆 GOTY): qui lo leggo soltanto
   const gw = gotyWinner(year);
@@ -1804,7 +1823,7 @@ function wrappedData(year) {
   const plat = count(ended, g => g.platform ? [g.platform] : []);
   const buddy = count(ended, g => whoList(g));
   const got = data.owned.filter(o => inY(o.date)); 
-  return { year, fin:fin.length, drop:ended.length-fin.length, hours: sessH || hoursFin, hoursLabel: sessH ? 'ore registrate' : 'ore nei giochi finiti', top, plat, buddy, got:got.length, spent:got.reduce((s,o)=>s+o.price,0) };
+  return { year, fin:fin.length, drop:ended.length-fin.length, hours: sessH, hoursLabel: 'ore giocate nel '+year, top, plat, buddy, got:got.length, spent:got.reduce((s,o)=>s+o.price,0) };
 }
 function drawWrapped(year) {
   const w = wrappedData(year), W = 1080, H = 1350;
@@ -2422,6 +2441,7 @@ function renderManage() {
       + '<div class="form-group" id="em-whowrap-'+g.id+'" style="min-width:160px;flex:2;'+(g.withOthers?'':'display:none;')+'"><label>Con chi</label><input type="text" id="em-who-'+g.id+'" value="'+esc(g.partners||'')+'" placeholder="es. Erika, Rodolfo"></div>'
       + '<div class="form-group" style="min-width:120px;flex:0;"><label>Stato</label><select id="em-status-'+g.id+'">'+stOpts+'</select></div>'
       + '<div class="form-group" style="min-width:90px;flex:0;"><label>Ore totali</label><input type="number" min="0" step="0.5" id="em-hours-'+g.id+'" value="'+(hrs(g)||'')+'" title="Comprende le sessioni di Time to Play"></div>'
+      + '<div class="form-group" style="min-width:150px;flex:0;"><label>Giocato solo nel '+new Date().getFullYear()+'?</label><button type="button" class="toggle-btn '+(g.onlyYear===String(new Date().getFullYear())?'yes':'no')+'" id="em-only-'+g.id+'" onclick="toggleBtn(this)" title="Le ore inserite a mano le ho giocate tutte quest\'anno: contano per Wrapped e GOTY">'+(g.onlyYear===String(new Date().getFullYear())?'SÌ':'NO')+'</button></div>'
       + '<div class="form-group" style="min-width:140px;flex:0;"><label>Data fine (facoltativa)</label><input type="date" id="em-end-'+g.id+'" value="'+esc(g.endDate||'')+'"></div>'
       + '<div style="display:flex;gap:8px;">'
       + '<button type="button" class="pixel-btn btn-add" onclick="saveManageEdit('+g.id+')">💾 Salva</button>'
@@ -2451,6 +2471,7 @@ function saveManageEdit(id) {
   g.hours    = Math.max(0, r2((parseFloat(document.getElementById('em-hours-'+id)?.value) || 0) - playH(g)));
   g.withOthers = document.getElementById('em-mode-'+id)?.value === 'group';
   g.partners   = g.withOthers ? parseTags(document.getElementById('em-who-'+id)?.value).join(', ') : '';
+  { const cy = String(new Date().getFullYear()); const on = getBtnVal('em-only-'+id); if (on) g.onlyYear = cy; else if (g.onlyYear===cy) g.onlyYear = ''; }
   const newStatus = document.getElementById('em-status-'+id)?.value || g.status;
   const endVal = document.getElementById('em-end-'+id)?.value || '';
   const wasClosed = g.status==='finished' || g.status==='dropped';
