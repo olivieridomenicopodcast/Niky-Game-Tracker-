@@ -236,6 +236,8 @@
   .badge-run2wait { background:transparent; color:var(--orange); border:1px dashed var(--orange); }
   .manage-card.is-run2play::before { background:var(--accent); }
   .manage-card.is-run2wait::before { background:var(--orange); }
+  .badge-postgame { background:var(--yellow); color:var(--on-accent); }
+  .manage-card.is-postgame::before { background:var(--yellow); }
   .badge-todo { background:transparent; color:var(--purple); border:1px dashed var(--purple); }
   .manage-card.is-todo::before { background:var(--purple); }
   .badge-standby { background:var(--panel2); color:var(--dim); border:1px solid var(--border); }
@@ -650,7 +652,7 @@
         </div>
         <div class="form-group" style="min-width:140px;flex:0;">
           <label>Stato</label>
-          <select id="manage-status"><option value="todo">📌 Devo iniziarlo</option><option value="standby">⏸ Stand by (iniziato, fermo)</option><option value="run2wait">⏳ Attendo la seconda run</option><option value="run2play">🔁 Ci sto giocando seconda run</option><option value="playing">▶ Ci sto giocando</option><option value="finished">🏆 Finito</option><option value="dropped">✖ Droppato</option></select>
+          <select id="manage-status"><option value="todo">📌 Devo iniziarlo</option><option value="standby">⏸ Stand by (iniziato, fermo)</option><option value="postgame">🎯 Post game</option><option value="run2wait">⏳ Attendo la seconda run</option><option value="run2play">🔁 Ci sto giocando seconda run</option><option value="playing">▶ Ci sto giocando</option><option value="finished">🏆 Finito</option><option value="dropped">✖ Droppato</option></select>
         </div>
       </div>
       <div class="form-row">
@@ -678,6 +680,7 @@
         <label>Stato:</label>
         <button type="button" class="filter-btn active" data-rf="all" onclick="setReportFilter('status','all')">Tutti</button>
         <button type="button" class="filter-btn" data-rf="playing" onclick="setReportFilter('status','playing')">▶ Giocati ora</button>
+        <button type="button" class="filter-btn" data-rf="postgame" onclick="setReportFilter('status','postgame')">🎯 Post game</button>
         <button type="button" class="filter-btn" data-rf="run2play" onclick="setReportFilter('status','run2play')">🔁 Seconda run</button>
         <button type="button" class="filter-btn" data-rf="run2wait" onclick="setReportFilter('status','run2wait')">⏳ Attendo 2ª run</button>
         <button type="button" class="filter-btn" data-rf="todo" onclick="setReportFilter('status','todo')">📌 Devo iniziarlo</button>
@@ -795,8 +798,8 @@
 <script>
 /* ============ VERSIONE ============ */
 // Incrementa BUILD ad ogni rilascio: il pulsante "Aggiornamenti" confronta questo numero con quello online.
-const BUILD = 15;
-const VERSION = '3.5';
+const BUILD = 16;
+const VERSION = '3.5.1';
 
 /* ============ DATI ============ */
 const PLAT_TO_MANAGE = { 'PC':'PC', 'PS5':'PlayStation 5', 'Switch 2':'Nintendo Switch 2' };
@@ -805,13 +808,14 @@ const PLATFORMS_MANAGE = ['Nintendo Switch 2','PlayStation 5','PC','Emulatore','
 const STATUS = {
   playing:  { label:'In gioco',  badge:'badge-playing',  color:'var(--green)',   order:0 },
   run2play: { label:'Ci sto giocando seconda run', badge:'badge-run2play', color:'var(--accent)', order:1 },
-  todo:     { label:'Devo iniziarlo', badge:'badge-todo', color:'var(--purple)', order:2 },
-  run2wait: { label:'Attendo la seconda run', badge:'badge-run2wait', color:'var(--orange)', order:3 },
-  standby:  { label:'Stand by',  badge:'badge-standby',  color:'var(--dim)',     order:4 },
-  finished: { label:'Finito',    badge:'badge-finished', color:'var(--yellow)',  order:5 },
-  dropped:  { label:'Droppato',  badge:'badge-dropped',  color:'var(--accent2)', order:6 },
+  postgame: { label:'Post game', badge:'badge-postgame', color:'var(--yellow)', order:2 },
+  todo:     { label:'Devo iniziarlo', badge:'badge-todo', color:'var(--purple)', order:3 },
+  run2wait: { label:'Attendo la seconda run', badge:'badge-run2wait', color:'var(--orange)', order:4 },
+  standby:  { label:'Stand by',  badge:'badge-standby',  color:'var(--dim)',     order:5 },
+  finished: { label:'Finito',    badge:'badge-finished', color:'var(--yellow)',  order:6 },
+  dropped:  { label:'Droppato',  badge:'badge-dropped',  color:'var(--accent2)', order:7 },
 };
-const STATUS_ICON = { playing:'▶', run2play:'🔁', run2wait:'⏳', todo:'📌', standby:'⏸', finished:'🏆', dropped:'✖' };
+const STATUS_ICON = { playing:'▶', postgame:'🎯', run2play:'🔁', run2wait:'⏳', todo:'📌', standby:'⏸', finished:'🏆', dropped:'✖' };
 function todayISO() { const d = new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 const GSTATUS = {
   announced: { label:'Annunciato', icon:'📢' },
@@ -1486,6 +1490,7 @@ function renderReport() {
   document.getElementById('report-summary').innerHTML =
     '<div class="sum-card"><div class="num">'+all.length+'</div><div class="lbl">In lista</div></div>'
     + '<div class="sum-card g"><div class="num">'+cnt('playing')+'</div><div class="lbl">Giocati ora</div></div>'
+    + '<div class="sum-card"><div class="num" style="color:var(--yellow)">'+cnt('postgame')+'</div><div class="lbl">Post game</div></div>'
     + '<div class="sum-card"><div class="num" style="color:var(--accent)">'+cnt('run2play')+'</div><div class="lbl">Seconda run</div></div>'
     + '<div class="sum-card"><div class="num" style="color:var(--orange)">'+cnt('run2wait')+'</div><div class="lbl">Attendo 2ª run</div></div>'
     + '<div class="sum-card"><div class="num" style="color:var(--purple)">'+cnt('todo')+'</div><div class="lbl">Da iniziare</div></div>'
@@ -1775,7 +1780,7 @@ function renderNotes() {
 /* ============ UTILITY ============ */
 function updateStats() {
   document.getElementById('sc-video').textContent  = data.video.length;
-  document.getElementById('sc-manage').textContent = data.manage.filter(g=>g.status==='playing'||g.status==='run2play').length;
+  document.getElementById('sc-manage').textContent = data.manage.filter(g=>g.status==='playing'||g.status==='run2play'||g.status==='postgame').length;
   document.getElementById('sc-owned').textContent = data.owned.length;
   document.getElementById('sc-finished').textContent = data.manage.filter(g=>g.status==='finished').length;
 }
