@@ -550,8 +550,8 @@
   .cal-ev { font-size:.66em; padding:2px 4px; border-radius:5px; background:var(--accent2); color:var(--on-accent); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer; }
   .cal-ev.st-released { background:var(--green); } .cal-ev.st-owned { background:var(--panel2); color:var(--dim); text-decoration:line-through; }
   .cal-more { font-size:.66em; color:var(--dim); }
-  #search-dialog, #wrapped-dialog { margin:auto; background:var(--bg2); color:var(--text); border:1px solid var(--border2); border-radius:var(--radius); padding:0; width:min(560px,calc(100vw - 20px)); max-width:calc(100vw - 20px); max-height:calc(100dvh - 20px); overflow-y:auto; box-shadow:0 20px 60px rgba(0,0,0,.55); font-family:var(--font-body); }
-  #search-dialog::backdrop, #wrapped-dialog::backdrop { background:rgba(0,0,0,.6); backdrop-filter:blur(3px); }
+  #ng-dialog, #search-dialog, #wrapped-dialog { margin:auto; background:var(--bg2); color:var(--text); border:1px solid var(--border2); border-radius:var(--radius); padding:0; width:min(560px,calc(100vw - 20px)); max-width:calc(100vw - 20px); max-height:calc(100dvh - 20px); overflow-y:auto; box-shadow:0 20px 60px rgba(0,0,0,.55); font-family:var(--font-body); }
+  #ng-dialog::backdrop, #search-dialog::backdrop, #wrapped-dialog::backdrop { background:rgba(0,0,0,.6); backdrop-filter:blur(3px); }
   .gs-group { margin-top:10px; font-size:.8em; color:var(--accent); font-weight:700; } .gs-group em { color:var(--dim); font-style:normal; }
   .gs-item { display:flex; justify-content:space-between; gap:10px; width:100%; text-align:left; background:var(--panel); color:var(--text); border:1px solid var(--border); border-radius:var(--radius-sm); padding:9px 12px; margin-top:5px; cursor:pointer; font:inherit; }
   .gs-item:hover { border-color:var(--accent); } .gs-item small { color:var(--dim); text-align:right; }
@@ -986,6 +986,34 @@
     <div id="gs-results"></div>
   </div>
 </dialog>
+<dialog id="ng-dialog">
+  <div class="dlg-body">
+    <div class="dlg-title">🆕 Nuovo gioco <button type="button" class="pixel-btn btn-ghost btn-sm" onclick="ngCancel()">✕</button></div>
+    <div class="dlg-hint" id="ng-intro"></div>
+    <input type="hidden" id="ng-own-flag">
+    <div class="form-row">
+      <div class="form-group" style="flex:2;min-width:180px"><label>Nome</label><input type="text" id="ng-name"></div>
+      <div class="form-group"><label>Piattaforma</label><select id="ng-platform"></select></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Stato in Gestione</label><select id="ng-status"></select></div>
+      <div class="form-group" style="flex:2;min-width:180px"><label>Quando giocarci <span style="opacity:.7">(tag, facoltativo)</span></label><input type="text" id="ng-when" placeholder="es. weekend, sera"></div>
+    </div>
+    <div id="ng-owned-box">
+      <div class="add-form-title" style="margin-bottom:8px">🧳 Scheda "I miei giochi"</div>
+      <div class="form-row">
+        <div class="form-group"><label>Prezzo pagato (€)</label><input type="number" id="ng-price" min="0" step="0.01" placeholder="0.00"></div>
+        <div class="form-group"><label>Ottenuto il <span style="opacity:.7">(facoltativo)</span></label><input type="date" id="ng-date"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Formato</label><select id="ng-format"><option value="">—</option><option value="Fisico">💿 Fisico</option><option value="Digitale">☁️ Digitale</option></select></div>
+        <div class="form-group"><label>Edizione</label><select id="ng-edition"><option value="">—</option><option>Standard</option><option>Deluxe</option><option>Collector</option><option>Limited</option><option>Altro</option></select></div>
+      </div>
+      <div class="form-group"><label>Nota (facoltativa)</label><input type="text" id="ng-note" placeholder="es. regalo di Erika"></div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="pixel-btn btn-add" onclick="ngSave()">✔ Aggiungi e continua</button><button type="button" class="pixel-btn btn-ghost" onclick="ngCancel()">Annulla</button></div>
+  </div>
+</dialog>
 <dialog id="wrapped-dialog">
   <div class="dlg-body">
     <div class="dlg-title">🎁 Il tuo Wrapped <button type="button" class="pixel-btn btn-ghost btn-sm" onclick="document.getElementById('wrapped-dialog').close()">✕</button></div>
@@ -999,8 +1027,8 @@
 <script>
 /* ============ VERSIONE ============ */
 // Incrementa BUILD ad ogni rilascio: il pulsante "Aggiornamenti" confronta questo numero con quello online.
-const BUILD = 26;
-const VERSION = '4.4.1';
+const BUILD = 27;
+const VERSION = '4.5';
 
 /* ============ DATI ============ */
 const PLAT_TO_MANAGE = { 'PC':'PC', 'PS5':'PlayStation 5', 'Switch 2':'Nintendo Switch 2' };
@@ -1294,14 +1322,71 @@ function tpPool() {
 function tpResolve(text) {
   const t = String(text||'').trim(); if (!t) return null;
   const pool = tpPool();
-  return pool.find(x=>x.label.toLowerCase()===t.toLowerCase()) || pool.find(x=>x.name.toLowerCase()===t.toLowerCase()) || { label:t, name:t, platform:'' };
+  const hit = pool.find(x=>x.label.toLowerCase()===t.toLowerCase()) || pool.find(x=>x.name.toLowerCase()===t.toLowerCase());
+  if (hit) return hit;
+  // "Nome (Piattaforma)" scritto a mano per un gioco nuovo
+  const m = /^(.*?)\s*\(([^()]+)\)\s*$/.exec(t);
+  if (m && m[1]) { const pl = PLATFORMS_MANAGE.find(x=>x.toLowerCase()===m[2].trim().toLowerCase()) || ({ 'switch 2':'Nintendo Switch 2','ps5':'PlayStation 5' })[m[2].trim().toLowerCase()]; if (pl) return { label:t, name:m[1].trim(), platform:pl }; }
+  return { label:t, name:t, platform:'' };
 }
 function tpPlatformFor(g) { return g.platform || ''; }
 
-function tpStart() {
+/* ---- Gioco nuovo da Time to Play: lo aggiungo io a "I miei giochi" e a Gestione, tu compili la scheda ---- */
+let ngResolve = null;
+const OWN_FROM_MANAGE = { 'Nintendo Switch 2':'Switch 2', 'PlayStation 5':'PS5', 'PC':'PC', 'iPad':'Mobile', 'Emulatore':'Altro' };
+function ownedMatch(name, platform) {
+  const n = String(name).toLowerCase();
+  return data.owned.find(o => o.cat==='video' && o.name.toLowerCase()===n && (!platform || !PLAT_TO_MANAGE[o.platform] || PLAT_TO_MANAGE[o.platform]===platform)) || null;
+}
+function tpEnsureGame(g0, needManage, defStatus) {
+  const man = matchManage(g0.name, g0.platform), own = ownedMatch(g0.name, g0.platform);
+  if (man) return Promise.resolve({ name:man.name, platform:man.platform });
+  if (own && !needManage) return Promise.resolve({ name:own.name, platform:PLAT_TO_MANAGE[own.platform]||g0.platform||'' });
+  return new Promise(res => {
+    ngResolve = res;
+    const plat = g0.platform || (own ? (PLAT_TO_MANAGE[own.platform]||'') : '');
+    const plats = plat && !PLATFORMS_MANAGE.includes(plat) ? PLATFORMS_MANAGE.concat(plat) : PLATFORMS_MANAGE;
+    document.getElementById('ng-name').value = g0.name;
+    document.getElementById('ng-platform').innerHTML = plats.map(p=>'<option'+(p===plat?' selected':'')+'>'+esc(p)+'</option>').join('');
+    document.getElementById('ng-status').innerHTML = Object.keys(STATUS).map(k=>'<option value="'+k+'"'+(k===defStatus?' selected':'')+'>'+STATUS_ICON[k]+' '+STATUS[k].label+'</option>').join('');
+    document.getElementById('ng-when').value = '';
+    document.getElementById('ng-owned-box').style.display = own ? 'none' : '';
+    ['ng-price','ng-date','ng-note'].forEach(i => document.getElementById(i).value = '');
+    document.getElementById('ng-format').value = ''; document.getElementById('ng-edition').value = '';
+    document.getElementById('ng-own-flag').value = own ? '' : '1';
+    document.getElementById('ng-intro').textContent = own ? 'È già in "I miei giochi": completa la scheda di Gestione.' : 'Non è ancora nella tua collezione: lo aggiungo a "I miei giochi" e a Gestione Videogiochi. Compila quello che sai.';
+    document.getElementById('ng-dialog').showModal();
+  });
+}
+function ngSave() {
+  const name = document.getElementById('ng-name').value.trim();
+  if (!name) { showToast('⚠ Il nome non può essere vuoto!', true); return; }
+  const plat = document.getElementById('ng-platform').value;
+  const st = document.getElementById('ng-status').value;
+  if (document.getElementById('ng-own-flag').value==='1') {
+    data.owned.push({ id:Date.now(), cat:'video', srcId:null, name, platform:OWN_FROM_MANAGE[plat]||plat||'PC',
+      price:parseFloat(document.getElementById('ng-price').value)||0, date:document.getElementById('ng-date').value||'',
+      format:document.getElementById('ng-format').value, edition:document.getElementById('ng-edition').value,
+      note:document.getElementById('ng-note').value.trim(), subcat:'' });
+  }
+  const g = { id:Date.now()+1, name, platform:plat, status:'standby', playing:false, when:parseTags(document.getElementById('ng-when').value).join(', '), hours:0, rating:0, endDate:'', withOthers:false, partners:'', statusAt:todayISO(), onlyYear:'', hoursYear:{} };
+  applyStatus(g, st);
+  data.manage.push(g);
+  const cb = ngResolve; ngResolve = null;
+  document.getElementById('ng-dialog').close();
+  save(); renderManage(); renderReport(); renderOwned(); renderStats(); updateStats(); updateDatalist(); renderTagSuggest();
+  showToast('✔ '+name+' aggiunto a I miei giochi e a Gestione!');
+  if (cb) cb({ name, platform:plat });
+}
+function ngCancel() { document.getElementById('ng-dialog').close(); }
+document.addEventListener('DOMContentLoaded', () => { const d = document.getElementById('ng-dialog'); if (d) d.addEventListener('close', () => { if (ngResolve) { const cb = ngResolve; ngResolve = null; cb(null); } }); });
+
+async function tpStart() {
   if (tpTimer()) { showToast('⏱ Hai già un cronometro acceso', true); return; }
-  const g = tpResolve(document.getElementById('tp-game').value);
-  if (!g) { showToast('⚠ Scegli o scrivi il gioco!', true); return; }
+  const g0 = tpResolve(document.getElementById('tp-game').value);
+  if (!g0) { showToast('⚠ Scegli o scrivi il gioco!', true); return; }
+  const g = await tpEnsureGame(g0, false, 'playing'); if (!g) return;
+  if (tpTimer()) return;
   localStorage.setItem(TP_KEY, JSON.stringify({ game:g.name, platform:g.platform, start:Date.now() }));
   renderTime(); showToast('▶ Si gioca a '+g.name+'!');
 }
@@ -1318,9 +1403,9 @@ function tpDiscard() {
   if (!tpTimer() || !confirm('Annullo il cronometro senza salvare nulla?')) return;
   localStorage.removeItem(TP_KEY); renderTime();
 }
-function tpSaveManual() {
-  const g = tpResolve(document.getElementById('tp-m-game').value);
-  if (!g) { showToast('⚠ Scegli o scrivi il gioco!', true); return; }
+async function tpSaveManual() {
+  const g0 = tpResolve(document.getElementById('tp-m-game').value);
+  if (!g0) { showToast('⚠ Scegli o scrivi il gioco!', true); return; }
   const date = document.getElementById('tp-m-date').value;
   if (!date) { showToast('⚠ Scegli il giorno!', true); return; }
   const from = document.getElementById('tp-m-from').value, to = document.getElementById('tp-m-to').value;
@@ -1336,6 +1421,7 @@ function tpSaveManual() {
   }
   if (!(min>0)) { showToast('⚠ Indica "dalle … alle …" oppure la durata', true); return; }
   if (min > 1440) { showToast('⚠ Più di 24 ore in una sessione?', true); return; }
+  const g = await tpEnsureGame(g0, false, 'playing'); if (!g) return;
   const rec = { game:g.name, platform:g.platform, date, start, end, min, src:'manual' };
   if (tpEditId) { const p = data.plays.find(p=>p.id===tpEditId); if (p) Object.assign(p, rec); }
   else data.plays.push(Object.assign({ id:Date.now() }, rec));
@@ -1497,17 +1583,13 @@ function matchManage(name, platform) {
   const n = String(name).toLowerCase();
   return data.manage.find(g => g.name.toLowerCase()===n && (g.platform===platform || !platform || !g.platform)) || null;
 }
-function tpAddOld() {
+async function tpAddOld() {
   const g0 = tpResolve(document.getElementById('tp-o-game').value);
   if (!g0) { showToast('⚠ Scegli o scrivi il gioco!', true); return; }
   const h = (parseFloat(String(document.getElementById('tp-o-h').value).replace(',','.'))||0) + (parseInt(document.getElementById('tp-o-m').value,10)||0)/60;
   if (!(h>0)) { showToast('⚠ Indica quante ore aggiungere', true); return; }
-  let g = matchManage(g0.name, g0.platform);
-  if (!g) {
-    if (!confirm('"'+g0.name+'" non è in Gestione Videogiochi.\nLo aggiungo (in Stand by) per tenere le sue ore?')) return;
-    g = { id:Date.now(), name:g0.name, platform:PLATFORMS_MANAGE.includes(g0.platform)?g0.platform:(PLAT_TO_MANAGE[g0.platform]||''), status:'standby', playing:false, when:'', hours:0, rating:0, endDate:'', withOthers:false, partners:'', statusAt:todayISO() };
-    data.manage.push(g);
-  }
+  const ok = await tpEnsureGame(g0, true, 'standby'); if (!ok) return;
+  const g = matchManage(ok.name, ok.platform); if (!g) return;
   g.hours = r2((g.hours||0) + h);
   const yr = document.getElementById('tp-o-year').value || 'x';
   if (!g.hoursYear) g.hoursYear = {};
