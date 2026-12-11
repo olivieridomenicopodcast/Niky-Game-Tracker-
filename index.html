@@ -674,6 +674,17 @@
           <label>Ci sto giocando</label>
           <button type="button" class="toggle-btn no" id="manage-playing" onclick="toggleBtn(this)">NO</button>
         </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group" style="min-width:170px;flex:0;">
+          <label>Ci gioco con qualcuno</label>
+          <button type="button" class="toggle-btn no" id="manage-group" onclick="toggleBtn(this);toggleWho('manage-group','manage-who-wrap')">NO</button>
+        </div>
+        <div class="form-group" id="manage-who-wrap" style="flex:2;min-width:220px;display:none;">
+          <label>Con chi <span style="opacity:.7">(separa i nomi con virgole)</span></label>
+          <input type="text" id="manage-who" placeholder="es. Erika, Rodolfo" onkeydown="if(event.key==='Enter')addManage()">
+          <div class="tag-suggest" id="manage-who-suggest"></div>
+        </div>
         <button type="button" class="pixel-btn btn-manage" onclick="addManage()">+ Aggiungi</button>
       </div>
     </div>
@@ -692,12 +703,13 @@
         <button type="button" class="filter-btn" data-rf="standby" onclick="setReportFilter('status','standby')">⏸ Stand by</button>
         <button type="button" class="filter-btn" data-rf="finished" onclick="setReportFilter('status','finished')">🏆 Finiti</button>
         <button type="button" class="filter-btn" data-rf="dropped" onclick="setReportFilter('status','dropped')">✖ Droppati</button>
+        <select id="report-who" class="filter-select" onchange="setReportFilter('who',encodeURIComponent(this.value))"></select>
         <select id="report-platform" class="filter-select" onchange="setReportFilter('platform',this.value)"></select>
       </div>
       <div class="filter-bar" id="report-tags"></div>
       <div class="table-wrap">
         <table class="report">
-          <thead><tr><th>Gioco</th><th>Piattaforma</th><th>Stato</th><th>Quando giocarci</th></tr></thead>
+          <thead><tr><th>Gioco</th><th>Piattaforma</th><th>Stato</th><th>Con chi</th><th>Quando giocarci</th></tr></thead>
           <tbody id="report-body"></tbody>
         </table>
       </div>
@@ -802,8 +814,8 @@
 <script>
 /* ============ VERSIONE ============ */
 // Incrementa BUILD ad ogni rilascio: il pulsante "Aggiornamenti" confronta questo numero con quello online.
-const BUILD = 4;
-const VERSION = '2.3';
+const BUILD = 5;
+const VERSION = '2.4';
 
 /* ============ DATI ============ */
 const PLATFORMS_VIDEO = ['PC','PS5','PS4','Xbox','Switch 2','Mobile','Altro'];
@@ -826,7 +838,7 @@ const KEYS = ['board','video','other','manage','binge','notes','owned'];
 
 let data = { board:[], video:[], other:[], manage:[], binge:[], notes:[], owned:[] };
 let filters = { board:'all', video:'all', other:'all' };
-let report = { status:'all', platform:'all', tag:'' };
+let report = { status:'all', platform:'all', tag:'', who:'all' };
 let statsYear = 'all';
 let ownedFilter = 'all', ownedQuery = '';
 
@@ -849,6 +861,8 @@ function migrate() {
     g.hours = parseFloat(g.hours) || 0;
     g.rating = parseInt(g.rating,10) || 0;
     g.endDate = g.endDate || '';
+    g.withOthers = !!g.withOthers;
+    g.partners = g.partners || '';
   });
   data.binge.forEach(b => { if (!Array.isArray(b.games)) b.games = []; });
   ['board','video','other'].forEach(c => data[c].forEach(g => {
@@ -1039,7 +1053,7 @@ function playOwned(id) {
   const o = data.owned.find(o=>o.id===id);
   if (!o) return;
   if (data.manage.some(g=>g.name.toLowerCase()===o.name.toLowerCase())) { showToast('ℹ️ '+o.name+' è già in Gestione Videogiochi'); return; }
-  data.manage.push({ id:Date.now(), name:o.name, platform:PLAT_TO_MANAGE[o.platform]||'', status:'standby', playing:false, when:'', hours:0, rating:0, endDate:'' });
+  data.manage.push({ id:Date.now(), name:o.name, platform:PLAT_TO_MANAGE[o.platform]||'', status:'standby', playing:false, when:'', hours:0, rating:0, endDate:'', withOthers:false, partners:'' });
   refreshManage();
   showToast('🎮 '+o.name+' aggiunto a Gestione Videogiochi (stand by)');
 }
@@ -1211,7 +1225,27 @@ function allTags() {
   return [...map.entries()].map(([key,v]) => ({ key, label:v.label, count:v.count })).sort((a,b)=>b.count-a.count||a.label.localeCompare(b.label));
 }
 
+function whoList(g) { return g.withOthers ? parseTags(g.partners) : []; }
+function allPartners() {
+  const map = new Map();
+  data.manage.forEach(g => whoList(g).forEach(n => {
+    const k = n.toLowerCase();
+    if (!map.has(k)) map.set(k, { label:n, count:0 });
+    map.get(k).count++;
+  }));
+  return [...map.entries()].map(([key,v]) => ({ key, label:v.label, count:v.count })).sort((a,b)=>b.count-a.count||a.label.localeCompare(b.label));
+}
+function toggleWho(btnId, wrapId) { document.getElementById(wrapId).style.display = getBtnVal(btnId) ? '' : 'none'; }
+function appendWho(enc) {
+  const input = document.getElementById('manage-who');
+  const cur = parseTags(input.value), n = decodeURIComponent(enc);
+  if (!cur.some(c=>c.toLowerCase()===n.toLowerCase())) cur.push(n);
+  input.value = cur.join(', '); input.focus();
+}
+
 function renderTagSuggest() {
+  const wel = document.getElementById('manage-who-suggest');
+  if (wel) wel.innerHTML = allPartners().map(t => '<span class="chip clickable plat" onclick="appendWho(\''+encodeURIComponent(t.label)+'\')">+ '+esc(t.label)+'</span>').join('');
   const el = document.getElementById('manage-tag-suggest');
   if (!el) return;
   el.innerHTML = allTags().map(t => '<span class="chip clickable" onclick="appendTag(\''+encodeURIComponent(t.label)+'\')">+ '+esc(t.label)+'</span>').join('');
@@ -1237,9 +1271,12 @@ function addManage() {
     playing: getBtnVal('manage-playing'),
     when: parseTags(document.getElementById('manage-when').value).join(', '),
     hours: 0, rating: 0, endDate: '',
+    withOthers: getBtnVal('manage-group'),
+    partners: getBtnVal('manage-group') ? parseTags(document.getElementById('manage-who').value).join(', ') : '',
   });
   save();
   nameEl.value=''; document.getElementById('manage-when').value='';
+  document.getElementById('manage-who').value=''; resetBtn('manage-group'); toggleWho('manage-group','manage-who-wrap');
   resetBtn('manage-playing');
   renderManage(); renderReport(); renderStats(); updateStats(); renderTagSuggest();
   showToast('✔ '+name+' aggiunto!');
@@ -1302,11 +1339,17 @@ function renderManage() {
       + '<button type="button" class="pixel-btn btn-sm btn-drop" onclick="setStatus('+g.id+',\'dropped\')">✖ Droppato</button>';
     const plat = g.platform ? '<span class="chip plat">🖥️ '+esc(g.platform)+'</span>' : '';
     const tags = parseTags(g.when).map(t=>'<span class="chip">⏰ '+esc(t)+'</span>').join('');
+    const wl = whoList(g);
+    const who = g.withOthers
+      ? '<span class="chip plat" style="color:var(--accent);border-color:var(--accent)">👥 con '+(wl.length?esc(wl.join(', ')):'qualcuno')+'</span>'
+      : '<span class="chip plat" style="color:var(--dim);border-color:var(--border2)">🧍 da solo</span>';
     const stOpts = Object.keys(STATUS).map(k=>'<option value="'+k+'"'+(g.status===k?' selected':'')+'>'+STATUS[k].label+'</option>').join('');
     const editForm = '<div class="edit-form" id="edit-manage-'+g.id+'">'
       + '<div class="form-group" style="min-width:160px;flex:2;"><label>Nome</label><input type="text" id="em-name-'+g.id+'" value="'+esc(g.name)+'" list="manage-datalist"></div>'
       + '<div class="form-group" style="min-width:150px;flex:1;"><label>Piattaforma</label><select id="em-platform-'+g.id+'">'+platOptions(g.platform)+'</select></div>'
       + '<div class="form-group" style="min-width:160px;flex:2;"><label>Quando giocarci</label><input type="text" id="em-when-'+g.id+'" value="'+esc(g.when||'')+'" placeholder="es. weekend, sera"></div>'
+      + '<div class="form-group" style="min-width:150px;flex:0;"><label>Come ci gioco</label><select id="em-mode-'+g.id+'" onchange="document.getElementById(\'em-whowrap-'+g.id+'\').style.display=this.value===\'group\'?\'\':\'none\'"><option value="solo"'+(g.withOthers?'':' selected')+'>🧍 Da solo</option><option value="group"'+(g.withOthers?' selected':'')+'>👥 Con qualcuno</option></select></div>'
+      + '<div class="form-group" id="em-whowrap-'+g.id+'" style="min-width:160px;flex:2;'+(g.withOthers?'':'display:none;')+'"><label>Con chi</label><input type="text" id="em-who-'+g.id+'" value="'+esc(g.partners||'')+'" placeholder="es. Erika, Rodolfo"></div>'
       + '<div class="form-group" style="min-width:120px;flex:0;"><label>Stato</label><select id="em-status-'+g.id+'">'+stOpts+'</select></div>'
       + '<div class="form-group" style="min-width:90px;flex:0;"><label>Ore giocate</label><input type="number" min="0" step="0.5" id="em-hours-'+g.id+'" value="'+(g.hours||'')+'"></div>'
       + '<div class="form-group" style="min-width:140px;flex:0;"><label>Data fine</label><input type="date" id="em-end-'+g.id+'" value="'+esc(g.endDate||'')+'"></div>'
@@ -1316,7 +1359,7 @@ function renderManage() {
       + '</div></div>';
     return '<div class="manage-card is-'+g.status+'">'
       + '<div class="manage-name">'+esc(g.name)+'</div>'
-      + '<div class="tags-row">'+plat+hrs+tags+'</div>'
+      + '<div class="tags-row">'+plat+who+hrs+tags+'</div>'
       + quick + badge
       + '<button type="button" class="pixel-btn btn-edit" onclick="toggleManageEditForm('+g.id+')">✏️ Edit</button>'
       + '<button type="button" class="pixel-btn btn-delete" onclick="deleteManage('+g.id+')">✕</button>'
@@ -1336,6 +1379,8 @@ function saveManageEdit(id) {
   g.platform = document.getElementById('em-platform-'+id)?.value || '';
   g.when     = parseTags(document.getElementById('em-when-'+id)?.value).join(', ');
   g.hours    = Math.max(0, parseFloat(document.getElementById('em-hours-'+id)?.value) || 0);
+  g.withOthers = document.getElementById('em-mode-'+id)?.value === 'group';
+  g.partners   = g.withOthers ? parseTags(document.getElementById('em-who-'+id)?.value).join(', ') : '';
   const newStatus = document.getElementById('em-status-'+id)?.value || g.status;
   const endVal = document.getElementById('em-end-'+id)?.value || '';
   applyStatus(g, newStatus);
@@ -1347,6 +1392,7 @@ function saveManageEdit(id) {
 /* ---- Resoconto ---- */
 function setReportFilter(kind, val) {
   if (kind==='tag') { val = decodeURIComponent(val); report.tag = (report.tag===val ? '' : val); }
+  else if (kind==='who') { report.who = decodeURIComponent(val); }
   else report[kind] = val;
   renderReport();
 }
@@ -1361,6 +1407,13 @@ function renderReport() {
   if (report.platform!=='all' && !plats.includes(report.platform)) report.platform = 'all';
   const tags = allTags();
   if (report.tag && !tags.some(t=>t.key===report.tag)) report.tag = '';
+  const partners = allPartners();
+  if (report.who.startsWith('p:') && !partners.some(t=>'p:'+t.key===report.who)) report.who = 'all';
+  const nSolo = all.filter(g=>!g.withOthers).length, nGroup = all.length-nSolo;
+  const wsel = document.getElementById('report-who');
+  wsel.innerHTML = '<option value="all">👥 Con chiunque</option><option value="solo">🧍 Da solo ('+nSolo+')</option><option value="group">👥 In compagnia ('+nGroup+')</option>'
+    + partners.map(t=>'<option value="p:'+esc(t.key)+'">con '+esc(t.label)+' ('+t.count+')</option>').join('');
+  wsel.value = report.who;
 
   document.getElementById('report-summary').innerHTML =
     '<div class="sum-card"><div class="num">'+all.length+'</div><div class="lbl">In lista</div></div>'
@@ -1385,6 +1438,9 @@ function renderReport() {
   if (report.status!=='all')     items = items.filter(g=>g.status===report.status);
   if (report.platform!=='all')   items = items.filter(g=>(g.platform||'Non indicata')===report.platform);
   if (report.tag)                items = items.filter(g=>parseTags(g.when).some(t=>t.toLowerCase()===report.tag));
+  if (report.who==='solo')       items = items.filter(g=>!g.withOthers);
+  else if (report.who==='group') items = items.filter(g=>g.withOthers);
+  else if (report.who.startsWith('p:')) items = items.filter(g=>whoList(g).some(n=>'p:'+n.toLowerCase()===report.who));
   items.sort(byStatus);
 
   document.getElementById('count-report').textContent = items.length;
@@ -1393,8 +1449,9 @@ function renderReport() {
         '<tr><td><b>'+esc(g.name)+'</b></td>'
         + '<td>'+(g.platform?'<span class="chip plat">'+esc(g.platform)+'</span>':'<span style="color:var(--dim)">—</span>')+'</td>'
         + '<td>'+'<span class="badge '+STATUS[g.status].badge+'">'+STATUS_ICON[g.status]+' '+STATUS[g.status].label+'</span>'+'</td>'
+        + '<td>'+(g.withOthers?(whoList(g).map(n=>'<span class="chip plat clickable" onclick="setReportFilter(\'who\',\'p:'+encodeURIComponent(n.toLowerCase()).replace(/'/g,'%27')+'\')">'+esc(n)+'</span>').join(' ')||'<span class="chip plat">👥</span>'):'<span style="color:var(--dim)">🧍 solo</span>')+'</td>'
         + '<td><div class="tags-row">'+(parseTags(g.when).map(t=>'<span class="chip clickable" onclick="setReportFilter(\'tag\',\''+encodeURIComponent(t.toLowerCase()).replace(/'/g,'%27')+'\')">'+esc(t)+'</span>').join('')||'<span style="color:var(--dim)">—</span>')+'</div></td></tr>').join('')
-    : '<tr><td colspan="4" style="text-align:center;color:var(--dim);padding:26px;">Nessun gioco con questi filtri</td></tr>';
+    : '<tr><td colspan="5" style="text-align:center;color:var(--dim);padding:26px;">Nessun gioco con questi filtri</td></tr>';
 }
 
 function updateDatalist() {
@@ -1493,12 +1550,22 @@ function renderStats() {
     ? hof.map(g=>'<div class="hbar"><span class="nm" title="'+esc(g.name)+'">'+esc(g.name)+'</span><span class="track"><i style="width:'+(g.rating/5*100)+'%;background:linear-gradient(90deg,var(--yellow),var(--orange))"></i></span><span class="val">'+'★'.repeat(g.rating)+'</span></div>').join('')
     : '<div class="empty-mini">Dai un voto ai giochi finiti per la tua Hall of Fame.</div>';
 
+  // 7) solo o in compagnia
+  const nSoloS = scope.filter(g=>!g.withOthers).length, nGroupS = scope.length-nSoloS;
+  const pmap = new Map();
+  scope.forEach(g => whoList(g).forEach(n => { const k=n.toLowerCase(); if(!pmap.has(k)) pmap.set(k,{label:n,n:0,f:0,h:0}); const v=pmap.get(k); v.n++; if(g.status==='finished') v.f++; v.h+=g.hours; }));
+  const pArr = [...pmap.values()].sort((a,b)=>b.n-a.n||b.h-a.h).slice(0,8), maxPn = pArr.length ? pArr[0].n : 1;
+  const whoHtml = '<div class="stack"><i style="width:'+(nSoloS/scope.length*100)+'%;background:var(--accent)" title="Da solo"></i><i style="width:'+(nGroupS/scope.length*100)+'%;background:var(--purple)" title="In compagnia"></i></div>'
+    + '<div class="legend" style="margin-bottom:10px"><span><span class="dot" style="background:var(--accent)"></span>Da solo <b>'+nSoloS+'</b></span><span><span class="dot" style="background:var(--purple)"></span>In compagnia <b>'+nGroupS+'</b></span></div>'
+    + (pArr.length ? pArr.map(v=>'<div class="hbar"><span class="nm">con '+esc(v.label)+'</span><span class="track"><i style="width:'+(v.n/maxPn*100)+'%"></i></span><span class="val">'+v.n+' · 🏆'+v.f+(v.h?' · '+fmtH(v.h):'')+'</span></div>').join('') : '<div class="empty-mini">Segna con chi giochi per vedere la classifica dei compagni di gioco.</div>');
+
   document.getElementById('stats-panels').innerHTML =
       '<div class="stat-panel"><h3>STATO DEI GIOCHI</h3>'+stackHtml+'</div>'
     + '<div class="stat-panel"><h3>'+(statsYear==='all'?'FINITI PER ANNO':'FINITI PER MESE · '+statsYear)+'</h3>'+timeHtml+'</div>'
     + '<div class="stat-panel"><h3>PER PIATTAFORMA <span style="color:var(--dim);font-weight:400">(giochi · finiti · ore)</span></h3>'+platHtml+'</div>'
     + '<div class="stat-panel"><h3>⏱ PIÙ ORE GIOCATE</h3>'+topHtml+'</div>'
     + '<div class="stat-panel"><h3>⭐ HALL OF FAME</h3>'+hofHtml+'</div>'
+    + '<div class="stat-panel"><h3>👥 SOLO O IN COMPAGNIA</h3>'+whoHtml+'</div>'
     + '<div class="stat-panel"><h3>⏰ TAG PIÙ USATI</h3>'+tagHtml+'</div>';
 
   // tabella modificabile
