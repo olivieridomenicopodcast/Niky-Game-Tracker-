@@ -814,8 +814,8 @@
 <script>
 /* ============ VERSIONE ============ */
 // Incrementa BUILD ad ogni rilascio: il pulsante "Aggiornamenti" confronta questo numero con quello online.
-const BUILD = 6;
-const VERSION = '2.4.1';
+const BUILD = 7;
+const VERSION = '2.4.2';
 
 /* ============ DATI ============ */
 const PLATFORMS_VIDEO = ['PC','PS5','PS4','Xbox','Switch 2','Mobile','Altro'];
@@ -1771,6 +1771,7 @@ function showToast(msg, isError=false) {
 
 /* ============ SYNC GITHUB ============ */
 const SYNC_KEY = 'nikySync';
+const DEFAULT_SYNC = { repo:'olivieridomenicopodcast/Niky-Game-Tracker-', branch:'main', path:'niky-game-tracker-data.json' };
 function syncCfg() { try { return JSON.parse(localStorage.getItem(SYNC_KEY)) || {}; } catch(e) { return {}; } }
 function updateDirty() { const d = document.getElementById('dirty-dot'); if (d) d.classList.toggle('on', localStorage.getItem('nikyDirty')==='1'); }
 
@@ -1782,9 +1783,9 @@ function syncStatus(msg, kind) { const el = document.getElementById('sy-status')
 function openSync() {
   const c = syncCfg();
   document.getElementById('sy-token').value  = c.token  || '';
-  document.getElementById('sy-repo').value   = c.repo   || '';
-  document.getElementById('sy-branch').value = c.branch || 'main';
-  document.getElementById('sy-path').value   = c.path   || 'niky-game-tracker-data.json';
+  document.getElementById('sy-repo').value   = c.repo   || DEFAULT_SYNC.repo;
+  document.getElementById('sy-branch').value = c.branch || DEFAULT_SYNC.branch;
+  document.getElementById('sy-path').value   = c.path   || DEFAULT_SYNC.path;
   const last = c.syncAt ? 'Ultima sincronizzazione: ' + new Date(c.syncAt).toLocaleString('it-IT') : 'Mai sincronizzato su questo dispositivo.';
   syncStatus(last + (localStorage.getItem('nikyDirty')==='1' ? '\n● Hai modifiche non ancora inviate.' : ''));
   document.getElementById('sync-dialog').showModal();
