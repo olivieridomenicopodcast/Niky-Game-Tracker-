@@ -428,6 +428,7 @@
   @media (max-width:640px) {
     header { padding:10px 12px; padding-top:calc(10px + env(safe-area-inset-top)); gap:10px; }
     .header-sprite { font-size:26px; }
+    .ttp-btn { order:1; margin-left:auto; padding:8px 12px; font-size:.78em; }
     .header-stats { order:3; width:100%; gap:6px; }
     .stat-chip { padding:3px 10px; font-size:.78em; }
     .header-tools { order:2; flex:1 1 100%; width:100%; gap:6px; }
@@ -490,6 +491,12 @@
   .rl-result { margin-top:12px; text-align:center; }
   .rl-spin { font-size:1.4em; font-weight:700; color:var(--accent); padding:14px 0; }
   .rl-win { background:var(--panel2); border:1px solid var(--border2); border-radius:var(--radius); padding:16px; }
+  .ttp-btn { display:flex; align-items:center; gap:7px; background:var(--green); color:var(--on-accent); border:0; border-radius:999px; padding:9px 14px; font:inherit; font-weight:800; font-size:.85em; cursor:pointer; box-shadow:0 4px 16px rgba(0,0,0,.35); white-space:nowrap; flex-shrink:0; }
+  .ttp-btn.live { animation:ttpPulse 1.6s ease-in-out infinite; }
+  .ttp-btn.on { outline:2px solid var(--accent); outline-offset:2px; }
+  .ttp-ic { font-size:1.25em; }
+  @keyframes ttpPulse { 0%,100% { box-shadow:0 0 0 0 var(--green); } 50% { box-shadow:0 0 0 8px transparent; } }
+  body.share-mode .ttp-btn { display:none !important; }
   .tp-running { text-align:center; padding:6px 0; }
   .tp-clock { font-size:3em; font-weight:800; color:var(--green); letter-spacing:.04em; font-variant-numeric:tabular-nums; margin:4px 0; }
   .hours24 { height:90px; gap:2px; }
@@ -568,6 +575,7 @@
       <input type="file" accept=".json" onchange="importData(event)" style="display:none;">
     </label>
   </div>
+  <button type="button" class="ttp-btn" id="ttp-btn" onclick="openTime()" title="Time to Play"><span class="ttp-ic">⏱</span><span class="ttp-txt">Time to Play</span></button>
 </header>
 
 <nav>
@@ -575,7 +583,6 @@
   <button type="button" class="tab-btn" onclick="switchTab('calendar',this);renderCalendar()"><span class="tab-icon">📅</span>Calendario</button>
   <button type="button" class="tab-btn" onclick="switchTab('owned',this)"><span class="tab-icon">🧳</span>I miei giochi</button>
   <button type="button" class="tab-btn" onclick="switchTab('manage',this)"><span class="tab-icon">⚙️</span>Gestione Videogiochi</button>
-  <button type="button" class="tab-btn" onclick="switchTab('time',this);renderTime()"><span class="tab-icon">⏱</span>Time to Play</button>
   <button type="button" class="tab-btn" onclick="switchTab('binge',this)"><span class="tab-icon">🔥</span>Binge Gaming</button>
   <button type="button" class="tab-btn" onclick="switchTab('stats',this)"><span class="tab-icon">📈</span>Statistiche</button>
   <button type="button" class="tab-btn" onclick="switchTab('notes',this)"><span class="tab-icon">📝</span>Note</button>
@@ -960,8 +967,8 @@
 <script>
 /* ============ VERSIONE ============ */
 // Incrementa BUILD ad ogni rilascio: il pulsante "Aggiornamenti" confronta questo numero con quello online.
-const BUILD = 20;
-const VERSION = '4.2';
+const BUILD = 21;
+const VERSION = '4.2.1';
 
 /* ============ DATI ============ */
 const PLAT_TO_MANAGE = { 'PC':'PC', 'PS5':'PlayStation 5', 'Switch 2':'Nintendo Switch 2' };
@@ -1212,8 +1219,21 @@ function pad2(n) { return String(n).padStart(2,'0'); }
 function isoOf(d) { return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate()); }
 function hhmm(d) { return pad2(d.getHours())+':'+pad2(d.getMinutes()); }
 function toMin(t) { const m = /^(\d{1,2}):(\d{2})$/.exec(t||''); return m ? (+m[1])*60 + (+m[2]) : null; }
-setInterval(() => { const c = document.getElementById('tp-clock'); const t = tpTimer(); if (c && t) c.textContent = fmtClock(Date.now()-t.start); }, 1000);
+setInterval(() => { const c = document.getElementById('tp-clock'); const t = tpTimer(); if (c && t) c.textContent = fmtClock(Date.now()-t.start); updateTtpBtn(); }, 1000);
 
+function openTime() {
+  document.querySelectorAll('.section').forEach(x => x.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('sec-time').classList.add('active');
+  document.getElementById('ttp-btn').classList.add('on');
+  renderTime(); scrollHeat(); window.scrollTo({ top:0 });
+}
+function updateTtpBtn() {
+  const b = document.getElementById('ttp-btn'); if (!b) return;
+  const t = tpTimer();
+  b.classList.toggle('live', !!t);
+  b.querySelector('.ttp-txt').textContent = t ? fmtClock(Date.now()-t.start) : 'Time to Play';
+}
 function tpTimer() { try { return JSON.parse(localStorage.getItem(TP_KEY)) || null; } catch(e) { return null; } }
 function tpPool() {
   const m = new Map();
@@ -1325,6 +1345,7 @@ function tpAgg(plays) {
 }
 
 function renderTime() {
+  updateTtpBtn();
   const sec = document.getElementById('tp-live'); if (!sec) return;
   const keepGame = (document.getElementById('tp-game')||{}).value || '';
   // datalist
@@ -1719,6 +1740,7 @@ function renderAll() {
 }
 
 function switchTab(tab, btn) {
+  const tb = document.getElementById('ttp-btn'); if (tb) tb.classList.remove('on');
   document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
   document.getElementById('sec-'+tab).classList.add('active');
