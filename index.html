@@ -628,7 +628,7 @@
       </div>
       <div class="form-row">
         <div class="form-group"><label>Prezzo pagato (€)</label><input type="number" id="ow-price" placeholder="0.00" min="0" step="0.01"></div>
-        <div class="form-group"><label>Ottenuto il</label><input type="date" id="ow-date"></div>
+        <div class="form-group"><label>Ottenuto il <span style="opacity:.7">(facoltativo: lascia vuoto se non ricordi)</span></label><input type="date" id="ow-date"></div>
         <div class="form-group" style="flex:2;min-width:200px;"><label>Nota (opzionale)</label><input type="text" id="ow-note" placeholder="es. regalo di Erika, edizione deluxe" onkeydown="if(event.key==='Enter')addOwned()"></div>
         <button type="button" class="pixel-btn btn-add" onclick="addOwned()">+ Aggiungi</button>
       </div>
@@ -814,8 +814,8 @@
 <script>
 /* ============ VERSIONE ============ */
 // Incrementa BUILD ad ogni rilascio: il pulsante "Aggiornamenti" confronta questo numero con quello online.
-const BUILD = 5;
-const VERSION = '2.4';
+const BUILD = 6;
+const VERSION = '2.4.1';
 
 /* ============ DATI ============ */
 const PLATFORMS_VIDEO = ['PC','PS5','PS4','Xbox','Switch 2','Mobile','Altro'];
@@ -904,7 +904,6 @@ load();
 fillSelect('video-platform', PLATFORMS_VIDEO);
 fillSelect('manage-platform', PLATFORMS_MANAGE);
 fillSelect('ow-platform', PLATFORMS_VIDEO);
-document.getElementById('ow-date').value = todayISO();
 document.getElementById('ver-label').textContent = VERSION;
 updateDirty();
 document.getElementById('build-label').textContent = BUILD;
@@ -950,7 +949,7 @@ function addGame(cat) {
     subcat:   cat==='other' ? (document.getElementById('other-cat')?.value.trim()||'') : '',
   });
   const ng = data[cat][data[cat].length-1];
-  if (ng.status==='owned') { ensureOwned(cat, ng); renderOwned(); }
+  if (ng.status==='owned') { ensureOwned(cat, ng, ''); renderOwned(); }
   save();
   nameEl.value='';
   ['date','datetext','price'].forEach(f => { const e = document.getElementById(cat+'-'+f); if (e) e.value=''; });
@@ -985,10 +984,10 @@ function setGameStatus(cat, id, status) {
 }
 
 /* ---- I miei giochi ---- */
-function ensureOwned(cat, g) {
+function ensureOwned(cat, g, date) {
   if (data.owned.some(o => o.srcId===g.id && o.cat===cat)) return;
   data.owned.push({ id: Date.now()+Math.floor(Math.random()*1000), cat, srcId:g.id, name:g.name,
-    platform:g.platform||'', subcat:g.subcat||'', price:g.price||0, date:todayISO(), note:'' });
+    platform:g.platform||'', subcat:g.subcat||'', price:g.price||0, date:(date===undefined ? todayISO() : date), note:'' });
 }
 
 function syncOwned(cat, g) {
@@ -1009,11 +1008,11 @@ function addOwned() {
     platform: cat==='video' ? document.getElementById('ow-platform').value : '',
     subcat:   cat==='other' ? document.getElementById('ow-sub').value.trim() : '',
     price: parseFloat(document.getElementById('ow-price').value) || 0,
-    date: document.getElementById('ow-date').value || todayISO(),
+    date: document.getElementById('ow-date').value || '',
     note: document.getElementById('ow-note').value.trim() });
   save();
   ['ow-name','ow-sub','ow-price','ow-note'].forEach(i => document.getElementById(i).value='');
-  document.getElementById('ow-date').value = todayISO();
+  document.getElementById('ow-date').value = '';
   renderOwned(); updateStats(); updateDatalist();
   showToast('🧳 '+name+' aggiunto ai tuoi giochi!');
 }
@@ -1082,7 +1081,7 @@ function renderOwned() {
     const plat = o.platform ? '<span class="plat-tag">🖥️ '+esc(o.platform)+'</span>' : '';
     const sub  = o.subcat ? '<span style="color:var(--orange)">['+esc(o.subcat)+']</span>' : '';
     const price = o.price ? '<span class="price-tag">💶 '+o.price.toFixed(2)+'€</span>' : '';
-    const date = o.date ? '<span class="date-tag">📅 '+formatDate(o.date)+'</span>' : '';
+    const date = o.date ? '<span class="date-tag">📅 '+formatDate(o.date)+'</span>' : '<span style="color:var(--dim)" title="Data non indicata">📅 data non indicata</span>';
     const fromWish = o.srcId ? '<span class="chip" style="color:var(--yellow);border-color:var(--yellow);background:transparent">⭐ da wishlist</span>' : '';
     const play = o.cat==='video' ? '<button type="button" class="pixel-btn btn-sm btn-fin" onclick="playOwned('+o.id+')">🎮 Gioca</button>' : '';
     const platOpts = (PLATFORMS_VIDEO.includes(o.platform)||!o.platform ? PLATFORMS_VIDEO : PLATFORMS_VIDEO.concat(o.platform)).map(p=>'<option'+(p===o.platform?' selected':'')+'>'+esc(p)+'</option>').join('');
@@ -1099,7 +1098,7 @@ function renderOwned() {
       + (o.cat==='video' ? '<div class="form-group" style="min-width:120px;flex:0;"><label>Piattaforma</label><select id="eo-plat-'+o.id+'">'+platOpts+'</select></div>' : '')
       + (o.cat==='other' ? '<div class="form-group" style="min-width:120px;flex:1;"><label>Sottocategoria</label><input type="text" id="eo-sub-'+o.id+'" value="'+esc(o.subcat)+'"></div>' : '')
       + '<div class="form-group" style="min-width:90px;flex:0;"><label>Prezzo €</label><input type="number" min="0" step="0.01" id="eo-price-'+o.id+'" value="'+(o.price||'')+'"></div>'
-      + '<div class="form-group" style="min-width:140px;flex:0;"><label>Ottenuto il</label><input type="date" id="eo-date-'+o.id+'" value="'+esc(o.date)+'"></div>'
+      + '<div class="form-group" style="min-width:140px;flex:0;"><label>Ottenuto il (vuoto = non ricordo)</label><input type="date" id="eo-date-'+o.id+'" value="'+esc(o.date)+'"></div>'
       + '<div class="form-group" style="min-width:160px;flex:2;"><label>Nota</label><input type="text" id="eo-note-'+o.id+'" value="'+esc(o.note)+'"></div>'
       + '<button type="button" class="pixel-btn btn-add" onclick="saveOwnedEdit('+o.id+')">💾 Salva</button></div>'
       + '</div>';
@@ -1352,7 +1351,7 @@ function renderManage() {
       + '<div class="form-group" id="em-whowrap-'+g.id+'" style="min-width:160px;flex:2;'+(g.withOthers?'':'display:none;')+'"><label>Con chi</label><input type="text" id="em-who-'+g.id+'" value="'+esc(g.partners||'')+'" placeholder="es. Erika, Rodolfo"></div>'
       + '<div class="form-group" style="min-width:120px;flex:0;"><label>Stato</label><select id="em-status-'+g.id+'">'+stOpts+'</select></div>'
       + '<div class="form-group" style="min-width:90px;flex:0;"><label>Ore giocate</label><input type="number" min="0" step="0.5" id="em-hours-'+g.id+'" value="'+(g.hours||'')+'"></div>'
-      + '<div class="form-group" style="min-width:140px;flex:0;"><label>Data fine</label><input type="date" id="em-end-'+g.id+'" value="'+esc(g.endDate||'')+'"></div>'
+      + '<div class="form-group" style="min-width:140px;flex:0;"><label>Data fine (facoltativa)</label><input type="date" id="em-end-'+g.id+'" value="'+esc(g.endDate||'')+'"></div>'
       + '<div style="display:flex;gap:8px;">'
       + '<button type="button" class="pixel-btn btn-add" onclick="saveManageEdit('+g.id+')">💾 Salva</button>'
       + '<button type="button" class="pixel-btn btn-delete" onclick="cancelManageEdit('+g.id+')">✕</button>'
@@ -1383,8 +1382,10 @@ function saveManageEdit(id) {
   g.partners   = g.withOthers ? parseTags(document.getElementById('em-who-'+id)?.value).join(', ') : '';
   const newStatus = document.getElementById('em-status-'+id)?.value || g.status;
   const endVal = document.getElementById('em-end-'+id)?.value || '';
+  const wasClosed = g.status==='finished' || g.status==='dropped';
   applyStatus(g, newStatus);
-  if (newStatus==='finished' || newStatus==='dropped') g.endDate = endVal || g.endDate || todayISO();
+  // data di fine facoltativa: se avevo già un gioco chiuso e svuoto il campo, resta senza data
+  if (newStatus==='finished' || newStatus==='dropped') g.endDate = wasClosed ? endVal : (endVal || todayISO());
   refreshManage();
   showToast('✔ Modifiche salvate!');
 }
@@ -1522,9 +1523,11 @@ function renderStats() {
     cols = mn.map((l,i)=>({ l, n:finDated.filter(g=>parseInt(g.endDate.slice(5,7),10)===i+1).length }));
   }
   const maxN = Math.max(1, ...cols.map(c=>c.n));
-  const timeHtml = cols.length && cols.some(c=>c.n)
+  const undated = fin.length - finDated.length;
+  const timeHtml = (cols.length && cols.some(c=>c.n)
     ? '<div class="vbars">'+cols.map(c=>'<div class="col"><em>'+(c.n||'')+'</em><i style="height:'+(c.n/maxN*100)+'%"></i><span>'+c.l+'</span></div>').join('')+'</div>'
-    : '<div class="empty-mini">Nessun gioco finito con una data di fine.</div>';
+    : '<div class="empty-mini">Nessun gioco finito con una data di fine.</div>')
+    + (undated ? '<div class="empty-mini">'+undated+' finit'+(undated>1?'i':'o')+' senza data: non compar'+(undated>1?'iscono':'e')+' nel grafico.</div>' : '');
 
   // 3) per piattaforma
   const pm = {};
