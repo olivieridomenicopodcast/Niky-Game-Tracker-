@@ -343,7 +343,41 @@
       "text": "Gioco musicale enorme "
     }
   ],
-  "binge": [],
+  "binge": [
+    {
+      "id": 1796980810542,
+      "when": "Ferie Natale 2026",
+      "start": "2026-12-23",
+      "end": "2027-01-10",
+      "note": "",
+      "games": [
+        {
+          "name": "Ace Combat 8",
+          "done": false
+        },
+        {
+          "name": "Petit Planet",
+          "done": false
+        },
+        {
+          "name": "GTA VI",
+          "done": false
+        },
+        {
+          "name": "Final Fantasy Resonance",
+          "done": false
+        },
+        {
+          "name": "Arc Raiders",
+          "done": false
+        },
+        {
+          "name": "Spirit Crossing",
+          "done": false
+        }
+      ]
+    }
+  ],
   "owned": [
     {
       "id": 1796975170131,
@@ -399,11 +433,132 @@
       "price": 80,
       "date": "2026-10-23",
       "note": ""
+    },
+    {
+      "id": 1796980994491,
+      "cat": "video",
+      "srcId": null,
+      "name": "Tomodachi Life",
+      "platform": "Switch 2",
+      "subcat": "",
+      "price": 60,
+      "date": "2026-04-16",
+      "note": ""
+    },
+    {
+      "id": 1796981040827,
+      "cat": "video",
+      "srcId": null,
+      "name": "Pokémon Pokopia",
+      "platform": "Switch 2",
+      "subcat": "",
+      "price": 80,
+      "date": "2026-03-05",
+      "note": ""
+    },
+    {
+      "id": 1796981100906,
+      "cat": "video",
+      "srcId": null,
+      "name": "Clair Obscur: Expedition 33",
+      "platform": "PS5",
+      "subcat": "",
+      "price": 50,
+      "date": "2025-04-24",
+      "note": "GOTY 25 ♥️"
+    },
+    {
+      "id": 1796981161906,
+      "cat": "video",
+      "srcId": null,
+      "name": "Blue Prince",
+      "platform": "PS5",
+      "subcat": "",
+      "price": 30,
+      "date": "2025-04-10",
+      "note": ""
+    },
+    {
+      "id": 1796981226144,
+      "cat": "video",
+      "srcId": null,
+      "name": "Apico",
+      "platform": "PC",
+      "subcat": "",
+      "price": 0,
+      "date": "",
+      "note": "Gratis da Epic Games"
+    },
+    {
+      "id": 1796981244766,
+      "cat": "video",
+      "srcId": null,
+      "name": "Apico",
+      "platform": "Switch 2",
+      "subcat": "",
+      "price": 3,
+      "date": "",
+      "note": ""
+    },
+    {
+      "id": 1796981270286,
+      "cat": "video",
+      "srcId": null,
+      "name": "Stardew Valley",
+      "platform": "Switch 2",
+      "subcat": "",
+      "price": 12,
+      "date": "",
+      "note": ""
+    },
+    {
+      "id": 1796981315694,
+      "cat": "video",
+      "srcId": null,
+      "name": "Animal Crossing New Horizon",
+      "platform": "Switch 2",
+      "subcat": "",
+      "price": 60,
+      "date": "2022-02-06",
+      "note": "Gioco primo Anniversario mio e di Erika"
+    },
+    {
+      "id": 1796981328321,
+      "cat": "video",
+      "srcId": null,
+      "name": "Slay The Spire",
+      "platform": "Switch 2",
+      "subcat": "",
+      "price": 0,
+      "date": "",
+      "note": ""
+    },
+    {
+      "id": 1796981358597,
+      "cat": "video",
+      "srcId": null,
+      "name": "Dave The Diver",
+      "platform": "Switch 2",
+      "subcat": "",
+      "price": 10,
+      "date": "",
+      "note": ""
+    },
+    {
+      "id": 1796981388813,
+      "cat": "video",
+      "srcId": null,
+      "name": "Dredge",
+      "platform": "Switch 2",
+      "subcat": "",
+      "price": 12,
+      "date": "",
+      "note": ""
     }
   ],
   "_meta": {
     "app": "niky-game-tracker",
     "build": 7,
-    "savedAt": "2026-12-11T09:18:12.905Z"
+    "savedAt": "2026-12-11T09:29:53.803Z"
   }
 }
