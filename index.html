@@ -1044,8 +1044,8 @@
 <script>
 /* ============ VERSIONE ============ */
 // Incrementa BUILD ad ogni rilascio: il pulsante "Aggiornamenti" confronta questo numero con quello online.
-const BUILD = 32;
-const VERSION = '4.8.1';
+const BUILD = 33;
+const VERSION = '4.8.2';
 
 /* ============ DATI ============ */
 const PLAT_TO_MANAGE = { 'PC':'PC', 'PS5':'PlayStation 5', 'Switch 2':'Nintendo Switch 2' };
@@ -1162,6 +1162,11 @@ function migrate() {
     data.manage.forEach(g => { if (g.id===1797006027806 && g.name==='Rust' && g.status==='dropped' && (g.endDate||'').slice(0,4)==='2026') g.endDate = ''; });
     data.manage = data.manage.filter(g => !(g.id===1796989426401 && g.name==='Petit Planet' && g.platform==='Nintendo Switch 2' && !(g.hours>0)));
     data.flags.fix481 = true;
+  }
+  // una tantum: Slay The Spire c'è solo su PC
+  if (!data.flags.fix482) {
+    data.manage = data.manage.filter(g => !(g.id===1796990067788 && g.name==='Slay The Spire' && g.platform==='Nintendo Switch 2' && !(g.hours>0)));
+    data.flags.fix482 = true;
   }
   data.plays = data.plays.filter(p => p && p.game && /^\d{4}-\d{2}-\d{2}$/.test(p.date||'') && (parseInt(p.min,10)>0));
   data.plays.forEach(p => { p.min = parseInt(p.min,10); p.platform = p.platform||''; p.start = p.start||''; p.end = p.end||''; p.src = p.src||'manual'; });
