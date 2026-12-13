@@ -1044,8 +1044,8 @@
 <script>
 /* ============ VERSIONE ============ */
 // Incrementa BUILD ad ogni rilascio: il pulsante "Aggiornamenti" confronta questo numero con quello online.
-const BUILD = 33;
-const VERSION = '4.8.2';
+const BUILD = 34;
+const VERSION = '4.9';
 
 /* ============ DATI ============ */
 const PLAT_TO_MANAGE = { 'PC':'PC', 'PS5':'PlayStation 5', 'Switch 2':'Nintendo Switch 2' };
@@ -1825,7 +1825,7 @@ function activityMap() {
   const m = new Map();
   data.plays.forEach(p => m.set(p.date, (m.get(p.date)||0) + p.min/60));
   data.manage.forEach(g => {
-    if ((g.status==='finished'||g.status==='dropped') && g.endDate && !data.plays.some(p=>p.date===g.endDate)) m.set(g.endDate, (m.get(g.endDate)||0) + 0.5);
+    if ((g.status==='finished'||g.status==='dropped') && /^\d{4}-\d\d-\d\d$/.test(g.endDate||'') && !data.plays.some(p=>p.date===g.endDate)) m.set(g.endDate, (m.get(g.endDate)||0) + 0.5);
   });
   return m;
 }
@@ -1940,7 +1940,7 @@ function renderStatsExtra() {
     + BADGES.map(b => '<div class="bdg'+(b.ok(bs)?' on':'')+'" title="'+esc(b.d)+'"><span class="ic">'+b.ic+'</span><b>'+esc(b.n)+'</b><small>'+esc(b.d)+'</small></div>').join('') + '</div>';
   // wrapped
   const ys = new Set([String(new Date().getFullYear())]);
-  data.manage.forEach(g => { if (g.endDate) ys.add(g.endDate.slice(0,4));  });
+  data.manage.forEach(g => { if (/^\d{4}/.test(g.endDate||'')) ys.add(g.endDate.slice(0,4));  });
   data.plays.forEach(p => ys.add(p.date.slice(0,4)));
   data.owned.forEach(o => { if (o.date) ys.add(o.date.slice(0,4)); });
   const yl = [...ys].sort().reverse();
@@ -2628,7 +2628,7 @@ function renderManage() {
       + '<div class="form-group" style="min-width:120px;flex:0;"><label>Stato</label><select id="em-status-'+g.id+'">'+stOpts+'</select></div>'
       + '<div class="form-group" style="min-width:90px;flex:0;"><label>Ore totali</label><input type="number" min="0" step="0.5" id="em-hours-'+g.id+'" value="'+(hrs(g)||'')+'" title="Comprende le sessioni di Time to Play"></div>'
       + '<div class="form-group" style="min-width:150px;flex:0;"><label>Giocato solo nel '+new Date().getFullYear()+'?</label><button type="button" class="toggle-btn '+(g.onlyYear===String(new Date().getFullYear())?'yes':'no')+'" id="em-only-'+g.id+'" onclick="toggleBtn(this)" title="Le ore inserite a mano le ho giocate tutte quest\'anno: contano per Wrapped e GOTY">'+(g.onlyYear===String(new Date().getFullYear())?'SÌ':'NO')+'</button></div>'
-      + '<div class="form-group" style="min-width:140px;flex:0;"><label>Data fine (facoltativa)</label><input type="date" id="em-end-'+g.id+'" value="'+esc(g.endDate||'')+'"></div>'
+      + '<div class="form-group" style="min-width:140px;flex:0;"><label>Fine (facoltativa)</label>'+endCtl('em'+g.id, g.endDate, '')+'</div>'
       + '<div style="display:flex;gap:8px;">'
       + '<button type="button" class="pixel-btn btn-add" onclick="saveManageEdit('+g.id+')">💾 Salva</button>'
       + '<button type="button" class="pixel-btn btn-delete" onclick="cancelManageEdit('+g.id+')">✕</button>'
@@ -2659,7 +2659,7 @@ function saveManageEdit(id) {
   g.partners   = g.withOthers ? parseTags(document.getElementById('em-who-'+id)?.value).join(', ') : '';
   { const cy = String(new Date().getFullYear()); const on = getBtnVal('em-only-'+id); if (on) g.onlyYear = cy; else if (g.onlyYear===cy) g.onlyYear = ''; }
   const newStatus = document.getElementById('em-status-'+id)?.value || g.status;
-  const endVal = document.getElementById('em-end-'+id)?.value || '';
+  const endVal = endRead('em'+id);
   const wasClosed = g.status==='finished' || g.status==='dropped';
   applyStatus(g, newStatus);
   // data di fine facoltativa: se avevo già un gioco chiuso e svuoto il campo, resta senza data
@@ -2749,6 +2749,25 @@ function updateDatalist() {
 function setStatsYear(v) { statsYear = v; renderStats(); }
 function setHours(id, v) { const g = data.manage.find(g=>g.id===id); if (g) { g.hours = Math.max(0, r2((parseFloat(v)||0) - playH(g))); save(); renderManage(); renderStats(); } }
 function setRating(id, n) { const g = data.manage.find(g=>g.id===id); if (g) { g.rating = (g.rating===n ? 0 : n); save(); renderStats(); } }
+function endCtl(key, val, cb) {
+  val = val||'';
+  const k = val==='?' ? '?' : /^\d{4}$/.test(val) ? 'y' : 'd';
+  return '<span class="endctl" style="display:inline-flex;gap:4px;flex-wrap:wrap;align-items:center">'
+    + '<select class="hours-input" id="endk-'+key+'" style="width:auto" onchange="endKind(\''+key+'\');if(this.value===\'?\'){'+cb+'}"><option value="d"'+(k==='d'?' selected':'')+'>Data precisa</option><option value="y"'+(k==='y'?' selected':'')+'>Solo anno</option><option value="?"'+(k==='?'?' selected':'')+'>Non ricordo</option></select>'
+    + '<input type="date" class="hours-input" id="endd-'+key+'" style="width:140px;'+(k==='d'?'':'display:none')+'" value="'+(k==='d'?esc(val):'')+'" onchange="'+cb+'">'
+    + '<input type="number" class="hours-input" id="endy-'+key+'" min="1980" max="2100" placeholder="es. 2024" style="width:90px;'+(k==='y'?'':'display:none')+'" value="'+(k==='y'?esc(val):'')+'" onchange="'+cb+'"></span>';
+}
+function endKind(key) {
+  const k = document.getElementById('endk-'+key).value;
+  document.getElementById('endd-'+key).style.display = k==='d' ? '' : 'none';
+  document.getElementById('endy-'+key).style.display = k==='y' ? '' : 'none';
+}
+function endRead(key) {
+  const k = document.getElementById('endk-'+key)?.value;
+  if (k==='?') return '?';
+  if (k==='y') { const y = (document.getElementById('endy-'+key).value||'').trim(); return /^\d{4}$/.test(y) ? y : ''; }
+  return document.getElementById('endd-'+key)?.value || '';
+}
 function setEndDate(id, v) { const g = data.manage.find(g=>g.id===id); if (g) { g.endDate = v; save(); renderStats(); renderManage(); } }
 
 function renderStats() {
@@ -2756,7 +2775,7 @@ function renderStats() {
   const kpiEl = document.getElementById('stats-kpi');
   if (!kpiEl) return;
   const all = data.manage;
-  const years = [...new Set(all.filter(g=>g.endDate).map(g=>g.endDate.slice(0,4)))].sort().reverse();
+  const years = [...new Set(all.filter(g=>/^\d{4}/.test(g.endDate||'')).map(g=>g.endDate.slice(0,4)))].sort().reverse();
   if (statsYear!=='all' && !years.includes(statsYear)) statsYear = 'all';
   const ysel = document.getElementById('stats-year');
   ysel.innerHTML = '<option value="all">📅 Sempre</option>' + years.map(y=>'<option value="'+y+'"'+(y===statsYear?' selected':'')+'>'+y+'</option>').join('');
@@ -2797,7 +2816,7 @@ function renderStats() {
     + '<div class="legend">'+Object.keys(STATUS).map(k=>'<span><span class="dot" style="background:'+STATUS[k].color+'"></span>'+STATUS[k].label+' <b>'+by(k).length+'</b></span>').join('')+'</div>';
 
   // 2) finiti nel tempo (mesi dell'anno scelto, oppure anni)
-  const finDated = fin.filter(g=>g.endDate);
+  const finDated = fin.filter(g=>/^\d{4}/.test(g.endDate||''));
   let cols;
   if (statsYear==='all') {
     const ys = [...new Set(finDated.map(g=>g.endDate.slice(0,4)))].sort();
@@ -2864,7 +2883,7 @@ function renderStats() {
     + '<td>'+(g.platform?'<span class="chip plat">'+esc(g.platform)+'</span>':'—')+'</td>'
     + '<td><input type="number" class="hours-input" min="0" step="0.5" placeholder="ore" value="'+(hrs(g)||'')+'" onchange="setHours('+g.id+',this.value)"></td>'
     + '<td><span class="stars">'+[1,2,3,4,5].map(n=>'<span class="'+(g.rating>=n?'on':'')+'" onclick="setRating('+g.id+','+n+')">★</span>').join('')+'</span></td>'
-    + '<td>'+((g.status==='finished'||g.status==='dropped')?'<input type="date" class="hours-input" style="width:150px" value="'+esc(g.endDate||'')+'" onchange="setEndDate('+g.id+',this.value)">':'<span style="color:var(--dim)">—</span>')+'</td></tr>').join('');
+    + '<td>'+((g.status==='finished'||g.status==='dropped')?endCtl('t'+g.id, g.endDate, 'setEndDate('+g.id+',endRead(\'t'+g.id+'\'))'):'<span style="color:var(--dim)">—</span>')+'</td></tr>').join('');
 }
 
 /* ============ BINGE GAMING ============ */
