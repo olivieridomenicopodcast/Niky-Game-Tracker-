@@ -1097,13 +1097,13 @@
     {
       "id": 1797165671819,
       "name": "Outer Wilds",
-      "platform": "PC",
+      "platform": "Twitch/YouTube",
       "status": "finished",
       "playing": false,
       "when": "",
       "hours": 11,
-      "rating": 0,
-      "endDate": "2026-12-13",
+      "rating": 5,
+      "endDate": "2025",
       "withOthers": false,
       "partners": "",
       "statusAt": "2026-12-13",
@@ -1881,7 +1881,7 @@
       "cat": "video",
       "srcId": null,
       "name": "Outer Wilds",
-      "platform": "PC",
+      "platform": "Twitch/YouTube",
       "price": 0,
       "date": "",
       "format": "",
@@ -2131,7 +2131,9 @@
     "only2026fix": true,
     "rust2024": true,
     "fix481": true,
-    "fix482": true
+    "fix482": true,
+    "fix410": true,
+    "fix4101": true
   },
   "top3": {
     "2026": [
@@ -2142,7 +2144,7 @@
   },
   "_meta": {
     "app": "niky-game-tracker",
-    "build": 35,
-    "savedAt": "2026-12-13T12:41:22.152Z"
+    "build": 38,
+    "savedAt": "2026-12-13T12:45:07.158Z"
   }
 }
