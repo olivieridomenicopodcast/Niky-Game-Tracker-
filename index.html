@@ -1022,6 +1022,7 @@
 <dialog id="wrapped-dialog">
   <div class="dlg-body">
     <div class="dlg-title">🎁 Il tuo Wrapped <button type="button" class="pixel-btn btn-ghost btn-sm" onclick="document.getElementById('wrapped-dialog').close()">✕</button></div>
+    <div id="wr-top3" class="stat-panel" style="margin-bottom:12px"></div>
     <div id="wr-canvas-box"></div>
     <button type="button" class="pixel-btn btn-add" onclick="downloadWrapped()">⬇ Salva come immagine</button>
   </div>
@@ -1032,8 +1033,8 @@
 <script>
 /* ============ VERSIONE ============ */
 // Incrementa BUILD ad ogni rilascio: il pulsante "Aggiornamenti" confronta questo numero con quello online.
-const BUILD = 28;
-const VERSION = '4.6';
+const BUILD = 29;
+const VERSION = '4.7';
 
 /* ============ DATI ============ */
 const PLAT_TO_MANAGE = { 'PC':'PC', 'PS5':'PlayStation 5', 'Switch 2':'Nintendo Switch 2' };
@@ -1059,7 +1060,7 @@ const GSTATUS = {
 const OWN_CAT = { video:'🕹️' };
 const KEYS = ['video','manage','binge','notes','owned','views','plays'];
 
-let data = { video:[], manage:[], binge:[], notes:[], owned:[], views:[], plays:[], goty:{}, flags:{} };
+let data = { video:[], manage:[], binge:[], notes:[], owned:[], views:[], plays:[], goty:{}, top3:{}, flags:{} };
 let filters = { video:'all' };
 let report = { status:'all', platform:'all', tag:'', who:'all' };
 let statsYear = 'all';
@@ -1126,6 +1127,12 @@ function migrate() {
   });
   if (!data.goty || typeof data.goty!=='object' || Array.isArray(data.goty)) data.goty = {};
   if (!data.flags || typeof data.flags!=='object' || Array.isArray(data.flags)) data.flags = {};
+  if (!data.top3 || typeof data.top3!=='object' || Array.isArray(data.top3)) data.top3 = {};
+  // una tantum: Rust l'ho giocato nel 2024, non nel 2026
+  if (!data.flags.rust2024) {
+    data.manage.forEach(g => { if (g.id===1797006027806 && g.name==='Rust' && g.hours>0 && Object.keys(g.hoursYear||{}).every(k=>k==='x')) { g.hoursYear = { '2024': g.hours }; g.onlyYear = ''; } });
+    data.flags.rust2024 = true;
+  }
   data.binge.forEach(b => { if (!Array.isArray(b.games)) b.games = []; });
   // una tantum: i giochi già in lista a dicembre 2026 sono stati giocati solo nel 2026 (Animal Crossing escluso)
   if (!data.flags.only2026) {
@@ -1929,6 +1936,22 @@ function renderStatsExtra() {
 }
 
 /* ---- Wrapped ---- */
+function top3Games(year) { return (data.top3[year]||[]).map(id => data.manage.find(g=>g.id===id) || null); }
+function top3Set(i, val) {
+  const a = (data.top3[wrappedYear] || [null,null,null]).slice(0,3); while (a.length<3) a.push(null);
+  a[i] = val ? parseInt(val,10) : null; data.top3[wrappedYear] = a; save(); redrawWrapped();
+}
+function renderTop3Box(year) {
+  const cur = data.top3[year] || [], medals = ['🥇','🥈','🥉'];
+  const opts = data.manage.slice().sort((a,b)=>a.name.localeCompare(b.name,'it')).map(g=>[g.id, g.name+(g.platform?' ('+g.platform+')':'')]);
+  document.getElementById('wr-top3').innerHTML = '<h3>⭐ LA MIA TOP 3 DEL '+year+'</h3><div style="display:grid;gap:8px">'
+    + medals.map((m,i)=>'<div style="display:flex;gap:8px;align-items:center"><span style="font-size:1.4em">'+m+'</span><select class="filter-select" style="flex:1;min-width:0" onchange="top3Set('+i+',this.value)"><option value="">— scegli —</option>'
+      + opts.map(o=>'<option value="'+o[0]+'"'+(cur[i]===o[0]?' selected':'')+'>'+esc(o[1])+'</option>').join('') + '</select></div>').join('') + '</div>';
+}
+function redrawWrapped() {
+  wrappedCanvas = drawWrapped(wrappedYear);
+  const box = document.getElementById('wr-canvas-box'); box.innerHTML = ''; wrappedCanvas.style.cssText = 'width:100%;height:auto;border-radius:14px'; box.appendChild(wrappedCanvas);
+}
 function wrappedData(year) {
   const inY = d => (d||'').slice(0,4)===year;
   const ended = data.manage.filter(g => (g.status==='finished'||g.status==='dropped') && inY(g.endDate));
@@ -1945,7 +1968,7 @@ function wrappedData(year) {
   return { year, fin:fin.length, drop:ended.length-fin.length, hours: sessH, hoursLabel: 'ore giocate nel '+year, top, plat, buddy, got:got.length, spent:got.reduce((s,o)=>s+o.price,0) };
 }
 function drawWrapped(year) {
-  const w = wrappedData(year), W = 1080, H = 1350;
+  const w = wrappedData(year), W = 1080, T3 = top3Games(year).some(Boolean), H = T3 ? 1650 : 1350;
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
   const c = cv.getContext('2d'), cs = getComputedStyle(document.documentElement);
   const v = n => cs.getPropertyValue(n).trim() || '#fff';
@@ -1970,12 +1993,17 @@ function drawWrapped(year) {
   block(780, w.top ? fit(w.top.name, W-240) : '—', w.top ? '🏆 gioco dell\'anno'+(w.top.yMin?' · '+fmtDur(w.top.yMin):'') : 'gioco dell\'anno · sorpresa! Fai la cerimonia nella scheda GOTY', v('--accent'));
   block(970, w.plat ? fit(w.plat[0], W-240) : '—', 'piattaforma più giocata'+(w.plat?' · '+w.plat[1]+(w.plat[1]===1?' gioco':' giochi'):''), v('--purple'));
   block(1160, w.buddy ? 'con '+fit(w.buddy[0], W-420) : (w.got+' nuovi'), w.buddy ? 'compagno di giochi · '+w.buddy[1]+(w.buddy[1]===1?' gioco':' giochi') : 'giochi ottenuti'+(w.spent?' · '+fmtEur(w.spent):''), v('--accent2'));
+  if (T3) {
+    const y0 = 1350, t = top3Games(year);
+    c.fillStyle = v('--panel2') || 'rgba(255,255,255,.06)'; c.globalAlpha = .9; c.beginPath(); c.roundRect(60, y0, W-120, 260, 28); c.fill(); c.globalAlpha = 1;
+    c.fillStyle = v('--yellow'); c.font = '700 34px '+font; c.fillText('⭐ LA MIA TOP 3', 100, y0+55);
+    t.forEach((g,i) => { if (!g) return; c.fillStyle = v('--text'); c.font = '700 44px '+font; let n = g.name; while (c.measureText('🥇🥈🥉'[i*2]+' '+n).width > W-240 && n.length>3) n = n.slice(0,-2); if (n!==g.name) n = n.trim()+'…'; c.fillText(['🥇','🥈','🥉'][i]+' '+n, 100, y0+115+i*58); });
+  }
   return cv;
 }
 let wrappedCanvas = null, wrappedYear = '';
 function openWrapped(year) {
-  wrappedYear = year; wrappedCanvas = drawWrapped(year);
-  const box = document.getElementById('wr-canvas-box'); box.innerHTML = ''; wrappedCanvas.style.cssText = 'width:100%;height:auto;border-radius:14px'; box.appendChild(wrappedCanvas);
+  wrappedYear = year; renderTop3Box(year); redrawWrapped();
   document.getElementById('wrapped-dialog').showModal();
 }
 function downloadWrapped() {
