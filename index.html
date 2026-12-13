@@ -505,6 +505,14 @@
   .goty-nav { display:flex; justify-content:space-between; gap:8px; margin-top:16px; }
   .goty-how { margin:0 0 12px 18px; display:grid; gap:6px; }
   .goty-drum { text-align:center; }
+  .podium { display:flex; align-items:flex-end; justify-content:center; gap:6px; margin-top:10px; }
+  .pod-col { flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; }
+  .pod-name { font-weight:700; text-align:center; font-size:.85em; padding:0 2px 6px; word-break:break-word; line-height:1.2; }
+  .pod-blk { width:100%; border-radius:10px 10px 0 0; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; padding-top:6px; font-size:1.5em; }
+  .pod-blk b { font-size:.8em; opacity:.8; }
+  .pod-blk.p1 { background:linear-gradient(180deg,#ffd84d,#b8901a); color:#2a1f00; }
+  .pod-blk.p2 { background:linear-gradient(180deg,#d9dde6,#8b93a3); color:#1b2030; }
+  .pod-blk.p3 { background:linear-gradient(180deg,#d58b55,#8a5126); color:#2a1405; }
   .goty-win { text-align:center; border-color:var(--yellow); box-shadow:0 0 40px rgba(255,216,77,.25); }
   .goty-conf { font-size:2em; animation:ttpPulse 1.6s ease-in-out infinite; border-radius:12px; }
   .goty-name { font-size:2.2em; font-weight:900; color:var(--yellow); margin:6px 0 10px; word-break:break-word; }
@@ -948,6 +956,7 @@
       <select id="goty-year" class="filter-select" style="margin-left:auto" onchange="gotySetYear(this.value)"></select>
     </div>
     <div id="goty-body"></div>
+    <div id="goty-podium"></div>
   </section>
 
   <!-- NOTE -->
@@ -1035,8 +1044,8 @@
 <script>
 /* ============ VERSIONE ============ */
 // Incrementa BUILD ad ogni rilascio: il pulsante "Aggiornamenti" confronta questo numero con quello online.
-const BUILD = 30;
-const VERSION = '4.7.1';
+const BUILD = 31;
+const VERSION = '4.8';
 
 /* ============ DATI ============ */
 const PLAT_TO_MANAGE = { 'PC':'PC', 'PS5':'PlayStation 5', 'Switch 2':'Nintendo Switch 2' };
@@ -1747,7 +1756,8 @@ function gotyReveal() {
 }
 function gotyWinner(year) { const st = data.goty[year]; return st && st.stage==='done' ? st.cands[st.winner] : null; }
 
-function renderGoty() {
+function renderGoty() { renderGotyCore(); renderPodium(); }
+function renderGotyCore() {
   const box = document.getElementById('goty-body'); if (!box) return;
   const ys = new Set([String(new Date().getFullYear())]);
   data.plays.forEach(p => ys.add(p.date.slice(0,4))); Object.keys(data.goty).forEach(y => ys.add(y));
@@ -1939,16 +1949,32 @@ function renderStatsExtra() {
 
 /* ---- Wrapped ---- */
 function top3Games(year) { return (data.top3[year]||[]).map(id => data.manage.find(g=>g.id===id) || null); }
-function top3Set(i, val) {
-  const a = (data.top3[wrappedYear] || [null,null,null]).slice(0,3); while (a.length<3) a.push(null);
-  a[i] = val ? parseInt(val,10) : null; data.top3[wrappedYear] = a; save(); redrawWrapped();
+function top3Set(i, val, year) {
+  const y = year || wrappedYear;
+  const a = (data.top3[y] || [null,null,null]).slice(0,3); while (a.length<3) a.push(null);
+  a[i] = val ? parseInt(val,10) : null; data.top3[y] = a; save();
+  if (year) { renderPodium(); if (document.getElementById('wrapped-dialog').open && wrappedYear===year) { renderTop3Box(year); redrawWrapped(); } }
+  else { redrawWrapped(); renderPodium(); }
 }
-function renderTop3Box(year) {
+function top3Selects(year, ctx) {
   const cur = data.top3[year] || [], medals = ['🥇','🥈','🥉'];
   const opts = data.manage.slice().sort((a,b)=>a.name.localeCompare(b.name,'it')).map(g=>[g.id, g.name+(g.platform?' ('+g.platform+')':'')]);
-  document.getElementById('wr-top3').innerHTML = '<h3>⭐ LA MIA TOP 3 DEL '+year+'</h3><div style="display:grid;gap:8px">'
-    + medals.map((m,i)=>'<div style="display:flex;gap:8px;align-items:center"><span style="font-size:1.4em">'+m+'</span><select class="filter-select" style="flex:1;min-width:0" onchange="top3Set('+i+',this.value)"><option value="">— scegli —</option>'
-      + opts.map(o=>'<option value="'+o[0]+'"'+(cur[i]===o[0]?' selected':'')+'>'+esc(o[1])+'</option>').join('') + '</select></div>').join('') + '</div>';
+  return '<div style="display:grid;gap:8px">' + medals.map((m,i)=>'<div style="display:flex;gap:8px;align-items:center"><span style="font-size:1.4em">'+m+'</span><select class="filter-select" style="flex:1;min-width:0;width:100%;max-width:100%" onchange="top3Set('+i+',this.value'+(ctx?",'"+year+"'":'')+')"><option value="">— scegli —</option>'
+    + opts.map(o=>'<option value="'+o[0]+'"'+(cur[i]===o[0]?' selected':'')+'>'+esc(o[1])+'</option>').join('') + '</select></div>').join('') + '</div>';
+}
+let podOpen = false;
+function renderPodium() {
+  const box = document.getElementById('goty-podium'); if (!box) return;
+  const y = gotyYear, t = top3Games(y), any = t.some(Boolean);
+  const col = (i, h, cls) => { const g = t[i]; return '<div class="pod-col"><div class="pod-name">'+(g?esc(g.name):'<span style="opacity:.4">—</span>')+'</div><div class="pod-blk '+cls+'" style="height:'+h+'px">'+['🥇','🥈','🥉'][i]+'<b>'+(i+1)+'</b></div></div>'; };
+  box.innerHTML = '<div class="extra-box'+(t[0]?' goty-win':'')+'" style="margin-top:12px"><div class="rl-label" style="text-align:center">⭐ Il mio preferito del '+y+'</div>'
+    + (t[0] ? '<div class="goty-name">'+esc(t[0].name)+'</div>' : '<p style="text-align:center;color:var(--dim)">Scegli la tua top 3: il podio si costruisce da solo.</p>')
+    + (any ? '<div class="podium">'+col(1,90,'p2')+col(0,130,'p1')+col(2,66,'p3')+'</div>' : '')
+    + '<details style="margin-top:12px"'+(any&&!podOpen?'':' open')+' ontoggle="podOpen=this.open"><summary style="cursor:pointer;color:var(--accent)">✏️ '+(any?'Cambia la mia top 3':'Scegli la mia top 3')+'</summary><div style="margin-top:10px">'+top3Selects(y,true)+'</div></details>'
+    + (any ? '<div style="margin-top:12px"><button type="button" class="pixel-btn btn-add" onclick="openWrapped(gotyYear)">🎁 Crea il Wrapped</button></div>' : '') + '</div>';
+}
+function renderTop3Box(year) {
+  document.getElementById('wr-top3').innerHTML = '<h3>⭐ LA MIA TOP 3 DEL '+year+'</h3>'+top3Selects(year,false);
 }
 function redrawWrapped() {
   wrappedCanvas = drawWrapped(wrappedYear);
