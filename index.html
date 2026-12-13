@@ -1054,13 +1054,13 @@
 <script>
 /* ============ VERSIONE ============ */
 // Incrementa BUILD ad ogni rilascio: il pulsante "Aggiornamenti" confronta questo numero con quello online.
-const BUILD = 36;
-const VERSION = '4.9.2';
+const BUILD = 37;
+const VERSION = '4.10';
 
 /* ============ DATI ============ */
 const PLAT_TO_MANAGE = { 'PC':'PC', 'PS5':'PlayStation 5', 'Switch 2':'Nintendo Switch 2' };
 const PLATFORMS_VIDEO = ['PC','PS5','PS4','Xbox','Switch 2','Mobile','Altro'];
-const PLATFORMS_MANAGE = ['Nintendo Switch 2','PlayStation 5','PC','Emulatore','iPad'];
+const PLATFORMS_MANAGE = ['Nintendo Switch 2','PlayStation 5','PC','Emulatore','iPad','Twitch/YouTube'];
 const STATUS = {
   playing:  { label:'In gioco',  badge:'badge-playing',  color:'var(--green)',   order:0 },
   run2play: { label:'Ci sto giocando seconda run', badge:'badge-run2play', color:'var(--accent)', order:1 },
@@ -1172,6 +1172,12 @@ function migrate() {
     data.manage.forEach(g => { if (g.id===1797006027806 && g.name==='Rust' && g.status==='dropped' && (g.endDate||'').slice(0,4)==='2026') g.endDate = ''; });
     data.manage = data.manage.filter(g => !(g.id===1796989426401 && g.name==='Petit Planet' && g.platform==='Nintendo Switch 2' && !(g.hours>0)));
     data.flags.fix481 = true;
+  }
+  // una tantum: Outer Wilds l'ho solo visto giocare (Favij)
+  if (!data.flags.fix410) {
+    data.manage.forEach(g => { if (g.id===1797165671819 && g.name==='Outer Wilds' && g.platform==='PC') g.platform = 'Twitch/YouTube'; });
+    data.owned.forEach(o => { if (o.id===1797165671817 && o.name==='Outer Wilds' && o.platform==='PC' && !(o.price>0)) o.platform = 'Altro'; });
+    data.flags.fix410 = true;
   }
   // una tantum: Slay The Spire c'è solo su PC
   if (!data.flags.fix482) {
@@ -1377,7 +1383,7 @@ function tpPlatformFor(g) { return g.platform || ''; }
 
 /* ---- Gioco nuovo da Time to Play: lo aggiungo io a "I miei giochi" e a Gestione, tu compili la scheda ---- */
 let ngResolve = null;
-const OWN_FROM_MANAGE = { 'Nintendo Switch 2':'Switch 2', 'PlayStation 5':'PS5', 'PC':'PC', 'iPad':'Mobile', 'Emulatore':'Altro' };
+const OWN_FROM_MANAGE = { 'Nintendo Switch 2':'Switch 2', 'PlayStation 5':'PS5', 'PC':'PC', 'iPad':'Mobile', 'Emulatore':'Altro', 'Twitch/YouTube':'Altro' };
 function ownedMatch(name, platform) {
   const n = String(name).toLowerCase();
   return data.owned.find(o => o.cat==='video' && o.name.toLowerCase()===n && (!platform || !PLAT_TO_MANAGE[o.platform] || PLAT_TO_MANAGE[o.platform]===platform)) || null;
@@ -2011,7 +2017,7 @@ function wrappedData(year) {
   const gw = gotyWinner(year);
   const top = gw ? { name:gw.name, rating:0, yMin:gw.yMin } : null;
   const count = (arr, f) => { const m = {}; arr.forEach(g => f(g).forEach(k => { m[k]=(m[k]||0)+1; })); return Object.entries(m).sort((a,b)=>b[1]-a[1])[0]; };
-  const plat = count(ended, g => g.platform ? [g.platform] : []);
+  const plat = count(ended, g => g.platform && g.platform!=='Twitch/YouTube' ? [g.platform] : []);
   const buddy = count(ended, g => whoList(g));
   const got = data.owned.filter(o => inY(o.date)); 
   return { year, fin:fin.length, drop:ended.length-fin.length, hours: sessH, hoursLabel: 'ore giocate nel '+year, top, plat, buddy, got:got.length, spent:got.reduce((s,o)=>s+o.price,0) };
