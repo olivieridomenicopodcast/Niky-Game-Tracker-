@@ -519,6 +519,11 @@
   .gf-b { padding:12px 0; border-radius:10px; border:1px solid var(--border2); background:var(--panel); color:var(--text); font:inherit; font-weight:800; cursor:pointer; } .gf-b.on { background:var(--yellow); color:var(--on-accent); border-color:var(--yellow); }
   .tp-running { text-align:center; padding:6px 0; }
   .tp-clock { font-size:3em; font-weight:800; color:var(--green); letter-spacing:.04em; font-variant-numeric:tabular-nums; margin:4px 0; }
+  .gl-list { display:grid; gap:12px; }
+  .gl-top { display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; } .gl-top small { color:var(--purple); } .gl-n { color:var(--dim); font-size:.8em; min-width:22px; }
+  .gl-val { margin-left:auto; color:var(--green); font-weight:700; white-space:nowrap; }
+  .gl-row .track { display:block; height:7px; margin:5px 0 3px; background:var(--panel2); border-radius:9px; overflow:hidden; } .gl-row .track i { display:block; height:100%; background:linear-gradient(90deg,var(--accent),var(--purple)); }
+  .gl-sub { color:var(--dim); font-size:.78em; }
   .hours24 { height:90px; gap:2px; }
   .rl-label { color:var(--dim); font-size:.85em; }
   .rl-name { font-size:1.7em; font-weight:800; color:var(--accent); margin:4px 0 10px; word-break:break-word; }
@@ -1027,8 +1032,8 @@
 <script>
 /* ============ VERSIONE ============ */
 // Incrementa BUILD ad ogni rilascio: il pulsante "Aggiornamenti" confronta questo numero con quello online.
-const BUILD = 27;
-const VERSION = '4.5';
+const BUILD = 28;
+const VERSION = '4.6';
 
 /* ============ DATI ============ */
 const PLAT_TO_MANAGE = { 'PC':'PC', 'PS5':'PlayStation 5', 'Switch 2':'Nintendo Switch 2' };
@@ -1478,6 +1483,30 @@ function tpAgg(plays) {
   return { byGame: by(p=>p.game+(p.platform?' · '+p.platform:'')), byPlat: by(p=>p.platform||'Non indicata') };
 }
 
+/* elenco completo dei giochi giocati nel periodo scelto */
+function tpGamesPanel(plays) {
+  const m = new Map();
+  const same = (p, g) => p.game.toLowerCase()===g.name.toLowerCase() && (!p.platform || !g.platform || p.platform===g.platform);
+  const get = (name, platform) => { const k = (name+'|'+(platform||'')).toLowerCase(); if (!m.has(k)) m.set(k, { name, platform:platform||'', min:0, manual:0, sessions:0, days:new Set(), last:'' }); return m.get(k); };
+  plays.forEach(p => { const g = data.manage.find(g => same(p, g)); const c = get(g ? g.name : p.game, g ? g.platform : p.platform); c.min += p.min; c.sessions++; c.days.add(p.date); if (p.date > c.last) c.last = p.date; });
+  // le ore "vecchie" (senza data) contano per l'anno a cui le hai attribuite, o per "Tutto"
+  let note = 'Contano solo le sessioni con data: le ore vecchie senza data non compaiono.';
+  if (tpMode==='year') {
+    const y = String(tpRef.getFullYear()); note = 'Comprende le ore vecchie che hai segnato come giocate nel '+y+'.';
+    data.manage.forEach(g => { const mm = yearManual(g, y)*60; if (mm>0) { const c = get(g.name, g.platform); c.min += mm; c.manual += mm; } });
+  } else if (tpMode==='all') {
+    note = 'Comprende tutte le ore, anche quelle vecchie senza data.';
+    data.manage.forEach(g => { const mm = (g.hours||0)*60; if (mm>0) { const c = get(g.name, g.platform); c.min += mm; c.manual += mm; } });
+  }
+  const arr = [...m.values()].filter(c => c.min>0).sort((a,b) => b.min-a.min || a.name.localeCompare(b.name,'it'));
+  if (!arr.length) return { n:0, html:'' };
+  const mx = arr[0].min;
+  const rows = arr.map((c,i) => '<div class="gl-row"><div class="gl-top"><span class="gl-n">'+(i+1)+'</span><b>'+esc(c.name)+'</b>'+(c.platform?' <small>'+esc(c.platform)+'</small>':'')+'<span class="gl-val">'+fmtDur(c.min)+'</span></div>'
+    + '<div class="track"><i style="width:'+(c.min/mx*100)+'%"></i></div>'
+    + '<div class="gl-sub">'+(c.sessions?c.sessions+(c.sessions===1?' sessione':' sessioni')+' · '+c.days.size+(c.days.size===1?' giorno':' giorni')+' · ultima '+formatDate(c.last):'')
+    + (c.manual ? (c.sessions?' · ':'')+'🕰️ '+fmtDur(c.manual)+' di ore vecchie' : '')+'</div></div>').join('');
+  return { n:arr.length, html:'<div class="stat-panel wide"><h3>🎮 GIOCHI GIOCATI · '+arr.length+'</h3><div class="empty-mini" style="margin-bottom:8px">'+note+'</div><div class="gl-list">'+rows+'</div></div>' };
+}
 function renderTime() {
   updateTtpBtn();
   const sec = document.getElementById('tp-live'); if (!sec) return;
@@ -1511,8 +1540,10 @@ function renderTime() {
   const total = plays.reduce((s,p)=>s+p.min,0);
   const out = document.getElementById('tp-stats');
   const kpi = (n,l,c) => '<div class="sum-card'+(c||'')+'"><div class="num" style="font-size:'+(String(n).length>12?'1.05em':'')+'">'+n+'</div><div class="lbl">'+l+'</div></div>';
+  const GL = tpGamesPanel(plays);
   if (!plays.length) {
-    out.innerHTML = '<div class="empty-state"><span class="pix">⏱</span><p>Nessuna sessione in questo periodo. Premi "Inizia a giocare" o inseriscine una a mano!</p></div>';
+    out.innerHTML = GL.n ? '<div class="stats-grid">'+GL.html+'</div><div class="empty-mini">Nessuna sessione con data in questo periodo: qui sopra ci sono solo le ore vecchie.</div>'
+      : '<div class="empty-state"><span class="pix">⏱</span><p>Nessuna sessione in questo periodo. Premi "Inizia a giocare" o inseriscine una a mano!</p></div>';
     document.getElementById('tp-log').innerHTML = ''; document.getElementById('count-time').textContent = 0;
     return;
   }
@@ -1547,10 +1578,10 @@ function renderTime() {
     + kpi(fmtDur(longest.min),'Sessione più lunga') + kpi(days.size,'Giorni di gioco') + kpi(new Set(plays.map(p=>p.game+'|'+p.platform)).size,'Giochi diversi')
     + kpi(favSlot,'Fascia preferita',' y') + kpi(favDay,'Giorno preferito',' y') + '</div>'
     + '<div class="stats-grid">'
+    + GL.html
     + '<div class="stat-panel"><h3>📈 '+trendTitle+' <span style="color:var(--dim);font-weight:400">'+(tpMode==='month'?'':'(ore)')+'</span></h3>'+trend+'</div>'
     + '<div class="stat-panel"><h3>🕒 PERIODO DELLA GIORNATA</h3>'+(slotTot ? slots.map(([l,v])=>'<div class="hbar"><span class="nm">'+l+'</span><span class="track"><i style="width:'+(v/Math.max(1,...slots.map(x=>x[1]))*100)+'%"></i></span><span class="val">'+fmtDur(v)+pct(v)+'</span></div>').join('') + '<div class="empty-mini" style="margin-top:8px">Ora per ora</div>'+hoursBars : '<div class="empty-mini">Servono sessioni con gli orari (dalle … alle …).</div>')
       + (noTime ? '<div class="empty-mini">'+noTime+' '+(noTime===1?'sessione senza orario esclusa':'sessioni senza orario escluse')+'.</div>' : '')+'</div>'
-    + '<div class="stat-panel"><h3>🎮 MINUTI PER GIOCO</h3>'+tpHBars(A.byGame.slice(0,10))+'</div>'
     + '<div class="stat-panel"><h3>🖥️ PER PIATTAFORMA</h3>'+tpHBars(A.byPlat)+'</div>'
     + '<div class="stat-panel"><h3>📅 GIORNI DELLA SETTIMANA</h3>'+tpHBars(wdN.map((n,i)=>[n,wd[i]]))+'</div>'
     + '<div class="stat-panel"><h3>🔥 ATTIVITÀ</h3>'+heatmapBlock()+'</div>'
