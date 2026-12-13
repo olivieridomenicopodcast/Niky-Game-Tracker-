@@ -1054,8 +1054,8 @@
 <script>
 /* ============ VERSIONE ============ */
 // Incrementa BUILD ad ogni rilascio: il pulsante "Aggiornamenti" confronta questo numero con quello online.
-const BUILD = 35;
-const VERSION = '4.9.1';
+const BUILD = 36;
+const VERSION = '4.9.2';
 
 /* ============ DATI ============ */
 const PLAT_TO_MANAGE = { 'PC':'PC', 'PS5':'PlayStation 5', 'Switch 2':'Nintendo Switch 2' };
@@ -2861,10 +2861,10 @@ function renderStats() {
   const tagHtml = tg.length ? tg.map(t=>'<div class="hbar"><span class="nm">'+esc(t.label)+'</span><span class="track"><i style="width:'+(t.count/maxT*100)+'%"></i></span><span class="val">'+t.count+'</span></div>').join('') : '<div class="empty-mini">Nessun tag.</div>';
 
   // 6) hall of fame
-  const hof = fin.filter(g=>g.rating>0).sort((a,b)=>b.rating-a.rating||hrs(b)-hrs(a)).slice(0,5);
+  const hof = scope.filter(g=>g.rating===5).sort((a,b)=>hrs(b)-hrs(a)||a.name.localeCompare(b.name));
   const hofHtml = hof.length
     ? hof.map(g=>'<div class="hbar"><span class="nm" title="'+esc(g.name)+'">'+esc(g.name)+'</span><span class="track"><i style="width:'+(g.rating/5*100)+'%;background:linear-gradient(90deg,var(--yellow),var(--orange))"></i></span><span class="val">'+'★'.repeat(g.rating)+'</span></div>').join('')
-    : '<div class="empty-mini">Dai un voto ai giochi finiti per la tua Hall of Fame.</div>';
+    : '<div class="empty-mini">Dai 5 stelle a un gioco per metterlo nella Hall of Fame.</div>';
 
   // 7) solo o in compagnia
   const nSoloS = scope.filter(g=>!g.withOthers).length, nGroupS = scope.length-nSoloS;
@@ -2880,7 +2880,7 @@ function renderStats() {
     + '<div class="stat-panel"><h3>'+(statsYear==='all'?'FINITI PER ANNO':'FINITI PER MESE · '+statsYear)+'</h3>'+timeHtml+'</div>'
     + '<div class="stat-panel"><h3>PER PIATTAFORMA <span style="color:var(--dim);font-weight:400">(giochi · finiti · ore)</span></h3>'+platHtml+'</div>'
     + '<div class="stat-panel"><h3>⏱ PIÙ ORE GIOCATE</h3>'+topHtml+'</div>'
-    + '<div class="stat-panel"><h3>⭐ HALL OF FAME</h3>'+hofHtml+'</div>'
+    + '<div class="stat-panel"><h3>⭐ HALL OF FAME · '+hof.length+'</h3>'+hofHtml+'</div>'
     + '<div class="stat-panel"><h3>👥 SOLO O IN COMPAGNIA</h3>'+whoHtml+'</div>'
     + '<div class="stat-panel"><h3>⏰ TAG PIÙ USATI</h3>'+tagHtml+'</div>';
 
