@@ -1054,12 +1054,12 @@
 <script>
 /* ============ VERSIONE ============ */
 // Incrementa BUILD ad ogni rilascio: il pulsante "Aggiornamenti" confronta questo numero con quello online.
-const BUILD = 37;
-const VERSION = '4.10';
+const BUILD = 38;
+const VERSION = '4.10.1';
 
 /* ============ DATI ============ */
-const PLAT_TO_MANAGE = { 'PC':'PC', 'PS5':'PlayStation 5', 'Switch 2':'Nintendo Switch 2' };
-const PLATFORMS_VIDEO = ['PC','PS5','PS4','Xbox','Switch 2','Mobile','Altro'];
+const PLAT_TO_MANAGE = { 'PC':'PC', 'PS5':'PlayStation 5', 'Switch 2':'Nintendo Switch 2', 'Twitch/YouTube':'Twitch/YouTube' };
+const PLATFORMS_VIDEO = ['PC','PS5','PS4','Xbox','Switch 2','Mobile','Twitch/YouTube','Altro'];
 const PLATFORMS_MANAGE = ['Nintendo Switch 2','PlayStation 5','PC','Emulatore','iPad','Twitch/YouTube'];
 const STATUS = {
   playing:  { label:'In gioco',  badge:'badge-playing',  color:'var(--green)',   order:0 },
@@ -1178,6 +1178,10 @@ function migrate() {
     data.manage.forEach(g => { if (g.id===1797165671819 && g.name==='Outer Wilds' && g.platform==='PC') g.platform = 'Twitch/YouTube'; });
     data.owned.forEach(o => { if (o.id===1797165671817 && o.name==='Outer Wilds' && o.platform==='PC' && !(o.price>0)) o.platform = 'Altro'; });
     data.flags.fix410 = true;
+  }
+  if (!data.flags.fix4101) {
+    data.owned.forEach(o => { if (o.id===1797165671817 && o.name==='Outer Wilds' && o.platform==='Altro') o.platform = 'Twitch/YouTube'; });
+    data.flags.fix4101 = true;
   }
   // una tantum: Slay The Spire c'è solo su PC
   if (!data.flags.fix482) {
@@ -1383,7 +1387,7 @@ function tpPlatformFor(g) { return g.platform || ''; }
 
 /* ---- Gioco nuovo da Time to Play: lo aggiungo io a "I miei giochi" e a Gestione, tu compili la scheda ---- */
 let ngResolve = null;
-const OWN_FROM_MANAGE = { 'Nintendo Switch 2':'Switch 2', 'PlayStation 5':'PS5', 'PC':'PC', 'iPad':'Mobile', 'Emulatore':'Altro', 'Twitch/YouTube':'Altro' };
+const OWN_FROM_MANAGE = { 'Nintendo Switch 2':'Switch 2', 'PlayStation 5':'PS5', 'PC':'PC', 'iPad':'Mobile', 'Emulatore':'Altro', 'Twitch/YouTube':'Twitch/YouTube' };
 function ownedMatch(name, platform) {
   const n = String(name).toLowerCase();
   return data.owned.find(o => o.cat==='video' && o.name.toLowerCase()===n && (!platform || !PLAT_TO_MANAGE[o.platform] || PLAT_TO_MANAGE[o.platform]===platform)) || null;
