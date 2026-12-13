@@ -1093,6 +1093,24 @@
       "hoursYear": {
         "2024": 27
       }
+    },
+    {
+      "id": 1797165671819,
+      "name": "Outer Wilds",
+      "platform": "PC",
+      "status": "finished",
+      "playing": false,
+      "when": "",
+      "hours": 11,
+      "rating": 0,
+      "endDate": "2026-12-13",
+      "withOthers": false,
+      "partners": "",
+      "statusAt": "2026-12-13",
+      "onlyYear": "",
+      "hoursYear": {
+        "2025": 11
+      }
     }
   ],
   "notes": [
@@ -1857,6 +1875,19 @@
       "edition": "",
       "note": "",
       "subcat": ""
+    },
+    {
+      "id": 1797165671817,
+      "cat": "video",
+      "srcId": null,
+      "name": "Outer Wilds",
+      "platform": "PC",
+      "price": 0,
+      "date": "",
+      "format": "",
+      "edition": "",
+      "note": "Guardato da Favij",
+      "subcat": ""
     }
   ],
   "views": [],
@@ -2112,6 +2143,6 @@
   "_meta": {
     "app": "niky-game-tracker",
     "build": 35,
-    "savedAt": "2026-12-13T12:32:22.672Z"
+    "savedAt": "2026-12-13T12:41:22.152Z"
   }
 }
