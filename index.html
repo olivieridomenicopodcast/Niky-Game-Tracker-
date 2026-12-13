@@ -323,7 +323,9 @@
   /* ============ SYNC ============ */
   #sync-dialog { margin:auto; background:var(--bg2); color:var(--text); border:1px solid var(--border2); border-radius:var(--radius); padding:0; width:min(520px,calc(100vw - 20px)); max-width:calc(100vw - 20px); max-height:calc(100vh - 20px); max-height:calc(100dvh - 20px); overflow-y:auto; overscroll-behavior:contain; box-shadow:0 20px 60px rgba(0,0,0,.55); font-family:var(--font-body); }
   #sync-dialog::backdrop { background:rgba(0,0,0,.6); backdrop-filter:blur(3px); }
-  .dlg-body { padding:20px; display:grid; gap:12px; }
+  .dlg-body { padding:20px; display:grid; grid-template-columns:minmax(0,1fr); gap:12px; }
+  #wr-top3 select { width:100%; min-width:0; max-width:100%; text-overflow:ellipsis; }
+  #wrapped-dialog { overflow-x:hidden; }
   .dlg-title { display:flex; align-items:center; font-family:var(--font-head); font-weight:var(--head-weight); color:var(--accent); font-size:1.05em; }
   .dlg-title button { margin-left:auto; }
   .dlg-hint { font-size:.82em; color:var(--dim); line-height:1.45; }
@@ -1033,8 +1035,8 @@
 <script>
 /* ============ VERSIONE ============ */
 // Incrementa BUILD ad ogni rilascio: il pulsante "Aggiornamenti" confronta questo numero con quello online.
-const BUILD = 29;
-const VERSION = '4.7';
+const BUILD = 30;
+const VERSION = '4.7.1';
 
 /* ============ DATI ============ */
 const PLAT_TO_MANAGE = { 'PC':'PC', 'PS5':'PlayStation 5', 'Switch 2':'Nintendo Switch 2' };
