@@ -63,7 +63,7 @@
       "priority": "bassa",
       "platform": "PS5",
       "subcat": "",
-      "status": "released"
+      "status": "owned"
     },
     {
       "id": 1780462582024,
@@ -1123,6 +1123,38 @@
       "hoursYear": {
         "2025": 11
       }
+    },
+    {
+      "id": 1797338523204,
+      "name": "Pokémon Bianco 2",
+      "statusAt": "2026-12-15",
+      "platform": "Nintendo 3DS",
+      "status": "playing",
+      "playing": true,
+      "when": "Sporadicamente",
+      "hours": 0,
+      "rating": 0,
+      "endDate": "",
+      "withOthers": false,
+      "partners": "",
+      "onlyYear": "",
+      "hoursYear": {}
+    },
+    {
+      "id": 1797346349420,
+      "name": "Ace Combat 8",
+      "statusAt": "2026-12-15",
+      "platform": "PlayStation 5",
+      "status": "playing",
+      "playing": true,
+      "when": "Spesso",
+      "hours": 0,
+      "rating": 0,
+      "endDate": "",
+      "withOthers": false,
+      "partners": "",
+      "onlyYear": "",
+      "hoursYear": {}
     }
   ],
   "notes": [
@@ -1210,7 +1242,8 @@
       "date": "2026-11-19",
       "note": "",
       "format": "Digitale",
-      "edition": "Standard"
+      "edition": "Standard",
+      "console": ""
     },
     {
       "id": 1796975181748,
@@ -1223,7 +1256,8 @@
       "date": "2026-12-25",
       "note": "Regalo Natale",
       "format": "Fisico",
-      "edition": ""
+      "edition": "",
+      "console": ""
     },
     {
       "id": 1796975184220,
@@ -1236,7 +1270,8 @@
       "date": "2026-12-04",
       "note": "",
       "format": "Digitale",
-      "edition": ""
+      "edition": "",
+      "console": ""
     },
     {
       "id": 1796975187890,
@@ -1249,7 +1284,8 @@
       "date": "2026-11-16",
       "note": "",
       "format": "",
-      "edition": ""
+      "edition": "",
+      "console": ""
     },
     {
       "id": 1796975567265,
@@ -1262,7 +1298,8 @@
       "date": "2026-10-23",
       "note": "",
       "format": "",
-      "edition": ""
+      "edition": "",
+      "console": ""
     },
     {
       "id": 1796980994491,
@@ -1275,7 +1312,8 @@
       "date": "2026-04-16",
       "note": "",
       "format": "",
-      "edition": ""
+      "edition": "",
+      "console": ""
     },
     {
       "id": 1796981040827,
@@ -1288,7 +1326,8 @@
       "date": "2026-03-05",
       "note": "",
       "format": "",
-      "edition": ""
+      "edition": "",
+      "console": ""
     },
     {
       "id": 1796981100906,
@@ -1301,7 +1340,8 @@
       "date": "2025-04-24",
       "note": "GOTY 25 ♥️",
       "format": "",
-      "edition": ""
+      "edition": "",
+      "console": ""
     },
     {
       "id": 1796981161906,
@@ -1314,7 +1354,8 @@
       "date": "2025-04-10",
       "note": "",
       "format": "",
-      "edition": ""
+      "edition": "",
+      "console": ""
     },
     {
       "id": 1796981226144,
@@ -1327,7 +1368,8 @@
       "date": "",
       "note": "Gratis da Epic Games",
       "format": "",
-      "edition": ""
+      "edition": "",
+      "console": ""
     },
     {
       "id": 1796981244766,
@@ -1340,7 +1382,8 @@
       "date": "",
       "note": "",
       "format": "",
-      "edition": ""
+      "edition": "",
+      "console": ""
     },
     {
       "id": 1796981270286,
@@ -1353,7 +1396,8 @@
       "date": "",
       "note": "",
       "format": "",
-      "edition": ""
+      "edition": "",
+      "console": ""
     },
     {
       "id": 1796981315694,
@@ -1366,7 +1410,8 @@
       "date": "2022-02-06",
       "note": "Gioco primo Anniversario mio e di Erika",
       "format": "",
-      "edition": ""
+      "edition": "",
+      "console": ""
     },
     {
       "id": 1796981328321,
@@ -1379,7 +1424,8 @@
       "date": "",
       "note": "",
       "format": "",
-      "edition": ""
+      "edition": "",
+      "console": ""
     },
     {
       "id": 1796981358597,
@@ -1392,7 +1438,8 @@
       "date": "",
       "note": "",
       "format": "",
-      "edition": ""
+      "edition": "",
+      "console": ""
     },
     {
       "id": 1796981388813,
@@ -1405,7 +1452,8 @@
       "date": "",
       "note": "",
       "format": "",
-      "edition": ""
+      "edition": "",
+      "console": ""
     },
     {
       "id": 1796982627727,
@@ -1418,7 +1466,8 @@
       "date": "",
       "note": "",
       "format": "",
-      "edition": ""
+      "edition": "",
+      "console": ""
     },
     {
       "id": 1796982653218,
@@ -1431,7 +1480,8 @@
       "date": "",
       "note": "",
       "format": "",
-      "edition": ""
+      "edition": "",
+      "console": ""
     },
     {
       "id": 1796983183385,
@@ -1444,7 +1494,8 @@
       "date": "2026-07-15",
       "note": "",
       "format": "",
-      "edition": ""
+      "edition": "",
+      "console": ""
     },
     {
       "id": 1796984320753,
@@ -1457,7 +1508,8 @@
       "date": "2026-05-14",
       "note": "",
       "format": "",
-      "edition": ""
+      "edition": "",
+      "console": ""
     },
     {
       "id": 1796984475900,
@@ -1470,7 +1522,8 @@
       "date": "2026-09-01",
       "note": "",
       "format": "",
-      "edition": ""
+      "edition": "",
+      "console": ""
     },
     {
       "id": 1796984558264,
@@ -1483,7 +1536,8 @@
       "date": "2026-02-27",
       "note": "",
       "format": "",
-      "edition": ""
+      "edition": "",
+      "console": ""
     },
     {
       "id": 1796984591499,
@@ -1496,7 +1550,8 @@
       "date": "",
       "note": "Prestito da Erika",
       "format": "",
-      "edition": ""
+      "edition": "",
+      "console": ""
     },
     {
       "id": 1796984613665,
@@ -1509,7 +1564,8 @@
       "date": "",
       "note": "Prestito da Gale",
       "format": "",
-      "edition": ""
+      "edition": "",
+      "console": ""
     },
     {
       "id": 1796984747866,
@@ -1522,7 +1578,8 @@
       "date": "",
       "note": "",
       "format": "",
-      "edition": ""
+      "edition": "",
+      "console": ""
     },
     {
       "id": 1796984814881,
@@ -1535,7 +1592,8 @@
       "date": "",
       "note": "",
       "format": "",
-      "edition": ""
+      "edition": "",
+      "console": ""
     },
     {
       "id": 1796984857215,
@@ -1548,7 +1606,8 @@
       "date": "2025-10-30",
       "note": "",
       "format": "",
-      "edition": ""
+      "edition": "",
+      "console": ""
     },
     {
       "id": 1796986004535,
@@ -1561,7 +1620,8 @@
       "date": "2025-09-04",
       "note": "",
       "format": "",
-      "edition": ""
+      "edition": "",
+      "console": ""
     },
     {
       "id": 1796986010940,
@@ -1574,7 +1634,8 @@
       "date": "",
       "note": "",
       "format": "",
-      "edition": ""
+      "edition": "",
+      "console": ""
     },
     {
       "id": 1796986014292,
@@ -1587,7 +1648,8 @@
       "date": "",
       "note": "",
       "format": "",
-      "edition": ""
+      "edition": "",
+      "console": ""
     },
     {
       "id": 1796986136934,
@@ -1600,7 +1662,8 @@
       "date": "2020-04-07",
       "note": "Beta!",
       "format": "",
-      "edition": ""
+      "edition": "",
+      "console": ""
     },
     {
       "id": 1796986512339,
@@ -1613,7 +1676,8 @@
       "date": "",
       "note": "",
       "format": "",
-      "edition": ""
+      "edition": "",
+      "console": ""
     },
     {
       "id": 1796986519391,
@@ -1626,7 +1690,8 @@
       "date": "",
       "note": "",
       "format": "",
-      "edition": ""
+      "edition": "",
+      "console": ""
     },
     {
       "id": 1796986596166,
@@ -1639,7 +1704,8 @@
       "date": "2025-03-01",
       "note": "",
       "format": "",
-      "edition": ""
+      "edition": "",
+      "console": ""
     },
     {
       "id": 1796986819548,
@@ -1652,7 +1718,8 @@
       "date": "2025-03-28",
       "note": "",
       "format": "",
-      "edition": ""
+      "edition": "",
+      "console": ""
     },
     {
       "id": 1796986859073,
@@ -1665,7 +1732,8 @@
       "date": "2021-02-02",
       "note": "",
       "format": "",
-      "edition": ""
+      "edition": "",
+      "console": ""
     },
     {
       "id": 1796986902939,
@@ -1678,7 +1746,8 @@
       "date": "2026-09-09",
       "note": "",
       "format": "",
-      "edition": ""
+      "edition": "",
+      "console": ""
     },
     {
       "id": 1796987030724,
@@ -1691,7 +1760,8 @@
       "date": "",
       "note": "",
       "format": "",
-      "edition": ""
+      "edition": "",
+      "console": ""
     },
     {
       "id": 1796987132090,
@@ -1704,7 +1774,8 @@
       "date": "2026-05-19",
       "note": "",
       "format": "",
-      "edition": ""
+      "edition": "",
+      "console": ""
     },
     {
       "id": 1796987202087,
@@ -1717,7 +1788,8 @@
       "date": "2024-01-19",
       "note": "",
       "format": "",
-      "edition": ""
+      "edition": "",
+      "console": ""
     },
     {
       "id": 1796987240292,
@@ -1730,7 +1802,8 @@
       "date": "",
       "note": "",
       "format": "",
-      "edition": ""
+      "edition": "",
+      "console": ""
     },
     {
       "id": 1796987281348,
@@ -1743,7 +1816,8 @@
       "date": "2026-02-06",
       "note": "",
       "format": "",
-      "edition": ""
+      "edition": "",
+      "console": ""
     },
     {
       "id": 1796987319863,
@@ -1756,7 +1830,8 @@
       "date": "2026-05-26",
       "note": "",
       "format": "",
-      "edition": ""
+      "edition": "",
+      "console": ""
     },
     {
       "id": 1796987360917,
@@ -1769,7 +1844,8 @@
       "date": "",
       "note": "",
       "format": "",
-      "edition": ""
+      "edition": "",
+      "console": ""
     },
     {
       "id": 1796987366756,
@@ -1782,7 +1858,8 @@
       "date": "",
       "note": "",
       "format": "",
-      "edition": ""
+      "edition": "",
+      "console": ""
     },
     {
       "id": 1796987373255,
@@ -1795,7 +1872,8 @@
       "date": "",
       "note": "",
       "format": "",
-      "edition": ""
+      "edition": "",
+      "console": ""
     },
     {
       "id": 1796987409802,
@@ -1808,7 +1886,8 @@
       "date": "2026-06-18",
       "note": "",
       "format": "",
-      "edition": ""
+      "edition": "",
+      "console": ""
     },
     {
       "id": 1796987458789,
@@ -1821,7 +1900,8 @@
       "date": "2024-07-06",
       "note": "Regalo di Erika",
       "format": "",
-      "edition": ""
+      "edition": "",
+      "console": ""
     },
     {
       "id": 1796987527144,
@@ -1834,7 +1914,8 @@
       "date": "",
       "note": "Altri 25 dati da Erika",
       "format": "",
-      "edition": ""
+      "edition": "",
+      "console": ""
     },
     {
       "id": 1797003692183,
@@ -1847,7 +1928,8 @@
       "format": "Digitale",
       "edition": "Deluxe",
       "note": "",
-      "subcat": ""
+      "subcat": "",
+      "console": ""
     },
     {
       "id": 1797005357243,
@@ -1860,7 +1942,8 @@
       "format": "",
       "edition": "",
       "note": "",
-      "subcat": ""
+      "subcat": "",
+      "console": ""
     },
     {
       "id": 1797005751931,
@@ -1873,7 +1956,8 @@
       "format": "Digitale",
       "edition": "",
       "note": "",
-      "subcat": ""
+      "subcat": "",
+      "console": ""
     },
     {
       "id": 1797006027805,
@@ -1886,7 +1970,8 @@
       "format": "",
       "edition": "",
       "note": "",
-      "subcat": ""
+      "subcat": "",
+      "console": ""
     },
     {
       "id": 1797165671817,
@@ -1899,7 +1984,36 @@
       "format": "",
       "edition": "",
       "note": "Guardato da Favij",
-      "subcat": ""
+      "subcat": "",
+      "console": ""
+    },
+    {
+      "id": 1797338326747,
+      "cat": "video",
+      "srcId": null,
+      "name": "Pokémon Bianco 2",
+      "platform": "Altro",
+      "price": 0,
+      "date": "2026-12-13",
+      "format": "Fisico",
+      "edition": "",
+      "note": "In prestito da Mauro, Nintendo 3DS",
+      "subcat": "",
+      "console": "Nintendo 3DS"
+    },
+    {
+      "id": 1797346331069,
+      "cat": "video",
+      "srcId": 1780462561023,
+      "name": "Ace Combat 8",
+      "platform": "PS5",
+      "subcat": "",
+      "price": 0,
+      "date": "2026-12-15",
+      "note": "",
+      "format": "",
+      "edition": "",
+      "console": ""
     }
   ],
   "views": [],
@@ -1933,6 +2047,48 @@
       "end": "17:00",
       "min": 180,
       "src": "manual"
+    },
+    {
+      "id": 1797339985119,
+      "game": "Pokémon Bianco 2",
+      "platform": "Nintendo 3DS",
+      "date": "2026-12-15",
+      "start": "13:42",
+      "end": "14:06",
+      "min": 24,
+      "src": "timer"
+    },
+    {
+      "id": 1797345040124,
+      "game": "GTA VI",
+      "platform": "PlayStation 5",
+      "date": "2026-12-15",
+      "start": "14:15",
+      "end": "14:45",
+      "min": 30,
+      "src": "manual"
+    },
+    {
+      "id": 1797346262479,
+      "game": "GTA VI",
+      "platform": "PlayStation 5",
+      "date": "2026-12-15",
+      "start": "14:45",
+      "end": "15:51",
+      "min": 54,
+      "src": "timer",
+      "pauseSec": 721,
+      "pauses": 1
+    },
+    {
+      "id": 1797357607985,
+      "game": "Ace Combat 8",
+      "platform": "PlayStation 5",
+      "date": "2026-12-15",
+      "start": "16:59",
+      "end": "19:00",
+      "min": 120,
+      "src": "timer"
     }
   ],
   "goty": {
@@ -2176,7 +2332,7 @@
   },
   "_meta": {
     "app": "niky-game-tracker",
-    "build": 38,
-    "savedAt": "2026-12-15T11:36:59.004Z"
+    "build": 40,
+    "savedAt": "2026-12-15T18:03:43.337Z"
   }
 }
