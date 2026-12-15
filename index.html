@@ -528,6 +528,7 @@
   .gf-btns { display:grid; grid-template-columns:repeat(5,1fr); gap:6px; }
   .gf-b { padding:12px 0; border-radius:10px; border:1px solid var(--border2); background:var(--panel); color:var(--text); font:inherit; font-weight:800; cursor:pointer; } .gf-b.on { background:var(--yellow); color:var(--on-accent); border-color:var(--yellow); }
   .tp-running { text-align:center; padding:6px 0; }
+  .tp-clock.paused { color:var(--yellow); }
   .tp-clock { font-size:3em; font-weight:800; color:var(--green); letter-spacing:.04em; font-variant-numeric:tabular-nums; margin:4px 0; }
   .gl-list { display:grid; gap:12px; }
   .gl-top { display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; } .gl-top small { color:var(--purple); } .gl-n { color:var(--dim); font-size:.8em; min-width:22px; }
@@ -1054,8 +1055,8 @@
 <script>
 /* ============ VERSIONE ============ */
 // Incrementa BUILD ad ogni rilascio: il pulsante "Aggiornamenti" confronta questo numero con quello online.
-const BUILD = 38;
-const VERSION = '4.10.1';
+const BUILD = 39;
+const VERSION = '4.11';
 
 /* ============ DATI ============ */
 const PLAT_TO_MANAGE = { 'PC':'PC', 'PS5':'PlayStation 5', 'Switch 2':'Nintendo Switch 2', 'Twitch/YouTube':'Twitch/YouTube' };
@@ -1349,7 +1350,21 @@ function pad2(n) { return String(n).padStart(2,'0'); }
 function isoOf(d) { return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate()); }
 function hhmm(d) { return pad2(d.getHours())+':'+pad2(d.getMinutes()); }
 function toMin(t) { const m = /^(\d{1,2}):(\d{2})$/.exec(t||''); return m ? (+m[1])*60 + (+m[2]) : null; }
-setInterval(() => { const c = document.getElementById('tp-clock'); const t = tpTimer(); if (c && t) c.textContent = fmtClock(Date.now()-t.start); updateTtpBtn(); }, 1000);
+function tpElapsed(t, now) { now = now||Date.now(); return now - t.start - tpPauseMs(t, now); }
+function tpPauseMs(t, now) { now = now||Date.now(); return (t.pauseMs||0) + (t.pausedAt ? now - t.pausedAt : 0); }
+function tpTick() {
+  const t = tpTimer(); if (!t) return;
+  const c = document.getElementById('tp-clock'); if (c) { c.textContent = fmtClock(tpElapsed(t)); c.classList.toggle('paused', !!t.pausedAt); }
+  const pz = document.getElementById('tp-pause-clock'); if (pz) pz.textContent = fmtClock(tpPauseMs(t));
+}
+setInterval(() => { tpTick(); updateTtpBtn(); }, 1000);
+function tpPauseToggle() {
+  const t = tpTimer(); if (!t) return; const now = Date.now();
+  if (t.pausedAt) { t.pauseMs = (t.pauseMs||0) + (now - t.pausedAt); t.pausedAt = 0; }
+  else { t.pausedAt = now; t.pauses = (t.pauses||0) + 1; }
+  localStorage.setItem(TP_KEY, JSON.stringify(t)); renderTime(); updateTtpBtn();
+  showToast(t.pausedAt ? '⏸ Pausa: il tempo di gioco è fermo' : '▶ Si riparte!');
+}
 
 function openTime() {
   document.querySelectorAll('.section').forEach(x => x.classList.remove('active'));
@@ -1362,7 +1377,7 @@ function updateTtpBtn() {
   const b = document.getElementById('ttp-btn'); if (!b) return;
   const t = tpTimer();
   b.classList.toggle('live', !!t);
-  b.querySelector('.ttp-txt').textContent = t ? fmtClock(Date.now()-t.start) : 'Time to Play';
+  b.querySelector('.ttp-txt').textContent = t ? (t.pausedAt ? '⏸ ' : '')+fmtClock(tpElapsed(t)) : 'Time to Play';
 }
 function tpTimer() { try { return JSON.parse(localStorage.getItem(TP_KEY)) || null; } catch(e) { return null; } }
 function tpPool() {
@@ -1447,8 +1462,11 @@ async function tpStart() {
 function tpStop() {
   const t = tpTimer(); if (!t) return;
   const s = new Date(t.start), e = new Date();
-  const min = Math.max(1, Math.round((e - s)/60000));
-  data.plays.push({ id:Date.now(), game:t.game, platform:t.platform||'', date:isoOf(s), start:hhmm(s), end:hhmm(e), min, src:'timer' });
+  const min = Math.max(1, Math.round(tpElapsed(t, e.getTime())/60000));
+  const pauseSec = Math.round(tpPauseMs(t, e.getTime())/1000);
+  const rec = { id:Date.now(), game:t.game, platform:t.platform||'', date:isoOf(s), start:hhmm(s), end:hhmm(e), min, src:'timer' };
+  if (pauseSec>0) { rec.pauseSec = pauseSec; rec.pauses = t.pauses||1; }
+  data.plays.push(rec);
   localStorage.removeItem(TP_KEY); save();
   renderTime(); renderStats(); updateStats();
   showToast('⏹ '+t.game+': '+fmtDur(min)+' registrati');
@@ -1568,9 +1586,10 @@ function renderTime() {
   const t = tpTimer();
   sec.innerHTML = t
     ? '<div class="tp-running"><div class="rl-label">Stai giocando a</div><div class="rl-name">'+esc(t.game)+(t.platform?' <small style="font-size:.5em;opacity:.7">'+esc(t.platform)+'</small>':'')+'</div>'
-      + '<div class="tp-clock" id="tp-clock">'+fmtClock(Date.now()-t.start)+'</div>'
-      + '<div class="rl-label">partito alle '+hhmm(new Date(t.start))+'</div>'
-      + '<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px"><button type="button" class="pixel-btn btn-drop" onclick="tpStop()">⏹ Smetto di giocare</button><button type="button" class="pixel-btn btn-ghost" onclick="tpDiscard()">✕ Annulla</button></div></div>'
+      + '<div class="tp-clock'+(t.pausedAt?' paused':'')+'" id="tp-clock">'+fmtClock(tpElapsed(t))+'</div>'
+      + '<div class="rl-label">partito alle '+hhmm(new Date(t.start))+(t.pausedAt?' · ⏸ IN PAUSA':'')+'</div>'
+      + '<div class="rl-label" style="margin-top:4px">☕ pause: <b id="tp-pause-clock">'+fmtClock(tpPauseMs(t))+'</b>'+(t.pauses?' · '+t.pauses+(t.pauses===1?' pausa':' pause'):'')+'</div>'
+      + '<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px"><button type="button" class="pixel-btn '+(t.pausedAt?'btn-add':'btn-ghost')+'" onclick="tpPauseToggle()">'+(t.pausedAt?'▶ Riprendi':'⏸ Pausa')+'</button><button type="button" class="pixel-btn btn-drop" onclick="tpStop()">⏹ Smetto di giocare</button><button type="button" class="pixel-btn btn-ghost" onclick="tpDiscard()">✕ Annulla</button></div></div>'
     : '<div class="form-row"><div class="form-group" style="flex:3;min-width:220px"><label>A cosa giochi?</label><input type="text" id="tp-game" list="tp-datalist" placeholder="Scrivi o scegli un gioco…" autocomplete="off" onkeydown="if(event.key===\'Enter\')tpStart()"></div>'
       + '<button type="button" class="pixel-btn btn-add" onclick="tpStart()">▶ Inizia a giocare</button></div>'
       + '<div class="empty-mini">Premilo quando inizi e fermalo quando smetti: il tempo si registra da solo.</div>';
@@ -1640,7 +1659,7 @@ function renderTime() {
   const log = plays.slice().sort((a,b)=>b.date.localeCompare(a.date) || (b.start||'').localeCompare(a.start||'') || b.id-a.id).slice(0,60);
   document.getElementById('tp-log').innerHTML = '<div class="section-header" style="margin-top:20px"><span class="section-title sub">🗒️ Sessioni'+(plays.length>60?' (ultime 60)':'')+'</span></div>'
     + log.map(p => '<div class="manage-card"><div class="manage-name">'+esc(p.game)+(p.platform?' <small style="opacity:.6">'+esc(p.platform)+'</small>':'')+'</div>'
-      + '<div class="tags-row"><span class="chip">📅 '+formatDate(p.date)+'</span>'+(p.start?'<span class="chip">🕒 '+p.start+(p.end?' → '+p.end:'')+'</span>':'')+'<span class="chip" style="color:var(--green);border-color:var(--green);background:transparent">⏱ '+fmtDur(p.min)+'</span><span class="chip">'+(p.src==='timer'?'⏱ cronometro':p.src==='old'?'📦 da v4.0':'✍️ a mano')+'</span></div>'
+      + '<div class="tags-row"><span class="chip">📅 '+formatDate(p.date)+'</span>'+(p.start?'<span class="chip">🕒 '+p.start+(p.end?' → '+p.end:'')+'</span>':'')+'<span class="chip" style="color:var(--green);border-color:var(--green);background:transparent">⏱ '+fmtDur(p.min)+'</span>'+(p.pauseSec>0?'<span class="chip">☕ pause '+fmtDur(Math.max(1,Math.round(p.pauseSec/60)))+(p.pauses>1?' ('+p.pauses+')':'')+'</span>':'')+'<span class="chip">'+(p.src==='timer'?'⏱ cronometro':p.src==='old'?'📦 da v4.0':'✍️ a mano')+'</span></div>'
       + '<button type="button" class="pixel-btn btn-edit" onclick="tpEdit('+p.id+')">✏️</button><button type="button" class="pixel-btn btn-delete" onclick="tpDelete('+p.id+')">✕</button></div>').join('');
 }
 function heatmapBlock() {
