@@ -207,6 +207,18 @@
       "priority": "media",
       "platform": "PC",
       "subcat": ""
+    },
+    {
+      "id": 1797170950976,
+      "name": "Gtitaly",
+      "status": "announced",
+      "out": false,
+      "wish": true,
+      "date": "",
+      "datetext": "2027",
+      "price": 0,
+      "priority": "alta",
+      "platform": "PC"
     }
   ],
   "manage": [
@@ -1901,6 +1913,26 @@
       "end": "18:16",
       "min": 23,
       "src": "timer"
+    },
+    {
+      "id": 1797334460748,
+      "game": "GTA VI",
+      "platform": "PlayStation 5",
+      "date": "2026-12-15",
+      "start": "09:00",
+      "end": "11:45",
+      "min": 165,
+      "src": "manual"
+    },
+    {
+      "id": 1797334595475,
+      "game": "GTA VI",
+      "platform": "PlayStation 5",
+      "date": "2026-12-14",
+      "start": "14:00",
+      "end": "17:00",
+      "min": 180,
+      "src": "manual"
     }
   ],
   "goty": {
@@ -2145,6 +2177,6 @@
   "_meta": {
     "app": "niky-game-tracker",
     "build": 38,
-    "savedAt": "2026-12-13T12:45:07.158Z"
+    "savedAt": "2026-12-15T11:36:59.004Z"
   }
 }
