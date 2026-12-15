@@ -722,7 +722,7 @@
           <label>Nome</label>
           <input type="text" id="ow-name" placeholder="es. Hades II..." onkeydown="if(event.key==='Enter')addOwned()">
         </div>
-        <div class="form-group" id="ow-plat-wrap"><label>Piattaforma</label><select id="ow-platform"></select></div>
+        <div class="form-group" id="ow-plat-wrap"><label>Piattaforma</label><select id="ow-platform" onchange="platOtherToggle('ow-platform','ow-console')"></select><input type="text" id="ow-console" placeholder="Quale console?" style="display:none;margin-top:6px"></div>
         <div class="form-group"><label>Formato</label><select id="ow-format"><option value="">—</option><option value="Fisico">💿 Fisico</option><option value="Digitale">☁️ Digitale</option></select></div>
         <div class="form-group"><label>Edizione</label><select id="ow-edition"><option value="">—</option><option>Standard</option><option>Deluxe</option><option>Collector</option><option>Limited</option><option>Altro</option></select></div>
       </div>
@@ -770,7 +770,8 @@
         </div>
         <div class="form-group">
           <label>In quale piattaforma ci sto giocando</label>
-          <select id="manage-platform" onchange="renderPicker()"></select>
+          <select id="manage-platform" onchange="platOtherToggle('manage-platform','manage-plat-other');renderPicker()"></select>
+          <input type="text" id="manage-plat-other" placeholder="Quale console? es. PS4, Xbox, Steam Deck" style="display:none;margin-top:6px">
         </div>
       </div>
       <div class="pick-wrap">
@@ -1020,7 +1021,7 @@
     <input type="hidden" id="ng-own-flag">
     <div class="form-row">
       <div class="form-group" style="flex:2;min-width:180px"><label>Nome</label><input type="text" id="ng-name"></div>
-      <div class="form-group"><label>Piattaforma</label><select id="ng-platform"></select></div>
+      <div class="form-group"><label>Piattaforma</label><select id="ng-platform" onchange="platOtherToggle('ng-platform','ng-plat-other')"></select><input type="text" id="ng-plat-other" placeholder="Quale console?" style="display:none;margin-top:6px"></div>
     </div>
     <div class="form-row">
       <div class="form-group"><label>Stato in Gestione</label><select id="ng-status"></select></div>
@@ -1055,13 +1056,18 @@
 <script>
 /* ============ VERSIONE ============ */
 // Incrementa BUILD ad ogni rilascio: il pulsante "Aggiornamenti" confronta questo numero con quello online.
-const BUILD = 39;
-const VERSION = '4.11';
+const BUILD = 40;
+const VERSION = '4.12';
 
 /* ============ DATI ============ */
+function ownPlatM(o) { return PLAT_TO_MANAGE[o.platform] || (o.platform==='Altro' && o.console ? o.console : ''); }
+/* piattaforma "Altro": compare un campo per scrivere quale console */
+function platOtherToggle(selId, txtId) { const t = document.getElementById(txtId); if (t) t.style.display = document.getElementById(selId).value==='Altro' ? '' : 'none'; }
+function platVal(selId, txtId) { const v = document.getElementById(selId).value; if (v!=='Altro') return v; const t = (document.getElementById(txtId)?.value||'').trim(); return t || 'Altro'; }
+function platSplit(plat) { return (!plat || PLATFORMS_MANAGE.includes(plat)) ? [plat||'', ''] : ['Altro', plat]; }
 const PLAT_TO_MANAGE = { 'PC':'PC', 'PS5':'PlayStation 5', 'Switch 2':'Nintendo Switch 2', 'Twitch/YouTube':'Twitch/YouTube' };
 const PLATFORMS_VIDEO = ['PC','PS5','PS4','Xbox','Switch 2','Mobile','Twitch/YouTube','Altro'];
-const PLATFORMS_MANAGE = ['Nintendo Switch 2','PlayStation 5','PC','Emulatore','iPad','Twitch/YouTube'];
+const PLATFORMS_MANAGE = ['Nintendo Switch 2','PlayStation 5','PC','Emulatore','iPad','Twitch/YouTube','Altro'];
 const STATUS = {
   playing:  { label:'In gioco',  badge:'badge-playing',  color:'var(--green)',   order:0 },
   run2play: { label:'Ci sto giocando seconda run', badge:'badge-run2play', color:'var(--accent)', order:1 },
@@ -1197,7 +1203,7 @@ function migrate() {
   }));
   data.owned.forEach(o => {
     if (o.platform && /^(nintendo\s+)?switch$/i.test(o.platform.trim())) o.platform = 'Switch 2';
-    o.price = parseFloat(o.price) || 0; o.date = o.date || ''; o.note = o.note || ''; o.subcat = o.subcat || ''; o.platform = o.platform || ''; o.format = o.format || ''; o.edition = o.edition || '';
+    o.price = parseFloat(o.price) || 0; o.date = o.date || ''; o.note = o.note || ''; o.subcat = o.subcat || ''; o.platform = o.platform || ''; o.format = o.format || ''; o.edition = o.edition || ''; o.console = o.console || '';
   });
 }
 
@@ -1384,7 +1390,7 @@ function tpPool() {
   const m = new Map();
   const add = (name, platform) => { if (!name) return; const label = name + (platform ? ' ('+platform+')' : ''); if (!m.has(label.toLowerCase())) m.set(label.toLowerCase(), { label, name, platform: platform||'' }); };
   data.manage.forEach(g => add(g.name, g.platform));
-  data.owned.filter(o=>o.cat==='video').forEach(o => add(o.name, PLAT_TO_MANAGE[o.platform] || o.platform));
+  data.owned.filter(o=>o.cat==='video').forEach(o => add(o.name, ownPlatM(o) || o.platform));
   data.plays.forEach(p => add(p.game, p.platform));
   return [...m.values()].sort((a,b)=>a.label.localeCompare(b.label,'it'));
 }
@@ -1402,10 +1408,10 @@ function tpPlatformFor(g) { return g.platform || ''; }
 
 /* ---- Gioco nuovo da Time to Play: lo aggiungo io a "I miei giochi" e a Gestione, tu compili la scheda ---- */
 let ngResolve = null;
-const OWN_FROM_MANAGE = { 'Nintendo Switch 2':'Switch 2', 'PlayStation 5':'PS5', 'PC':'PC', 'iPad':'Mobile', 'Emulatore':'Altro', 'Twitch/YouTube':'Twitch/YouTube' };
+const OWN_FROM_MANAGE = { 'Nintendo Switch 2':'Switch 2', 'PlayStation 5':'PS5', 'PC':'PC', 'iPad':'Mobile', 'Emulatore':'Altro', 'Twitch/YouTube':'Twitch/YouTube', 'Altro':'Altro' };
 function ownedMatch(name, platform) {
   const n = String(name).toLowerCase();
-  return data.owned.find(o => o.cat==='video' && o.name.toLowerCase()===n && (!platform || !PLAT_TO_MANAGE[o.platform] || PLAT_TO_MANAGE[o.platform]===platform)) || null;
+  return data.owned.find(o => o.cat==='video' && o.name.toLowerCase()===n && (!platform || !ownPlatM(o) || ownPlatM(o)===platform)) || null;
 }
 function tpEnsureGame(g0, needManage, defStatus) {
   const man = matchManage(g0.name, g0.platform), own = ownedMatch(g0.name, g0.platform);
@@ -1414,9 +1420,10 @@ function tpEnsureGame(g0, needManage, defStatus) {
   return new Promise(res => {
     ngResolve = res;
     const plat = g0.platform || (own ? (PLAT_TO_MANAGE[own.platform]||'') : '');
-    const plats = plat && !PLATFORMS_MANAGE.includes(plat) ? PLATFORMS_MANAGE.concat(plat) : PLATFORMS_MANAGE;
+    const [pSel, pTxt] = platSplit(plat), plats = PLATFORMS_MANAGE;
     document.getElementById('ng-name').value = g0.name;
-    document.getElementById('ng-platform').innerHTML = plats.map(p=>'<option'+(p===plat?' selected':'')+'>'+esc(p)+'</option>').join('');
+    document.getElementById('ng-platform').innerHTML = plats.map(p=>'<option'+(p===pSel?' selected':'')+'>'+esc(p)+'</option>').join('');
+    document.getElementById('ng-plat-other').value = pTxt; platOtherToggle('ng-platform','ng-plat-other');
     document.getElementById('ng-status').innerHTML = Object.keys(STATUS).map(k=>'<option value="'+k+'"'+(k===defStatus?' selected':'')+'>'+STATUS_ICON[k]+' '+STATUS[k].label+'</option>').join('');
     document.getElementById('ng-when').value = '';
     document.getElementById('ng-owned-box').style.display = own ? 'none' : '';
@@ -1430,10 +1437,10 @@ function tpEnsureGame(g0, needManage, defStatus) {
 function ngSave() {
   const name = document.getElementById('ng-name').value.trim();
   if (!name) { showToast('⚠ Il nome non può essere vuoto!', true); return; }
-  const plat = document.getElementById('ng-platform').value;
+  const plat = platVal('ng-platform','ng-plat-other');
   const st = document.getElementById('ng-status').value;
   if (document.getElementById('ng-own-flag').value==='1') {
-    data.owned.push({ id:Date.now(), cat:'video', srcId:null, name, platform:OWN_FROM_MANAGE[plat]||plat||'PC',
+    data.owned.push({ id:Date.now(), cat:'video', srcId:null, name, platform:OWN_FROM_MANAGE[plat]||(plat?'Altro':'PC'), console:(!OWN_FROM_MANAGE[plat]&&plat&&plat!=='Altro')?plat:'',
       price:parseFloat(document.getElementById('ng-price').value)||0, date:document.getElementById('ng-date').value||'',
       format:document.getElementById('ng-format').value, edition:document.getElementById('ng-edition').value,
       note:document.getElementById('ng-note').value.trim(), subcat:'' });
@@ -1858,7 +1865,7 @@ function renderGotyCore() {
 /* ---- Statistiche extra ---- */
 function ownedFor(g) {
   const same = data.owned.filter(o => o.cat==='video' && o.name.toLowerCase()===g.name.toLowerCase());
-  return same.find(o => PLAT_TO_MANAGE[o.platform]===g.platform) || same.find(o => !PLAT_TO_MANAGE[o.platform] || !g.platform) || same[0] || null;
+  return same.find(o => ownPlatM(o)===g.platform) || same.find(o => !ownPlatM(o) || !g.platform) || same[0] || null;
 }
 function activityMap() {
   const m = new Map();
@@ -1954,7 +1961,7 @@ function renderStatsExtra() {
       + '<div class="empty-mini" style="margin:8px 0 4px">Per piattaforma</div>' + pE.map(([k,v])=>bar(k, v/maxPp*100, fmtEur(v))).join('')
     : '<div class="empty-mini">Inserisci i prezzi in I miei giochi per vedere la spesa.</div>';
   // mai toccati
-  const untouched = vids.filter(o => { const m = data.manage.find(g => g.name.toLowerCase()===o.name.toLowerCase() && (!g.platform || !PLAT_TO_MANAGE[o.platform] || PLAT_TO_MANAGE[o.platform]===g.platform)); return !m || (m.status==='todo' && !(hrs(m)>0)); });
+  const untouched = vids.filter(o => { const m = data.manage.find(g => g.name.toLowerCase()===o.name.toLowerCase() && (!g.platform || !ownPlatM(o) || ownPlatM(o)===g.platform)); return !m || (m.status==='todo' && !(hrs(m)>0)); });
   const park = untouched.reduce((s,o)=>s+o.price,0);
   const untHtml = untouched.length
     ? '<div class="empty-mini" style="margin-bottom:8px"><b>'+untouched.length+'</b> '+(untouched.length===1?'gioco':'giochi')+' su '+vids.length+' ancora da iniziare'+(park?' · '+fmtEur(park)+' "parcheggiati"':'')+'</div>'
@@ -2257,12 +2264,13 @@ function addOwned() {
   const cat = 'video';
   data.owned.push({ id: Date.now(), cat, srcId:null, name,
     platform: cat==='video' ? document.getElementById('ow-platform').value : '',
+    console: (cat==='video' && document.getElementById('ow-platform').value==='Altro') ? document.getElementById('ow-console').value.trim() : '',
     price: parseFloat(document.getElementById('ow-price').value) || 0,
     date: document.getElementById('ow-date').value || '',
     format: document.getElementById('ow-format').value, edition: document.getElementById('ow-edition').value,
     note: document.getElementById('ow-note').value.trim() });
   save();
-  ['ow-name','ow-price','ow-note'].forEach(i => document.getElementById(i).value='');
+  ['ow-name','ow-price','ow-note','ow-console'].forEach(i => document.getElementById(i).value='');
   document.getElementById('ow-date').value = ''; document.getElementById('ow-format').value = ''; document.getElementById('ow-edition').value = '';
   renderOwned(); updateStats(); updateDatalist();
   showToast('🧳 '+name+' aggiunto ai tuoi giochi!');
@@ -2320,6 +2328,7 @@ function saveOwnedEdit(id) {
   if (!name) { showToast('⚠ Il nome non può essere vuoto!', true); return; }
   o.name = name;
   o.platform = o.cat==='video' ? document.getElementById('eo-plat-'+id).value : '';
+  o.console = (o.cat==='video' && o.platform==='Altro') ? (document.getElementById('eo-console-'+id)?.value||'').trim() : '';
   o.price = parseFloat(document.getElementById('eo-price-'+id).value) || 0;
   o.date  = document.getElementById('eo-date-'+id).value;
   o.note  = document.getElementById('eo-note-'+id).value.trim();
@@ -2329,14 +2338,14 @@ function saveOwnedEdit(id) {
 
 /* Stesso gioco = stesso nome E stessa piattaforma (Apico PC ≠ Apico Switch 2); se una delle due è vuota basta il nome */
 function inManage(o) {
-  const mp = PLAT_TO_MANAGE[o.platform] || '';
+  const mp = ownPlatM(o) || '';
   return data.manage.some(g => g.name.toLowerCase()===o.name.toLowerCase() && (!g.platform || !mp || g.platform===mp));
 }
 function playOwned(id) {
   const o = data.owned.find(o=>o.id===id);
   if (!o) return;
   if (inManage(o)) { showToast('ℹ️ '+o.name+' è già in Gestione Videogiochi'); return; }
-  data.manage.push({ id:Date.now(), name:o.name, platform:PLAT_TO_MANAGE[o.platform]||'', status:'todo', playing:false, when:'', hours:0, rating:0, endDate:'', withOthers:false, partners:'', statusAt:todayISO() });
+  data.manage.push({ id:Date.now(), name:o.name, platform:ownPlatM(o)||'', status:'todo', playing:false, when:'', hours:0, rating:0, endDate:'', withOthers:false, partners:'', statusAt:todayISO() });
   refreshManage();
   showToast('🎮 '+o.name+' aggiunto a Gestione Videogiochi (devo iniziarlo)');
 }
@@ -2362,7 +2371,7 @@ function renderOwned() {
     return;
   }
   list.innerHTML = items.map(o => {
-    const plat = o.platform ? '<span class="plat-tag">🖥️ '+esc(o.platform)+'</span>' : '';
+    const plat = o.platform ? '<span class="plat-tag">🖥️ '+esc(o.platform==='Altro'&&o.console ? o.console : o.platform)+'</span>' : '';
     const sub  = o.subcat ? '<span style="color:var(--orange)">['+esc(o.subcat)+']</span>' : '';
     const price = o.price ? '<span class="price-tag">💶 '+o.price.toFixed(2)+'€</span>' : '';
     const date = o.date ? '<span class="date-tag">📅 '+formatDate(o.date)+'</span>' : '<span style="color:var(--dim)" title="Data non indicata">📅 data non indicata</span>';
@@ -2380,7 +2389,7 @@ function renderOwned() {
       + (o.note ? '<div class="note-line">📝 '+esc(o.note)+'</div>' : '')
       + '<div class="edit-form" id="edit-owned-'+o.id+'">'
       + '<div class="form-group" style="min-width:160px;flex:2;"><label>Nome</label><input type="text" id="eo-name-'+o.id+'" value="'+esc(o.name)+'"></div>'
-      + (o.cat==='video' ? '<div class="form-group" style="min-width:120px;flex:0;"><label>Piattaforma</label><select id="eo-plat-'+o.id+'">'+platOpts+'</select></div>' : '')
+      + (o.cat==='video' ? '<div class="form-group" style="min-width:120px;flex:0;"><label>Piattaforma</label><select id="eo-plat-'+o.id+'" onchange="platOtherToggle(\'eo-plat-'+o.id+'\',\'eo-console-'+o.id+'\')">'+platOpts+'</select><input type="text" id="eo-console-'+o.id+'" placeholder="Quale console?" value="'+esc(o.console||'')+'" style="margin-top:6px;'+(o.platform==='Altro'?'':'display:none')+'"></div>' : '')
       + '<div class="form-group" style="min-width:110px;flex:0;"><label>Formato</label><select id="eo-format-'+o.id+'"><option value="">—</option><option value="Fisico"'+(o.format==="Fisico"?' selected':'')+'>💿 Fisico</option><option value="Digitale"'+(o.format==="Digitale"?' selected':'')+'>☁️ Digitale</option></select></div>'
       + '<div class="form-group" style="min-width:110px;flex:0;"><label>Edizione</label><select id="eo-edition-'+o.id+'">'+['','Standard','Deluxe','Collector','Limited','Altro'].map(e=>'<option value="'+e+'"'+(o.edition===e?' selected':'')+'>'+(e||'—')+'</option>').join('')+'</select></div>'
       + '<div class="form-group" style="min-width:90px;flex:0;"><label>Prezzo €</label><input type="number" min="0" step="0.01" id="eo-price-'+o.id+'" value="'+(o.price||'')+'"></div>'
@@ -2549,7 +2558,7 @@ function addManage() {
   const stSel = document.getElementById('manage-status').value;
   const ng = {
     id: Date.now(), name, statusAt: todayISO(),
-    platform: document.getElementById('manage-platform').value,
+    platform: platVal('manage-platform','manage-plat-other'),
     status: 'todo', playing: false,
     when: parseTags(document.getElementById('manage-when').value).join(', '),
     hours: 0, rating: 0, endDate: '',
@@ -2601,16 +2610,16 @@ function byStatus(a,b) { return STATUS[a.status].order-STATUS[b.status].order ||
 function fmtH(h) { return (Math.round(h*10)/10).toString().replace('.',',')+' h'; }
 
 function platOptions(selected) {
-  const list = !selected || PLATFORMS_MANAGE.includes(selected) ? PLATFORMS_MANAGE : PLATFORMS_MANAGE.concat(selected);
+  selected = platSplit(selected)[0];
   return (selected ? '' : '<option value="" selected>—</option>')
-    + list.map(p => '<option'+(p===selected?' selected':'')+'>'+esc(p)+'</option>').join('');
+    + PLATFORMS_MANAGE.map(p => '<option'+(p===selected?' selected':'')+'>'+esc(p)+'</option>').join('');
 }
 
 function renderPicker() {
   const el = document.getElementById('manage-picker');
   if (!el) return;
   const q = document.getElementById('manage-name').value.trim().toLowerCase();
-  const curPlat = document.getElementById('manage-platform').value;
+  const curPlat = platVal('manage-platform','manage-plat-other');
   const games = data.owned.filter(o => o.cat==='video').sort((a,b) => a.name.localeCompare(b.name, 'it', { sensitivity:'base' }));
   document.getElementById('pick-count').textContent = games.length ? '('+games.length+')' : '';
   if (!games.length) {
@@ -2621,7 +2630,7 @@ function renderPicker() {
   const exact = games.some(o => o.name.toLowerCase()===q);
   const shown = (q && !exact) ? games.filter(o => o.name.toLowerCase().includes(q)) : games;
   el.innerHTML = shown.length
-    ? shown.map(o => '<button type="button" class="pick-chip'+(o.name.toLowerCase()===q && (!PLAT_TO_MANAGE[o.platform] || PLAT_TO_MANAGE[o.platform]===curPlat)?' sel':'')+(inManage(o)?' in':'')+'" onclick="pickGame('+o.id+')">'
+    ? shown.map(o => '<button type="button" class="pick-chip'+(o.name.toLowerCase()===q && (!ownPlatM(o) || ownPlatM(o)===curPlat)?' sel':'')+(inManage(o)?' in':'')+'" onclick="pickGame('+o.id+')">'
         + esc(o.name) + (o.platform ? '<small>'+esc(o.platform)+'</small>' : '') + '</button>').join('')
     : '<div class="empty-mini" style="color:var(--dim);font-size:.9em;">Nessun tuo gioco corrisponde: se lo aggiungi, "'+esc(document.getElementById('manage-name').value.trim())+'" entra come nuovo nome.</div>';
 }
@@ -2630,8 +2639,8 @@ function pickGame(id) {
   const o = data.owned.find(o => o.id===id);
   if (!o) return;
   document.getElementById('manage-name').value = o.name;
-  const plat = PLAT_TO_MANAGE[o.platform];
-  if (plat) document.getElementById('manage-platform').value = plat;
+  const plat = ownPlatM(o);
+  if (plat) { const [a,b2] = platSplit(plat); document.getElementById('manage-platform').value = a; document.getElementById('manage-plat-other').value = b2; platOtherToggle('manage-platform','manage-plat-other'); }
   renderPicker();
 }
 
@@ -2660,7 +2669,7 @@ function renderManage() {
     const stOpts = Object.keys(STATUS).map(k=>'<option value="'+k+'"'+(g.status===k?' selected':'')+'>'+STATUS[k].label+'</option>').join('');
     const editForm = '<div class="edit-form" id="edit-manage-'+g.id+'">'
       + '<div class="form-group" style="min-width:160px;flex:2;"><label>Nome</label><input type="text" id="em-name-'+g.id+'" value="'+esc(g.name)+'" list="manage-datalist"></div>'
-      + '<div class="form-group" style="min-width:150px;flex:1;"><label>Piattaforma</label><select id="em-platform-'+g.id+'">'+platOptions(g.platform)+'</select></div>'
+      + '<div class="form-group" style="min-width:150px;flex:1;"><label>Piattaforma</label><select id="em-platform-'+g.id+'" onchange="platOtherToggle(\'em-platform-'+g.id+'\',\'em-pother-'+g.id+'\')">'+platOptions(g.platform)+'</select><input type="text" id="em-pother-'+g.id+'" placeholder="Quale console?" value="'+esc(platSplit(g.platform)[1])+'" style="margin-top:6px;'+(platSplit(g.platform)[0]==='Altro'?'':'display:none')+'"></div>'
       + '<div class="form-group" style="min-width:160px;flex:2;"><label>Quando giocarci</label><input type="text" id="em-when-'+g.id+'" value="'+esc(g.when||'')+'" placeholder="es. weekend, sera"></div>'
       + '<div class="form-group" style="min-width:150px;flex:0;"><label>Come ci gioco</label><select id="em-mode-'+g.id+'" onchange="document.getElementById(\'em-whowrap-'+g.id+'\').style.display=this.value===\'group\'?\'\':\'none\'"><option value="solo"'+(g.withOthers?'':' selected')+'>🧍 Da solo</option><option value="group"'+(g.withOthers?' selected':'')+'>👥 Con qualcuno</option></select></div>'
       + '<div class="form-group" id="em-whowrap-'+g.id+'" style="min-width:160px;flex:2;'+(g.withOthers?'':'display:none;')+'"><label>Con chi</label><input type="text" id="em-who-'+g.id+'" value="'+esc(g.partners||'')+'" placeholder="es. Erika, Rodolfo"></div>'
@@ -2691,7 +2700,7 @@ function saveManageEdit(id) {
   const name = document.getElementById('em-name-'+id)?.value.trim();
   if (!name) { showToast('⚠ Il nome non può essere vuoto!', true); return; }
   g.name     = name;
-  g.platform = document.getElementById('em-platform-'+id)?.value || '';
+  g.platform = document.getElementById('em-platform-'+id) ? platVal('em-platform-'+id, 'em-pother-'+id) : '';
   g.when     = parseTags(document.getElementById('em-when-'+id)?.value).join(', ');
   g.hours    = Math.max(0, r2((parseFloat(document.getElementById('em-hours-'+id)?.value) || 0) - playH(g)));
   g.withOthers = document.getElementById('em-mode-'+id)?.value === 'group';
