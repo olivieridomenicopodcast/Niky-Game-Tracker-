@@ -1220,11 +1220,11 @@
           "done": false
         },
         {
-          "name": "Arc Raiders",
+          "name": "Spirit Crossing",
           "done": false
         },
         {
-          "name": "Spirit Crossing",
+          "name": "Rocksmith",
           "done": false
         }
       ]
@@ -2089,6 +2089,58 @@
       "end": "19:00",
       "min": 120,
       "src": "timer"
+    },
+    {
+      "id": 1797429904825,
+      "game": "GTA VI",
+      "platform": "PlayStation 5",
+      "date": "2026-12-16",
+      "start": "08:30",
+      "end": "11:30",
+      "min": 180,
+      "src": "manual"
+    },
+    {
+      "id": 1797439249803,
+      "game": "GTA VI",
+      "platform": "PlayStation 5",
+      "date": "2026-12-16",
+      "start": "16:30",
+      "end": "17:35",
+      "min": 65,
+      "src": "manual"
+    },
+    {
+      "id": 1797442999946,
+      "game": "Ace Combat 8",
+      "platform": "PlayStation 5",
+      "date": "2026-12-16",
+      "start": "17:49",
+      "end": "18:43",
+      "min": 42,
+      "src": "timer",
+      "pauseSec": 680,
+      "pauses": 1
+    },
+    {
+      "id": 1797485715288,
+      "game": "Petit Planet",
+      "platform": "PC",
+      "date": "2026-12-16",
+      "start": "20:00",
+      "end": "20:30",
+      "min": 30,
+      "src": "manual"
+    },
+    {
+      "id": 1797485732412,
+      "game": "Animal Crossing New Horizon",
+      "platform": "Nintendo Switch 2",
+      "date": "2026-12-16",
+      "start": "20:45",
+      "end": "21:15",
+      "min": 30,
+      "src": "manual"
     }
   ],
   "goty": {
@@ -2333,6 +2385,6 @@
   "_meta": {
     "app": "niky-game-tracker",
     "build": 40,
-    "savedAt": "2026-12-15T18:03:43.337Z"
+    "savedAt": "2026-12-18T17:19:11.004Z"
   }
 }
