@@ -2141,6 +2141,26 @@
       "end": "21:15",
       "min": 30,
       "src": "manual"
+    },
+    {
+      "id": 1797618733129,
+      "game": "Pokémon Bianco 2",
+      "platform": "Nintendo 3DS",
+      "date": "2026-12-18",
+      "start": "18:50",
+      "end": "19:20",
+      "min": 30,
+      "src": "manual"
+    },
+    {
+      "id": 1797691222438,
+      "game": "Pokémon Bianco 2",
+      "platform": "Nintendo 3DS",
+      "date": "2026-12-19",
+      "start": "15:00",
+      "end": "15:40",
+      "min": 40,
+      "src": "manual"
     }
   ],
   "goty": {
@@ -2385,6 +2405,6 @@
   "_meta": {
     "app": "niky-game-tracker",
     "build": 40,
-    "savedAt": "2026-12-18T17:19:11.004Z"
+    "savedAt": "2026-12-19T14:40:26.217Z"
   }
 }
