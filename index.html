@@ -1056,8 +1056,8 @@
 <script>
 /* ============ VERSIONE ============ */
 // Incrementa BUILD ad ogni rilascio: il pulsante "Aggiornamenti" confronta questo numero con quello online.
-const BUILD = 40;
-const VERSION = '4.12';
+const BUILD = 41;
+const VERSION = '4.13';
 
 /* ============ DATI ============ */
 function ownPlatM(o) { return PLAT_TO_MANAGE[o.platform] || (o.platform==='Altro' && o.console ? o.console : ''); }
@@ -1685,6 +1685,12 @@ function hoursYearSum(g) { return Object.values(g.hoursYear||{}).reduce((a,b)=>a
 function yearManual(g, y) { let v = (g.hoursYear||{})[y] || 0; if (g.onlyYear===y) v += Math.max(0, (g.hours||0) - hoursYearSum(g)); return v; }
 function hrs(g) { return r2((g.hours||0) + playH(g)); }
 function gameHours(g) { return hrs(g); }
+/* il gioco di Gestione che corrisponde a un gioco di "I miei giochi" (stesso nome e stessa piattaforma) */
+function manageOfOwned(o) {
+  const n = o.name.toLowerCase(), mp = ownPlatM(o);
+  const same = data.manage.filter(g => g.name.toLowerCase()===n);
+  return same.find(g => mp && g.platform===mp) || same.find(g => !mp || !g.platform) || null;
+}
 function matchManage(name, platform) {
   const n = String(name).toLowerCase();
   return data.manage.find(g => g.name.toLowerCase()===n && (g.platform===platform || !platform || !g.platform)) || null;
@@ -2376,13 +2382,15 @@ function renderOwned() {
     const price = o.price ? '<span class="price-tag">💶 '+o.price.toFixed(2)+'€</span>' : '';
     const date = o.date ? '<span class="date-tag">📅 '+formatDate(o.date)+'</span>' : '<span style="color:var(--dim)" title="Data non indicata">📅 data non indicata</span>';
     const fmtTag = (o.format ? '<span class="chip">'+(o.format==='Fisico'?'💿':'☁️')+' '+esc(o.format)+'</span>' : '') + (o.edition ? '<span class="chip">🏷️ '+esc(o.edition)+'</span>' : '');
+    const mg = o.cat==='video' ? manageOfOwned(o) : null, mh = mg ? hrs(mg) : 0;
+    const timeTag = o.cat!=='video' ? '' : (mh>0 ? '<span class="chip" style="color:var(--green);border-color:var(--green);background:transparent" title="Ore giocate in tutto">⏱ '+esc(fmtDur(mh*60))+'</span>' : '<span class="chip" style="color:var(--dim)">⏱ non ancora giocato</span>');
     const fromWish = o.srcId ? '<span class="chip" style="color:var(--yellow);border-color:var(--yellow);background:transparent">⭐ da wishlist</span>' : '';
     const play = o.cat==='video' ? '<button type="button" class="pixel-btn btn-sm btn-fin" onclick="playOwned('+o.id+')">🎮 Gioca</button>' : '';
     const platOpts = (PLATFORMS_VIDEO.includes(o.platform)||!o.platform ? PLATFORMS_VIDEO : PLATFORMS_VIDEO.concat(o.platform)).map(p=>'<option'+(p===o.platform?' selected':'')+'>'+esc(p)+'</option>').join('');
     return '<div class="game-card cat-'+o.cat+'">'
       + '<span class="own-cat">'+OWN_CAT[o.cat]+'</span>'
       + '<div class="game-name">'+esc(o.name)+'</div>'
-      + '<div class="game-meta">'+plat+sub+date+price+fmtTag+fromWish+'</div>'
+      + '<div class="game-meta">'+plat+sub+date+price+fmtTag+timeTag+fromWish+'</div>'
       + play
       + '<button type="button" class="pixel-btn btn-edit" onclick="toggleOwnedEdit('+o.id+')">✏️ Edit</button>'
       + '<button type="button" class="pixel-btn btn-delete" onclick="deleteOwned('+o.id+')">✕</button>'
