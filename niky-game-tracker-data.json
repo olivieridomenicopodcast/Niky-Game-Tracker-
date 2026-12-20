@@ -547,14 +547,16 @@
       "status": "standby",
       "playing": false,
       "when": "In serate dedicate",
-      "hours": 0,
+      "hours": 168.17,
       "rating": 5,
       "endDate": "",
       "withOthers": false,
       "partners": "",
       "statusAt": "2026-12-11",
       "onlyYear": "",
-      "hoursYear": {}
+      "hoursYear": {
+        "x": 168.17
+      }
     },
     {
       "id": 1796989067087,
@@ -829,14 +831,16 @@
       "status": "playing",
       "playing": true,
       "when": "Sporadicamente",
-      "hours": 0,
+      "hours": 35,
       "rating": 4,
       "endDate": "",
       "withOthers": false,
       "partners": "",
       "statusAt": "2026-12-11",
       "onlyYear": "",
-      "hoursYear": {}
+      "hoursYear": {
+        "x": 35
+      }
     },
     {
       "id": 1796989643222,
@@ -1204,7 +1208,9 @@
       "rating": 0,
       "endDate": "",
       "withOthers": false,
-      "partners": ""
+      "partners": "",
+      "onlyYear": "",
+      "hoursYear": {}
     },
     {
       "id": 1797779257117,
@@ -1218,7 +1224,25 @@
       "rating": 0,
       "endDate": "",
       "withOthers": false,
-      "partners": ""
+      "partners": "",
+      "onlyYear": "",
+      "hoursYear": {}
+    },
+    {
+      "id": 1797793478880,
+      "name": "Hades 2",
+      "statusAt": "2026-12-20",
+      "platform": "PC",
+      "status": "playing",
+      "playing": true,
+      "when": "Sporadicamente",
+      "hours": 0,
+      "rating": 0,
+      "endDate": "",
+      "withOthers": false,
+      "partners": "",
+      "onlyYear": "",
+      "hoursYear": {}
     }
   ],
   "notes": [
@@ -2074,7 +2098,7 @@
       "cat": "video",
       "srcId": 1780462561023,
       "name": "Ace Combat 8",
-      "platform": "PS5",
+      "platform": "PC",
       "subcat": "",
       "price": 0,
       "date": "2026-12-15",
@@ -2094,7 +2118,8 @@
       "date": "2026-12-20",
       "format": "Digitale",
       "edition": "",
-      "note": ""
+      "note": "",
+      "subcat": ""
     },
     {
       "id": 1797779243951,
@@ -2107,7 +2132,22 @@
       "date": "",
       "format": "Digitale",
       "edition": "",
-      "note": "Regalo Epic Games"
+      "note": "Regalo Epic Games",
+      "subcat": ""
+    },
+    {
+      "id": 1797793466413,
+      "cat": "video",
+      "srcId": null,
+      "name": "Hades 2",
+      "platform": "PC",
+      "console": "",
+      "price": 18,
+      "date": "",
+      "format": "Digitale",
+      "edition": "",
+      "note": "",
+      "subcat": ""
     }
   ],
   "views": [],
@@ -2254,6 +2294,26 @@
       "start": "15:00",
       "end": "15:40",
       "min": 40,
+      "src": "manual"
+    },
+    {
+      "id": 1797793445786,
+      "game": "Slay The Spire",
+      "platform": "PC",
+      "date": "2026-12-20",
+      "start": "19:40",
+      "end": "20:04",
+      "min": 24,
+      "src": "manual"
+    },
+    {
+      "id": 1797798601150,
+      "game": "Hades 2",
+      "platform": "PC",
+      "date": "2026-12-20",
+      "start": "20:05",
+      "end": "21:29",
+      "min": 84,
       "src": "manual"
     }
   ],
@@ -2498,7 +2558,7 @@
   },
   "_meta": {
     "app": "niky-game-tracker",
-    "build": 40,
-    "savedAt": "2026-12-20T16:41:20.800Z"
+    "build": 41,
+    "savedAt": "2026-12-20T20:36:45.288Z"
   }
 }
