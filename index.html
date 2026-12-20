@@ -1056,8 +1056,8 @@
 <script>
 /* ============ VERSIONE ============ */
 // Incrementa BUILD ad ogni rilascio: il pulsante "Aggiornamenti" confronta questo numero con quello online.
-const BUILD = 41;
-const VERSION = '4.13';
+const BUILD = 42;
+const VERSION = '4.13.1';
 
 /* ============ DATI ============ */
 function ownPlatM(o) { return PLAT_TO_MANAGE[o.platform] || (o.platform==='Altro' && o.console ? o.console : ''); }
@@ -2332,6 +2332,7 @@ function saveOwnedEdit(id) {
   if (!o) return;
   const name = document.getElementById('eo-name-'+id).value.trim();
   if (!name) { showToast('⚠ Il nome non può essere vuoto!', true); return; }
+  const mgBefore = o.cat==='video' ? manageOfOwned(o) : null;
   o.name = name;
   o.platform = o.cat==='video' ? document.getElementById('eo-plat-'+id).value : '';
   o.console = (o.cat==='video' && o.platform==='Altro') ? (document.getElementById('eo-console-'+id)?.value||'').trim() : '';
@@ -2339,7 +2340,20 @@ function saveOwnedEdit(id) {
   o.date  = document.getElementById('eo-date-'+id).value;
   o.note  = document.getElementById('eo-note-'+id).value.trim();
   o.format = document.getElementById('eo-format-'+id).value; o.edition = document.getElementById('eo-edition-'+id).value;
-  save(); renderOwned(); updateDatalist(); showToast('✔ Modifiche salvate!');
+  let hMsg = '';
+  const hEl = document.getElementById('eo-hours-'+id);
+  if (o.cat==='video' && hEl) {
+    const val = Math.max(0, parseFloat(hEl.value)||0);
+    let mg = mgBefore;
+    if (val > r2(mg ? hrs(mg) : 0)) hMsg = ' · ore aggiornate: '+fmtH(val);
+    if (!mg && val>0) {
+      mg = { id:Date.now()+1, name:o.name, platform:ownPlatM(o), status:'standby', playing:false, when:'', hours:0, rating:0, endDate:'', withOthers:false, partners:'', statusAt:todayISO(), onlyYear:'', hoursYear:{} };
+      applyStatus(mg, 'standby'); data.manage.push(mg); hMsg = ' · aggiunto anche a Gestione (stand by) con '+fmtH(val);
+    }
+    if (mg) { mg.hours = Math.max(0, r2(val - playH(mg))); mg.name = o.name; }
+    refreshManage();
+  }
+  save(); renderOwned(); updateDatalist(); showToast('✔ Modifiche salvate!'+hMsg);
 }
 
 /* Stesso gioco = stesso nome E stessa piattaforma (Apico PC ≠ Apico Switch 2); se una delle due è vuota basta il nome */
@@ -2400,6 +2414,7 @@ function renderOwned() {
       + (o.cat==='video' ? '<div class="form-group" style="min-width:120px;flex:0;"><label>Piattaforma</label><select id="eo-plat-'+o.id+'" onchange="platOtherToggle(\'eo-plat-'+o.id+'\',\'eo-console-'+o.id+'\')">'+platOpts+'</select><input type="text" id="eo-console-'+o.id+'" placeholder="Quale console?" value="'+esc(o.console||'')+'" style="margin-top:6px;'+(o.platform==='Altro'?'':'display:none')+'"></div>' : '')
       + '<div class="form-group" style="min-width:110px;flex:0;"><label>Formato</label><select id="eo-format-'+o.id+'"><option value="">—</option><option value="Fisico"'+(o.format==="Fisico"?' selected':'')+'>💿 Fisico</option><option value="Digitale"'+(o.format==="Digitale"?' selected':'')+'>☁️ Digitale</option></select></div>'
       + '<div class="form-group" style="min-width:110px;flex:0;"><label>Edizione</label><select id="eo-edition-'+o.id+'">'+['','Standard','Deluxe','Collector','Limited','Altro'].map(e=>'<option value="'+e+'"'+(o.edition===e?' selected':'')+'>'+(e||'—')+'</option>').join('')+'</select></div>'
+      + (o.cat==='video' ? '<div class="form-group" style="min-width:100px;flex:0;"><label>Ore totali giocate</label><input type="number" min="0" step="0.5" id="eo-hours-'+o.id+'" placeholder="0" value="'+(mh||'')+'"></div>' : '')
       + '<div class="form-group" style="min-width:90px;flex:0;"><label>Prezzo €</label><input type="number" min="0" step="0.01" id="eo-price-'+o.id+'" value="'+(o.price||'')+'"></div>'
       + '<div class="form-group" style="min-width:140px;flex:0;"><label>Ottenuto il (vuoto = non ricordo)</label><input type="date" id="eo-date-'+o.id+'" value="'+esc(o.date)+'"></div>'
       + '<div class="form-group" style="min-width:160px;flex:2;"><label>Nota</label><input type="text" id="eo-note-'+o.id+'" value="'+esc(o.note)+'"></div>'
