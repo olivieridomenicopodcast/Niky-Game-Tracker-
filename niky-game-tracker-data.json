@@ -219,6 +219,42 @@
       "price": 0,
       "priority": "alta",
       "platform": "PC"
+    },
+    {
+      "id": 1797762529400,
+      "name": "Petal Runner",
+      "status": "announced",
+      "out": false,
+      "wish": false,
+      "date": "2027-03-08",
+      "datetext": "",
+      "price": 0,
+      "priority": "media",
+      "platform": "Switch 2"
+    },
+    {
+      "id": 1797762842679,
+      "name": "Haunted Pawns",
+      "status": "announced",
+      "out": false,
+      "wish": false,
+      "date": "",
+      "datetext": "Maggio 2027",
+      "price": 0,
+      "priority": "alta",
+      "platform": "PC"
+    },
+    {
+      "id": 1797764098306,
+      "name": "Lost ruins of Arnak",
+      "status": "announced",
+      "out": false,
+      "wish": false,
+      "date": "2027-04-13",
+      "datetext": "",
+      "price": 0,
+      "priority": "media",
+      "platform": "PC"
     }
   ],
   "manage": [
@@ -1155,6 +1191,34 @@
       "partners": "",
       "onlyYear": "",
       "hoursYear": {}
+    },
+    {
+      "id": 1797778723891,
+      "name": "Inscryption",
+      "statusAt": "2026-12-20",
+      "platform": "Nintendo Switch 2",
+      "status": "todo",
+      "playing": false,
+      "when": "Sporadicamente",
+      "hours": 0,
+      "rating": 0,
+      "endDate": "",
+      "withOthers": false,
+      "partners": ""
+    },
+    {
+      "id": 1797779257117,
+      "name": "Bioshock Legacy Edition",
+      "statusAt": "2026-12-20",
+      "platform": "PC",
+      "status": "todo",
+      "playing": false,
+      "when": "In serate dedicate",
+      "hours": 0,
+      "rating": 0,
+      "endDate": "",
+      "withOthers": false,
+      "partners": ""
     }
   ],
   "notes": [
@@ -1208,10 +1272,6 @@
           "done": false
         },
         {
-          "name": "Petit Planet",
-          "done": false
-        },
-        {
           "name": "GTA VI",
           "done": false
         },
@@ -1225,6 +1285,14 @@
         },
         {
           "name": "Rocksmith",
+          "done": false
+        },
+        {
+          "name": "Inscryption",
+          "done": false
+        },
+        {
+          "name": "Bioshock Legacy Edition",
           "done": false
         }
       ]
@@ -2014,6 +2082,32 @@
       "format": "",
       "edition": "",
       "console": ""
+    },
+    {
+      "id": 1797778706517,
+      "cat": "video",
+      "srcId": null,
+      "name": "Inscryption",
+      "platform": "Switch 2",
+      "console": "",
+      "price": 4.99,
+      "date": "2026-12-20",
+      "format": "Digitale",
+      "edition": "",
+      "note": ""
+    },
+    {
+      "id": 1797779243951,
+      "cat": "video",
+      "srcId": null,
+      "name": "Bioshock Legacy Edition",
+      "platform": "PC",
+      "console": "",
+      "price": 0,
+      "date": "",
+      "format": "Digitale",
+      "edition": "",
+      "note": "Regalo Epic Games"
     }
   ],
   "views": [],
@@ -2405,6 +2499,6 @@
   "_meta": {
     "app": "niky-game-tracker",
     "build": 40,
-    "savedAt": "2026-12-19T14:40:26.217Z"
+    "savedAt": "2026-12-20T16:41:20.800Z"
   }
 }
