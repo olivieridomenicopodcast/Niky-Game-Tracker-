@@ -499,6 +499,16 @@
   .ttp-ic { font-size:1.25em; }
   @keyframes ttpPulse { 0%,100% { box-shadow:0 0 0 0 var(--green); } 50% { box-shadow:0 0 0 8px transparent; } }
   body.share-mode .ttp-btn { display:none !important; }
+  .bg-roll-wrap { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:10px 0 4px; }
+  .bg-roll { font-size:1.05em; } .bg-roll b { color:var(--yellow); font-size:1.15em; } .bg-roll.spin { color:var(--accent); opacity:.8; }
+  .rot-box { margin:10px 0; background:var(--panel2); border:1px solid var(--border); border-radius:12px; padding:10px 12px; }
+  .rot-box summary { cursor:pointer; font-weight:700; color:var(--accent); }
+  .rot-help { font-size:.8em; color:var(--dim); margin:8px 0; }
+  .rot-now { margin:8px 0; padding:8px 10px; border-radius:10px; border:1px solid var(--green); display:flex; align-items:center; gap:8px; flex-wrap:wrap; } .rot-now b { color:var(--green); }
+  .rot-row { display:flex; gap:6px; align-items:center; margin:6px 0; } .rot-row input { flex:1; min-width:0; } .rot-row select { flex:1.4; min-width:0; width:auto; }
+  .rot-row.now { background:rgba(80,255,170,.07); border-radius:10px; }
+  .rot-n { min-width:26px; text-align:center; cursor:pointer; font-weight:800; color:var(--dim); } .rot-row.now .rot-n { color:var(--green); }
+  .rot-btns { display:flex; gap:6px; flex-wrap:wrap; margin-top:10px; }
   .goty-q { font-size:1.25em; font-weight:700; margin:10px 0 4px; color:var(--accent); }
   .goty-big { font-size:1.6em; font-weight:800; text-align:center; margin:6px 0 10px; }
   .goty-prog { display:flex; align-items:center; gap:10px; font-size:.8em; color:var(--dim); } .goty-prog i { flex:1; height:6px; background:var(--panel2); border-radius:9px; overflow:hidden; } .goty-prog b { display:block; height:100%; background:var(--green); }
@@ -1056,8 +1066,8 @@
 <script>
 /* ============ VERSIONE ============ */
 // Incrementa BUILD ad ogni rilascio: il pulsante "Aggiornamenti" confronta questo numero con quello online.
-const BUILD = 42;
-const VERSION = '4.13.1';
+const BUILD = 43;
+const VERSION = '4.14';
 
 /* ============ DATI ============ */
 function ownPlatM(o) { return PLAT_TO_MANAGE[o.platform] || (o.platform==='Altro' && o.console ? o.console : ''); }
@@ -1088,6 +1098,7 @@ const GSTATUS = {
 const OWN_CAT = { video:'🕹️' };
 const KEYS = ['video','manage','binge','notes','owned','views','plays'];
 
+const bingeRolled = {}, bingeRotOpen = new Set();
 let data = { video:[], manage:[], binge:[], notes:[], owned:[], views:[], plays:[], goty:{}, top3:{}, flags:{} };
 let filters = { video:'all' };
 let report = { status:'all', platform:'all', tag:'', who:'all' };
@@ -3016,6 +3027,55 @@ function bingeStatus(b) {
   return 'none';
 }
 
+/* ---- Binge: estrazione a sorte e rotazione ---- */
+function bingeById(id) { return data.binge.find(b=>b.id===id); }
+function bingeRoll(id) {
+  const b = bingeById(id); if (!b || !b.games.length) { showToast('⚠ Nella scheda non ci sono giochi!', true); return; }
+  const pool = b.games.filter(g=>!g.done); const arr = pool.length ? pool : b.games;
+  const el = document.getElementById('bg-roll-'+id); let n = 0;
+  const pick = () => arr[Math.floor(Math.random()*arr.length)].name;
+  const t = setInterval(() => {
+    n++; if (el) { el.className = 'bg-roll spin'; el.textContent = '🎲 '+pick(); }
+    if (n>=14) { clearInterval(t); const w = pick(); bingeRolled[id] = w; if (el) { el.className = 'bg-roll'; el.innerHTML = '🎲 Si gioca a: <b>'+esc(w)+'</b>'+(pool.length?'':' <small>(erano tutti finiti: ho pescato tra tutti)</small>'); } }
+  }, 70);
+}
+function rotGet(b) { if (!Array.isArray(b.rot)) b.rot = []; return b.rot; }
+function rotSave(id) { save(); bingeRotOpen.add(id); renderBinge(); }
+function rotAdd(id) { const b = bingeById(id); if (!b) return; const r = rotGet(b); r.push({ label:'Turno '+(r.length+1), game:'' }); rotSave(id); }
+function rotSet(id, i, f, v) { const b = bingeById(id); if (!b || !rotGet(b)[i]) return; b.rot[i][f] = v; save(); }
+function rotMove(id, i, d) { const b = bingeById(id); if (!b) return; const r = rotGet(b), j = i+d; if (j<0 || j>=r.length) return; [r[i], r[j]] = [r[j], r[i]]; if (b.rotIdx===i) b.rotIdx = j; else if (b.rotIdx===j) b.rotIdx = i; rotSave(id); }
+function rotDel(id, i) { const b = bingeById(id); if (!b) return; rotGet(b).splice(i,1); if ((b.rotIdx||0) >= b.rot.length) b.rotIdx = 0; rotSave(id); }
+function rotNext(id) { const b = bingeById(id); if (!b || !rotGet(b).length) return; b.rotIdx = ((b.rotIdx||0)+1) % b.rot.length; rotSave(id); }
+function rotSetNow(id, i) { const b = bingeById(id); if (!b) return; b.rotIdx = i; rotSave(id); }
+function rotPreset(id, kind) {
+  const b = bingeById(id); if (!b) return;
+  if (rotGet(b).some(x=>x.game) && !confirm('Sostituisco la rotazione attuale?')) return;
+  const names = b.games.filter(g=>!g.done).map(g=>g.name);
+  if (kind==='day') {
+    const d0 = b.start ? new Date(b.start+'T12:00:00') : null;
+    b.rot = names.map((n,i) => { let lab = 'Giorno '+(i+1); if (d0) { const d = new Date(d0); d.setDate(d.getDate()+i); lab += ' · '+pad2(d.getDate())+'/'+pad2(d.getMonth()+1); } return { label:lab, game:n }; });
+  } else {
+    b.rot = [{ label:'🌤️ Pomeriggio', game:names[0]||'' }, { label:'🌙 Sera', game:names[1]||names[0]||'' }];
+  }
+  b.rotIdx = 0; rotSave(id);
+}
+function rotShuffle(id) { const b = bingeById(id); if (!b) return; const r = rotGet(b); const g = r.map(x=>x.game); for (let i=g.length-1;i>0;i--) { const j = Math.floor(Math.random()*(i+1)); [g[i],g[j]] = [g[j],g[i]]; } r.forEach((x,i)=>x.game = g[i]); rotSave(id); }
+function rotHtml(b) {
+  const r = Array.isArray(b.rot) ? b.rot : [], now = Math.min(b.rotIdx||0, Math.max(0, r.length-1));
+  const opts = sel => '<option value="">— scegli —</option>'+b.games.map(g=>'<option'+(g.name===sel?' selected':'')+'>'+esc(g.name)+'</option>').join('')+(sel && !b.games.some(g=>g.name===sel) ? '<option selected>'+esc(sel)+'</option>' : '');
+  const head = r.length && r[now] && r[now].game ? '<div class="rot-now">▶ Ora tocca a: <b>'+esc(r[now].game)+'</b> <small>('+esc(r[now].label)+')</small> <button type="button" class="pixel-btn btn-sm btn-ghost" onclick="rotNext('+b.id+')">Passa al prossimo ⏭</button></div>' : '';
+  const rows = r.map((x,i) => '<div class="rot-row'+(i===now?' now':'')+'"><span class="rot-n" title="Segna come turno attuale" onclick="rotSetNow('+b.id+','+i+')">'+(i===now?'▶':(i+1))+'</span>'
+    + '<input type="text" value="'+esc(x.label)+'" placeholder="es. Sera" onchange="rotSet('+b.id+','+i+',\'label\',this.value)">'
+    + '<select onchange="rotSet('+b.id+','+i+',\'game\',this.value);rotSave('+b.id+')">'+opts(x.game)+'</select>'
+    + '<button type="button" class="pixel-btn btn-sm btn-ghost" onclick="rotMove('+b.id+','+i+',-1)">▲</button><button type="button" class="pixel-btn btn-sm btn-ghost" onclick="rotMove('+b.id+','+i+',1)">▼</button><button type="button" class="pixel-btn btn-sm btn-ghost" onclick="rotDel('+b.id+','+i+')">✕</button></div>').join('');
+  return '<details class="rot-box"'+(bingeRotOpen.has(b.id)?' open':'')+' ontoggle="this.open?bingeRotOpen.add('+b.id+'):bingeRotOpen.delete('+b.id+')"><summary>🔄 Rotazione'+(r.length?' · '+r.length+' turni':'')+'</summary>'
+    + '<p class="rot-help">Decidi tu l\'ordine: un turno per giorno, oppure pomeriggio/sera… Tocca il numero per dire a che turno sei.</p>'
+    + head + rows
+    + '<div class="rot-btns"><button type="button" class="pixel-btn btn-sm btn-add" onclick="rotAdd('+b.id+')">+ Turno</button>'
+    + '<button type="button" class="pixel-btn btn-sm btn-ghost" onclick="rotPreset('+b.id+',\'day\')">📅 Un gioco al giorno</button>'
+    + '<button type="button" class="pixel-btn btn-sm btn-ghost" onclick="rotPreset('+b.id+',\'pm\')">🌤️🌙 Pomeriggio / Sera</button>'
+    + (r.length>1 ? '<button type="button" class="pixel-btn btn-sm btn-ghost" onclick="rotShuffle('+b.id+')">🔀 Mescola</button>' : '') + '</div></details>';
+}
 function renderBinge() {
   const list = document.getElementById('list-binge');
   document.getElementById('count-binge').textContent = data.binge.length;
@@ -3047,6 +3107,8 @@ function renderBinge() {
       + (b.note ? '<div class="binge-note">'+esc(b.note)+'</div>' : '')
       + '<div class="binge-games">'+(pills || '<span style="color:var(--dim)">Nessun gioco ancora…</span>')+'</div>'
       + (b.games.length ? '<div style="font-size:.8em;color:var(--dim)">'+b.games.length+' giochi · '+done+' finiti</div>'+progress : '')
+      + (b.games.length ? '<div class="bg-roll-wrap"><button type="button" class="pixel-btn btn-sm btn-add" onclick="bingeRoll('+b.id+')">🎲 Estrai un gioco a caso</button><div class="bg-roll" id="bg-roll-'+b.id+'">'+(bingeRolled[b.id] && b.games.some(g=>g.name===bingeRolled[b.id]) ? '🎲 Si gioca a: <b>'+esc(bingeRolled[b.id])+'</b>' : '')+'</div></div>' : '')
+      + rotHtml(b)
       + '<div class="binge-add"><input type="text" id="bg-add-'+b.id+'" list="manage-datalist" placeholder="Aggiungi gioco (Invio)…" onkeydown="if(event.key===\'Enter\')addBingeGame('+b.id+')">'
       + '<button type="button" class="pixel-btn btn-ghost" onclick="addBingeGame('+b.id+')">+</button></div>'
       + '<div class="edit-form" id="edit-binge-'+b.id+'">'
