@@ -613,7 +613,7 @@
       "status": "standby",
       "playing": false,
       "when": "In serate dedicate",
-      "hours": 0,
+      "hours": 5,
       "rating": 3,
       "endDate": "",
       "withOthers": true,
@@ -695,7 +695,7 @@
       "status": "dropped",
       "playing": false,
       "when": "",
-      "hours": 0,
+      "hours": 10,
       "rating": 3,
       "endDate": "?",
       "withOthers": false,
@@ -729,7 +729,7 @@
       "status": "dropped",
       "playing": false,
       "when": "",
-      "hours": 0,
+      "hours": 15,
       "rating": 3,
       "endDate": "2025",
       "withOthers": false,
@@ -781,7 +781,7 @@
       "status": "postgame",
       "playing": false,
       "when": "Sporadicamente",
-      "hours": 0,
+      "hours": 55,
       "rating": 5,
       "endDate": "",
       "withOthers": false,
@@ -949,7 +949,7 @@
       "status": "standby",
       "playing": false,
       "when": "Sporadicamente",
-      "hours": 0,
+      "hours": 32,
       "rating": 4,
       "endDate": "",
       "withOthers": false,
@@ -965,7 +965,7 @@
       "status": "finished",
       "playing": false,
       "when": "",
-      "hours": 0,
+      "hours": 25,
       "rating": 4,
       "endDate": "2026",
       "withOthers": false,
@@ -1204,7 +1204,7 @@
       "status": "todo",
       "playing": false,
       "when": "Sporadicamente",
-      "hours": 0,
+      "hours": 4,
       "rating": 0,
       "endDate": "",
       "withOthers": false,
@@ -1318,8 +1318,43 @@
         {
           "name": "Bioshock Legacy Edition",
           "done": false
+        },
+        {
+          "name": "Pokémon Bianco 2",
+          "done": false
         }
-      ]
+      ],
+      "rot": [
+        {
+          "label": "Giorno 1 · 23/12",
+          "game": "Ace Combat 8"
+        },
+        {
+          "label": "Giorno 2 · 24/12",
+          "game": "GTA VI"
+        },
+        {
+          "label": "Giorno 3 · 25/12",
+          "game": "Final Fantasy Resonance"
+        },
+        {
+          "label": "Giorno 4 · 26/12",
+          "game": "Spirit Crossing"
+        },
+        {
+          "label": "Giorno 5 · 27/12",
+          "game": "Rocksmith"
+        },
+        {
+          "label": "Giorno 6 · 28/12",
+          "game": "Inscryption"
+        },
+        {
+          "label": "Giorno 7 · 29/12",
+          "game": "Bioshock Legacy Edition"
+        }
+      ],
+      "rotIdx": 0
     }
   ],
   "owned": [
@@ -1790,7 +1825,7 @@
       "cat": "video",
       "srcId": null,
       "name": "Final Fantasy 8 Remastered",
-      "platform": "Switch 2",
+      "platform": "PS5",
       "subcat": "",
       "price": 9,
       "date": "2025-03-01",
@@ -2315,6 +2350,56 @@
       "end": "21:29",
       "min": 84,
       "src": "manual"
+    },
+    {
+      "id": 1797966024966,
+      "game": "GTA VI",
+      "platform": "PlayStation 5",
+      "date": "2026-12-21",
+      "start": "17:00",
+      "end": "19:00",
+      "min": 120,
+      "src": "manual"
+    },
+    {
+      "id": 1798060012833,
+      "game": "Ace Combat 8",
+      "platform": "PC",
+      "date": "2026-12-23",
+      "start": "21:08",
+      "end": "22:06",
+      "min": 59,
+      "src": "timer"
+    },
+    {
+      "id": 1798188041514,
+      "game": "Final Fantasy Resonance",
+      "platform": "Nintendo Switch 2",
+      "date": "2026-12-25",
+      "start": "01:10",
+      "end": "01:40",
+      "min": 30,
+      "src": "manual"
+    },
+    {
+      "id": 1798188784675,
+      "game": "Hades 2",
+      "platform": "PC",
+      "date": "2026-12-25",
+      "start": "09:40",
+      "end": "09:53",
+      "min": 12,
+      "src": "timer"
+    },
+    {
+      "id": 1798223462358,
+      "game": "Final Fantasy Resonance",
+      "platform": "Nintendo Switch 2",
+      "date": "2026-12-25",
+      "start": "17:30",
+      "end": "19:30",
+      "min": 120,
+      "src": "manual"
     }
   ],
   "goty": {
@@ -2558,7 +2643,7 @@
   },
   "_meta": {
     "app": "niky-game-tracker",
-    "build": 41,
-    "savedAt": "2026-12-20T20:36:45.288Z"
+    "build": 43,
+    "savedAt": "2026-12-25T18:36:31.214Z"
   }
 }
